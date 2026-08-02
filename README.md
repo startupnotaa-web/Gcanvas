@@ -42,3 +42,4 @@ Do canvas à captação.
    ```
 
 A API estará rodando em `http://localhost:3333` e a aplicação web em `http://localhost:5173`.
+# Gcanvas

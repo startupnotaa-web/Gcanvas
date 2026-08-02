@@ -1,7 +1,10 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { routes } from '../lib/routes';
 import { api } from '../lib/api';
 import { createProjectSchema } from '@gcanvas/shared';
+import { Card } from '../components/Card';
+import { Button } from '../components/Button';
 
 export function NewProject() {
   const [nome, setNome] = useState('');
@@ -20,7 +23,7 @@ export function NewProject() {
     try {
       const data = createProjectSchema.parse({ nome, setor, estagio, objetivo });
       const response = await api.post('/projects', data);
-      navigate(`/dashboard/projects/${response.data.id}`);
+      navigate(routes.canvasBase(response.data.id));
     } catch (err: any) {
       if (err.issues) {
         setError(err.issues[0].message);
@@ -36,8 +39,9 @@ export function NewProject() {
       <div className="terminal-header">G-CANVAS :: NOVO PROJETO</div>
       <h2 style={{ marginBottom: '32px' }}>Inicializar Nova Startup</h2>
 
-      <form onSubmit={handleSubmit} className="card">
-        <div className="form-group">
+      <form onSubmit={handleSubmit}>
+        <Card>
+          <div className="form-group">
           <label className="form-label">Nome da Startup / Projeto</label>
           <input value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Ex: SpaceX" required />
         </div>
@@ -71,12 +75,13 @@ export function NewProject() {
 
         {error && <div className="error-text" style={{ marginBottom: '16px' }}>{error}</div>}
 
-        <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end' }}>
-          <button type="button" onClick={() => navigate('/dashboard')}>CANCELAR</button>
-          <button type="submit" className="primary" disabled={loading}>
+        <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end', marginTop: '24px' }}>
+          <Button type="button" onClick={() => navigate(routes.dashboard())} variant="ghost">CANCELAR</Button>
+          <Button type="submit" variant="primary" disabled={loading}>
             {loading ? 'CRIANDO...' : 'CRIAR PROJETO'}
-          </button>
+          </Button>
         </div>
+        </Card>
       </form>
     </div>
   );

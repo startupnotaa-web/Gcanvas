@@ -6,16 +6,25 @@ import jwt from '@fastify/jwt';
 import cookie from '@fastify/cookie';
 import oauthPlugin from '@fastify/oauth2';
 import { ZodError } from 'zod';
+import { env } from './config/env';
 import { logger } from './lib/logger';
 import { prisma } from './lib/prisma';
 import { redis } from './lib/redis';
 import { authRoutes } from './routes/auth';
 import { projectRoutes } from './routes/projects';
+import { trailRoutes } from './routes/trails';
+import { settingsRoutes } from './routes/settings';
+import { exportRoutes } from './routes/exportRoutes';
+import { pitchRoutes } from './routes/pitch';
 
 const app = fastify({ logger });
 
+const allowedOrigins = env.ALLOWED_ORIGINS 
+  ? env.ALLOWED_ORIGINS.split(',').map(o => o.trim())
+  : ['http://localhost:3000', 'https://gcanvas.app', 'https://www.gcanvas.app'];
+
 app.register(cors, {
-  origin: process.env.FRONTEND_URL || 'http://localhost:5173',
+  origin: allowedOrigins,
   credentials: true,
 });
 
@@ -27,35 +36,45 @@ app.register(rateLimit, {
 });
 
 app.register(jwt, {
-  secret: process.env.JWT_SECRET || 'sua_chave_secreta_super_segura_aqui'
+  secret: env.JWT_ACCESS_SECRET
 });
 
-app.register(cookie);
+app.register(cookie, {
+  secret: env.COOKIE_SECRET,
+  parseOptions: {
+    secure: env.NODE_ENV === 'production',
+    sameSite: 'lax'
+  }
+});
 
 app.register(oauthPlugin, {
   name: 'googleOAuth2',
   credentials: {
     client: {
-      id: process.env.GOOGLE_CLIENT_ID || '',
-      secret: process.env.GOOGLE_CLIENT_SECRET || ''
+      id: env.GOOGLE_CLIENT_ID || '',
+      secret: env.GOOGLE_CLIENT_SECRET || ''
     },
     auth: oauthPlugin.GOOGLE_CONFIGURATION
   },
   startRedirectPath: '/api/auth/oauth/google',
-  callbackUri: process.env.GOOGLE_CALLBACK_URL || 'http://localhost:3333/api/auth/oauth/google/callback',
+  callbackUri: env.GOOGLE_CALLBACK_URL || 'http://localhost:3333/api/auth/oauth/google/callback',
   scope: ['openid', 'email', 'profile'],
 });
 
 app.register(authRoutes, { prefix: '/api/auth' });
 app.register(projectRoutes, { prefix: '/api/projects' });
+app.register(exportRoutes, { prefix: '/api/projects' });
+app.register(trailRoutes, { prefix: '/api/trails' });
+app.register(pitchRoutes, { prefix: '/api/pitch' });
+app.register(settingsRoutes, { prefix: '/api/settings' });
 
-app.get('/health', async () => {
+app.get('/health', async (request, reply) => {
   try {
     await prisma.$queryRaw`SELECT 1`;
     await redis.ping();
-    return { status: 'ok', db: 'up', redis: 'up' };
+    return reply.status(200).send({ status: 'ok', db: 'up', redis: 'up' });
   } catch (error) {
-    return { status: 'error', db: 'down', redis: 'down' };
+    return reply.status(503).send({ status: 'error', db: 'down', redis: 'down', error: (error as Error).message });
   }
 });
 
@@ -80,19 +99,29 @@ app.setErrorHandler((error, request, reply) => {
   }
 
   logger.error(error);
-  return reply.status(500).send({
-    error: {
-      code: 'INTERNAL_SERVER_ERROR',
-      message: 'Erro interno do servidor'
-    }
-  });
+  
+  if (env.NODE_ENV === 'production') {
+    return reply.status(500).send({
+      error: {
+        code: 'INTERNAL_SERVER_ERROR',
+        message: 'Erro interno do servidor'
+      }
+    });
+  } else {
+    return reply.status(500).send({
+      error: {
+        code: 'INTERNAL_SERVER_ERROR',
+        message: 'Erro interno do servidor',
+        stack: error.stack
+      }
+    });
+  }
 });
 
 const start = async () => {
   try {
-    const port = Number(process.env.PORT) || 3333;
-    await app.listen({ port, host: '0.0.0.0' });
-    logger.info(`Server rodando na porta ${port}`);
+    await app.listen({ port: env.PORT, host: '0.0.0.0' });
+    logger.info(`Server rodando na porta ${env.PORT}`);
   } catch (err) {
     app.log.error(err);
     process.exit(1);

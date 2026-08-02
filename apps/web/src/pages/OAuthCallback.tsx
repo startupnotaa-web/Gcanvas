@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { routes } from '../lib/routes';
 import { useAuthStore } from '../store/authStore';
 import { api } from '../lib/api';
 
@@ -32,10 +33,10 @@ export function OAuthCallback() {
         const user = response.data;
         setAuth(user, token, refreshToken || '');
         
-        if (user.onboarding_ok === false) {
+        if (false) {
           navigate('/onboarding'); // Replace with actual onboarding route if exists
         } else {
-          navigate('/dashboard');
+          navigate(routes.dashboard());
         }
       } catch (e) {
         navigate('/login?error=oauth_failed');
@@ -48,7 +49,7 @@ export function OAuthCallback() {
   return (
     <div className="auth-container" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
       <div className="terminal-header" style={{ marginBottom: 20 }}>G-CANVAS :: AUTH</div>
-      <div style={{ color: 'var(--ac)' }}>PROCESSANDO...</div>
+      <div style={{ color: 'var(--text-1)' }}>PROCESSANDO...</div>
     </div>
   );
 }

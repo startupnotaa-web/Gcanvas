@@ -1,9 +1,12 @@
 import { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { routes } from '../lib/routes';
 import { useAuthStore } from '../store/authStore';
 import { api } from '../lib/api';
 import { UserPerfil, registerSchema } from '@gcanvas/shared';
 import { GoogleButton } from '../components/GoogleButton';
+import { Logo } from '../components/Logo';
+import { Button } from '../components/Button';
 
 export function Register() {
   const [step, setStep] = useState(1);
@@ -57,6 +60,9 @@ export function Register() {
   return (
     <div className="auth-container">
       <div className="auth-box">
+        <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '40px' }}>
+          <Logo variant="full" size={32} color="var(--text-1)" />
+        </div>
         <div className="terminal-header">G-CANVAS :: REGISTRO [PASSO {step}/3]</div>
         
         {step === 1 && (
@@ -67,7 +73,7 @@ export function Register() {
             <div style={{ 
               display: 'flex', 
               alignItems: 'center', 
-              color: 'var(--text-muted)', 
+              color: 'var(--text-3)', 
               fontSize: '11px',
               margin: '12px 0'
             }}>
@@ -89,11 +95,11 @@ export function Register() {
               <input type="password" value={senha} onChange={(e) => setSenha(e.target.value)} placeholder="••••••••" />
             </div>
             {error && <div className="error-text">{error}</div>}
-            <button onClick={handleNext} className="primary" style={{ width: '100%', marginTop: '12px' }}>
+            <Button onClick={handleNext} variant="primary" style={{ width: '100%', marginTop: '12px' }}>
               PROXIMO PASSO
-            </button>
+            </Button>
             <div style={{ marginTop: '24px', textAlign: 'center', fontSize: '11px' }}>
-              Já possui conta? <Link to="/login">Faça Login</Link>
+              Já possui conta? <Link to={routes.login()}>Faça Login</Link>
             </div>
           </>
         )}
@@ -103,33 +109,33 @@ export function Register() {
             <h2 style={{ marginBottom: '24px' }}>Qual é o seu perfil?</h2>
             <div className="form-group" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
               {Object.values(UserPerfil).map((p) => (
-                <button
+                <Button
                   key={p}
                   type="button"
-                  className={perfil === p ? 'primary' : ''}
+                  variant={perfil === p ? 'primary' : 'default'}
                   onClick={() => setPerfil(p)}
                 >
                   {p}
-                </button>
+                </Button>
               ))}
             </div>
             {error && <div className="error-text">{error}</div>}
             <div style={{ display: 'flex', gap: '12px', marginTop: '24px' }}>
-              <button onClick={() => setStep(1)} style={{ flex: 1 }}>VOLTAR</button>
-              <button onClick={handleRegister} className="primary" style={{ flex: 1 }} disabled={loading}>
+              <Button onClick={() => setStep(1)} style={{ flex: 1 }}>VOLTAR</Button>
+              <Button onClick={handleRegister} variant="primary" style={{ flex: 1 }} disabled={loading}>
                 {loading ? 'AGUARDE...' : 'FINALIZAR'}
-              </button>
+              </Button>
             </div>
           </>
         )}
 
         {step === 3 && (
           <div style={{ textAlign: 'center' }}>
-            <h2 style={{ marginBottom: '16px', color: 'var(--ac)' }}>Cadastro Concluído!</h2>
-            <p style={{ color: 'var(--text-muted)', marginBottom: '32px' }}>Sua conta foi criada com sucesso.</p>
-            <button onClick={() => navigate('/dashboard')} className="primary" style={{ width: '100%' }}>
+            <h2 style={{ marginBottom: '16px', color: 'var(--text-1)' }}>Cadastro Concluído!</h2>
+            <p style={{ color: 'var(--text-3)', marginBottom: '32px' }}>Sua conta foi criada com sucesso.</p>
+            <Button onClick={() => navigate(routes.dashboard())} variant="primary" style={{ width: '100%' }}>
               IR PARA O DASHBOARD
-            </button>
+            </Button>
           </div>
         )}
       </div>

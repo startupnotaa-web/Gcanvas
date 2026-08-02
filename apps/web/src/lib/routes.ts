@@ -1,0 +1,32 @@
+export const routes = {
+  // PÚBLICO
+  home:             () => '/',
+  login:            () => '/login',
+  registro:         () => '/register',
+  recuperarSenha:   () => '/recuperar-senha',
+  authCallback:     () => '/auth/callback',
+  publicProfile:    (slug: string) => `/p/${slug}`,
+
+  // APLICAÇÃO (protegido)
+  dashboard:        () => '/app',
+  projetos:         () => '/app/projetos',
+  novoProjeto:      () => '/app/projetos/novo',
+  projeto:          (id: string) => `/app/projeto/${id}`,
+  canvasBase:       (id: string) => `/app/projeto/${id}/canvas`,
+  canvas:           (id: string, modulo: string) => `/app/projeto/${id}/canvas/${modulo}`,
+  pnBase:           (id: string) => `/app/projeto/${id}/pn`,
+  pn:               (id: string, modulo: string) => `/app/projeto/${id}/pn/${modulo}`,
+  diagnostico:      (id: string) => `/app/projeto/${id}/diagnostico`,
+  validacao:        (id: string) => `/app/projeto/${id}/validacao`,
+  pitch:            (id: string) => `/app/projeto/${id}/pitch`,
+  apresentacao:     (id: string, pitchId: string) => `/app/projeto/${id}/pitch/${pitchId}/apresentar`,
+  equipe:           (id: string) => `/app/projeto/${id}/equipe`,
+  mercado:          (id: string) => `/app/projeto/${id}/mercado`,
+  investidores:     (id: string) => `/app/projeto/${id}/investidores`,
+  exportar:         (id: string) => `/app/projeto/${id}/exportar`,
+  mentor:           (id: string) => `/app/mentor/${id}`,
+  configuracoes:    (secao: string = 'perfil') => `/app/configuracoes/${secao}`,
+
+  // 404
+  notFound:         () => '/404',
+} as const;

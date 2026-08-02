@@ -1,9 +1,12 @@
 import { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { routes } from '../lib/routes';
 import { useAuthStore } from '../store/authStore';
 import { api } from '../lib/api';
 import { loginSchema } from '@gcanvas/shared';
 import { GoogleButton } from '../components/GoogleButton';
+import { Logo } from '../components/Logo';
+import { Button } from '../components/Button';
 
 export function Login() {
   const [email, setEmail] = useState('');
@@ -23,7 +26,7 @@ export function Login() {
       const response = await api.post('/auth/login', data);
       
       setAuth(response.data.user, response.data.accessToken, response.data.refreshToken);
-      navigate('/dashboard');
+      navigate(routes.dashboard());
     } catch (err: any) {
       if (err.issues) {
         setError(err.issues[0].message);
@@ -38,6 +41,9 @@ export function Login() {
   return (
     <div className="auth-container">
       <div className="auth-box">
+        <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '40px' }}>
+          <Logo variant="full" size={32} color="var(--text-1)" />
+        </div>
         <div className="terminal-header">G-CANVAS :: AUTH</div>
         <h2 style={{ marginBottom: '24px' }}>Acesse sua conta</h2>
 
@@ -72,7 +78,7 @@ export function Login() {
             <div style={{ 
               display: 'flex', 
               alignItems: 'center', 
-              color: 'var(--text-muted)', 
+              color: 'var(--text-3)', 
               fontSize: '11px',
               margin: '12px 0'
             }}>
@@ -81,14 +87,14 @@ export function Login() {
               <div style={{ flex: 1, height: '1px', backgroundColor: 'rgba(255,255,255,0.1)' }} />
             </div>
 
-            <button type="submit" className="primary" disabled={loading} style={{ width: '100%' }}>
+            <Button type="submit" variant="primary" disabled={loading} style={{ width: '100%' }}>
               {loading ? 'PROCESSANDO...' : 'ENTRAR'}
-            </button>
+            </Button>
           </div>
         </form>
 
         <div style={{ marginTop: '24px', textAlign: 'center', fontSize: '11px' }}>
-          Não possui conta? <Link to="/register">Cadastre-se</Link>
+          Não possui conta? <Link to={routes.registro()}>Cadastre-se</Link>
         </div>
       </div>
     </div>

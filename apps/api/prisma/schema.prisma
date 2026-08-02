@@ -71,6 +71,13 @@ enum NotifTipo {
   PLANO
 }
 
+enum ProjectRole {
+  OWNER
+  EDITOR
+  VIEWER
+  MENTOR
+}
+
 model User {
   id            String    @id @default(uuid())
   email         String    @unique
@@ -80,6 +87,9 @@ model User {
   plano         UserPlano @default(FREE)
   email_verified Boolean  @default(true)
   onboarding_ok  Boolean  @default(false)
+  avatar_url    String?
+  telefone      String?
+  cargo         String?
   created_at    DateTime  @default(now())
   updated_at    DateTime  @updatedAt
   deleted_at    DateTime?
@@ -96,6 +106,14 @@ model User {
   certificates      Certificate[]
   notifications     Notification[]
   api_keys          ApiKey[]
+  
+  social_links      SocialLinks?
+  login_history     LoginHistory[]
+  notif_prefs       NotificationPref?
+  consents          Consent[]
+  project_members   ProjectMember[]
+  project_comments  ProjectComment[]
+  project_activities ProjectActivity[]
 }
 
 model OAuthAccount {
@@ -116,6 +134,11 @@ model Organization {
   id          String   @id @default(uuid())
   nome        String
   tipo        OrgTipo
+  cnpj        String?
+  website     String?
+  tamanho     String?
+  setor       String?
+  logo_url    String?
   created_at  DateTime @default(now())
   updated_at  DateTime @updatedAt
 
@@ -151,6 +174,10 @@ model Project {
   diagnostics Diagnostic[]
   pitches     Pitch[]
   events      AnalyticsEvent[]
+  market_research MarketResearch[]
+  members     ProjectMember[]
+  comments    ProjectComment[]
+  activities  ProjectActivity[]
 }
 
 model ModuleData {
@@ -318,4 +345,106 @@ model AnalyticsEvent {
   created_at  DateTime @default(now())
 
   project     Project  @relation(fields: [project_id], references: [id], onDelete: Cascade)
+}
+
+model SocialLinks {
+  id          String   @id @default(uuid())
+  user_id     String   @unique
+  linkedin    String?
+  instagram   String?
+  twitter     String?
+  github      String?
+  website     String?
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+
+  user        User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+}
+
+model LoginHistory {
+  id          String   @id @default(uuid())
+  user_id     String
+  ip_address  String?
+  user_agent  String?
+  location    String?
+  status      String   @default("SUCCESS")
+  created_at  DateTime @default(now())
+
+  user        User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+}
+
+model NotificationPref {
+  id              String   @id @default(uuid())
+  user_id         String   @unique
+  email_marketing Boolean  @default(true)
+  email_updates   Boolean  @default(true)
+  push_notif      Boolean  @default(true)
+  created_at      DateTime @default(now())
+  updated_at      DateTime @updatedAt
+
+  user            User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+}
+
+model Consent {
+  id          String   @id @default(uuid())
+  user_id     String
+  type        String
+  accepted    Boolean  @default(false)
+  ip_address  String?
+  created_at  DateTime @default(now())
+
+  user        User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+}
+
+model MarketResearch {
+  id          String   @id @default(uuid())
+  project_id  String
+  dados       Json
+  fontes      Json
+  created_at  DateTime @default(now())
+
+  project     Project  @relation(fields: [project_id], references: [id], onDelete: Cascade)
+}
+
+model ProjectMember {
+  id                String      @id @default(uuid())
+  project_id        String
+  user_id           String?
+  email             String?     // Para convites pendentes
+  papel             ProjectRole @default(VIEWER)
+  permissoes_modulo Json?
+  convidado_em      DateTime    @default(now())
+  aceito_em         DateTime?
+
+  project           Project     @relation(fields: [project_id], references: [id], onDelete: Cascade)
+  user              User?       @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@unique([project_id, user_id])
+}
+
+model ProjectComment {
+  id            String   @id @default(uuid())
+  project_id    String
+  modulo        String
+  campo         String?
+  autor_id      String
+  texto         String
+  resolvido     Boolean  @default(false)
+  resolvido_por String?
+  created_at    DateTime @default(now())
+
+  project       Project  @relation(fields: [project_id], references: [id], onDelete: Cascade)
+  autor         User     @relation(fields: [autor_id], references: [id], onDelete: Cascade)
+}
+
+model ProjectActivity {
+  id          String   @id @default(uuid())
+  project_id  String
+  autor_id    String
+  tipo        String
+  descricao   String
+  created_at  DateTime @default(now())
+
+  project     Project  @relation(fields: [project_id], references: [id], onDelete: Cascade)
+  autor       User     @relation(fields: [autor_id], references: [id], onDelete: Cascade)
 }

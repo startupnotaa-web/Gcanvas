@@ -11,15 +11,16 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@gcanvas/shared": "*",
+    "axios": "^1.7.2",
+    "html-to-image": "^1.11.13",
+    "lucide-react": "^0.379.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-router-dom": "^6.23.1",
-    "zustand": "^4.5.2",
-    "axios": "^1.7.2",
-    "recharts": "^2.12.7",
+    "recharts": "^2.15.4",
     "zod": "^3.23.8",
-    "lucide-react": "^0.379.0",
-    "@gcanvas/shared": "*"
+    "zustand": "^4.5.2"
   },
   "devDependencies": {
     "@types/react": "^18.3.3",
