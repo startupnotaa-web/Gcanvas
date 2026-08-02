@@ -4,6 +4,7 @@ import helmet from '@fastify/helmet';
 import rateLimit from '@fastify/rate-limit';
 import jwt from '@fastify/jwt';
 import cookie from '@fastify/cookie';
+import oauthPlugin from '@fastify/oauth2';
 import { ZodError } from 'zod';
 import { logger } from './lib/logger';
 import { prisma } from './lib/prisma';
@@ -30,6 +31,20 @@ app.register(jwt, {
 });
 
 app.register(cookie);
+
+app.register(oauthPlugin, {
+  name: 'googleOAuth2',
+  credentials: {
+    client: {
+      id: process.env.GOOGLE_CLIENT_ID || '',
+      secret: process.env.GOOGLE_CLIENT_SECRET || ''
+    },
+    auth: oauthPlugin.GOOGLE_CONFIGURATION
+  },
+  startRedirectPath: '/api/auth/oauth/google',
+  callbackUri: process.env.GOOGLE_CALLBACK_URL || 'http://localhost:3333/api/auth/oauth/google/callback',
+  scope: ['openid', 'email', 'profile'],
+});
 
 app.register(authRoutes, { prefix: '/api/auth' });
 app.register(projectRoutes, { prefix: '/api/projects' });

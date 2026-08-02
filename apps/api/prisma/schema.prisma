@@ -78,6 +78,8 @@ model User {
   nome          String
   perfil        UserPerfil
   plano         UserPlano @default(FREE)
+  email_verified Boolean  @default(true)
+  onboarding_ok  Boolean  @default(false)
   created_at    DateTime  @default(now())
   updated_at    DateTime  @updatedAt
   deleted_at    DateTime?

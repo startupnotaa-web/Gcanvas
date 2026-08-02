@@ -3,6 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { useAuthStore } from '../store/authStore';
 import { api } from '../lib/api';
 import { loginSchema } from '@gcanvas/shared';
+import { GoogleButton } from '../components/GoogleButton';
 
 export function Login() {
   const [email, setEmail] = useState('');
@@ -32,10 +33,6 @@ export function Login() {
     } finally {
       setLoading(false);
     }
-  };
-
-  const handleGoogleAuth = () => {
-    window.location.href = `${api.defaults.baseURL}/auth/oauth/google`;
   };
 
   return (
@@ -70,11 +67,22 @@ export function Login() {
           {error && <div className="error-text">{error}</div>}
 
           <div style={{ marginTop: '24px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            <GoogleButton />
+            
+            <div style={{ 
+              display: 'flex', 
+              alignItems: 'center', 
+              color: 'var(--text-muted)', 
+              fontSize: '11px',
+              margin: '12px 0'
+            }}>
+              <div style={{ flex: 1, height: '1px', backgroundColor: 'rgba(255,255,255,0.1)' }} />
+              <span style={{ padding: '0 8px' }}>ou continue com e-mail</span>
+              <div style={{ flex: 1, height: '1px', backgroundColor: 'rgba(255,255,255,0.1)' }} />
+            </div>
+
             <button type="submit" className="primary" disabled={loading} style={{ width: '100%' }}>
               {loading ? 'PROCESSANDO...' : 'ENTRAR'}
-            </button>
-            <button type="button" onClick={handleGoogleAuth} style={{ width: '100%' }}>
-              CONTINUAR COM GOOGLE
             </button>
           </div>
         </form>

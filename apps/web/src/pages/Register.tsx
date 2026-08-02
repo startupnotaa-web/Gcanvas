@@ -3,6 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { useAuthStore } from '../store/authStore';
 import { api } from '../lib/api';
 import { UserPerfil, registerSchema } from '@gcanvas/shared';
+import { GoogleButton } from '../components/GoogleButton';
 
 export function Register() {
   const [step, setStep] = useState(1);
@@ -61,6 +62,20 @@ export function Register() {
         {step === 1 && (
           <>
             <h2 style={{ marginBottom: '24px' }}>Dados Básicos</h2>
+            <GoogleButton />
+            
+            <div style={{ 
+              display: 'flex', 
+              alignItems: 'center', 
+              color: 'var(--text-muted)', 
+              fontSize: '11px',
+              margin: '12px 0'
+            }}>
+              <div style={{ flex: 1, height: '1px', backgroundColor: 'rgba(255,255,255,0.1)' }} />
+              <span style={{ padding: '0 8px' }}>ou continue com e-mail</span>
+              <div style={{ flex: 1, height: '1px', backgroundColor: 'rgba(255,255,255,0.1)' }} />
+            </div>
+
             <div className="form-group">
               <label className="form-label">Nome Completo</label>
               <input value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Seu nome" />

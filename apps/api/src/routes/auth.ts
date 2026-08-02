@@ -93,7 +93,7 @@ export async function authRoutes(app: FastifyInstance) {
       const user = await prisma.user.findUnique({ where: { id: userId } });
       if (!user || user.deleted_at) throw new Error('Usuário não encontrado');
 
-      return { id: user.id, email: user.email, nome: user.nome, perfil: user.perfil };
+      return { id: user.id, email: user.email, nome: user.nome, perfil: user.perfil, onboarding_ok: user.onboarding_ok };
     } catch (err) {
       return reply.status(401).send({ error: { code: 'UNAUTHORIZED', message: 'Não autorizado' } });
     }
@@ -108,11 +108,71 @@ export async function authRoutes(app: FastifyInstance) {
     return { success: true };
   });
 
-  app.get('/oauth/google', async (request, reply) => {
-    return reply.status(501).send({ error: { code: 'NOT_IMPLEMENTED', message: 'OAuth em desenvolvimento' } });
-  });
-
   app.get('/oauth/google/callback', async (request, reply) => {
-    return reply.status(501).send({ error: { code: 'NOT_IMPLEMENTED', message: 'OAuth em desenvolvimento' } });
+    try {
+      const { token } = await (app as any).googleOAuth2.getAccessTokenFromAuthorizationCodeFlow(request);
+      
+      const userInfoResponse = await fetch('https://www.googleapis.com/oauth2/v2/userinfo', {
+        headers: { Authorization: `Bearer ${token.access_token}` },
+      });
+      const userInfo = await userInfoResponse.json();
+      
+      if (!userInfo.email) {
+        return reply.redirect(`${process.env.FRONTEND_URL || 'http://localhost:5173'}/login?error=oauth_failed`);
+      }
+
+      let oauthAccount = await prisma.oAuthAccount.findUnique({
+        where: { provider_provider_user_id: { provider: 'google', provider_user_id: userInfo.id } },
+        include: { user: true }
+      });
+
+      let user;
+
+      if (oauthAccount) {
+        user = oauthAccount.user;
+      } else {
+        user = await prisma.user.findUnique({ where: { email: userInfo.email } });
+        if (user) {
+          await prisma.oAuthAccount.create({
+            data: {
+              user_id: user.id,
+              provider: 'google',
+              provider_user_id: userInfo.id,
+              access_token: token.access_token,
+              refresh_token: token.refresh_token
+            }
+          });
+        } else {
+          user = await prisma.user.create({
+            data: {
+              email: userInfo.email,
+              nome: userInfo.name || 'User',
+              perfil: 'ESTUDANTE',
+              email_verified: true,
+              onboarding_ok: false,
+              oauth_accounts: {
+                create: {
+                  provider: 'google',
+                  provider_user_id: userInfo.id,
+                  access_token: token.access_token,
+                  refresh_token: token.refresh_token
+                }
+              }
+            }
+          });
+        }
+      }
+
+      const accessToken = app.jwt.sign({ sub: user.id }, { expiresIn: '15m' });
+      const refreshToken = app.jwt.sign({ sub: user.id }, { expiresIn: '7d' });
+
+      await redis.set(`refresh:${user.id}`, refreshToken, 'EX', 7 * 24 * 60 * 60);
+
+      const redirectUrl = `${process.env.FRONTEND_URL || 'http://localhost:5173'}/auth/callback?token=${accessToken}&refreshToken=${refreshToken}`;
+      return reply.redirect(redirectUrl);
+    } catch (err) {
+      console.error(err);
+      return reply.redirect(`${process.env.FRONTEND_URL || 'http://localhost:5173'}/login?error=oauth_failed`);
+    }
   });
 }
