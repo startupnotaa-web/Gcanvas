@@ -121,8 +121,7 @@ app.setErrorHandler((error, request, reply) => {
 const start = async () => {
   try {
     if (process.env.NODE_ENV === 'production') {
-      try {
-        app.log.info('Running database migrations...');
+        // @ts-ignore
         const { execSync } = require('child_process');
         execSync('npx prisma migrate deploy', { stdio: 'inherit' });
         app.log.info('Database migrations completed.');
