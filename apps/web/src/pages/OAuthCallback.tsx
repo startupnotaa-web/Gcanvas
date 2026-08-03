@@ -27,10 +27,12 @@ export function OAuthCallback() {
 
     const loadProfile = async () => {
       try {
+        console.log('Loading profile with token', token.substring(0, 10) + '...');
         const response = await api.get('/auth/me', {
           headers: { Authorization: `Bearer ${token}` }
         });
         const user = response.data;
+        console.log('Profile loaded', user);
         setAuth(user, token, refreshToken || '');
         
         if (false) {
@@ -38,8 +40,13 @@ export function OAuthCallback() {
         } else {
           navigate(routes.dashboard());
         }
-      } catch (e) {
-        navigate('/login?error=oauth_failed');
+      } catch (e: any) {
+        console.error('Error loading profile in OAuthCallback:', e);
+        if (e.response) {
+          console.error('Response data:', e.response.data);
+          console.error('Response status:', e.response.status);
+        }
+        navigate('/login?error=oauth_failed_profile_load');
       }
     };
     
