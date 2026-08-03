@@ -10,13 +10,15 @@ export function Gerenciais() {
   const store = useProjectStore();
   const moduloId = 'gerenciais';
 
-  useEffect(() => {
-    if (id && store.projectId !== id) {
-      store.loadProject(id);
-    }
-  }, [id, store]);
+  const storeProjectId = store.projectId;
+  const loadProject = store.loadProject;
+  const loadError = store.loadError;
 
-  if (!store.projectId) return <div>Carregando...</div>;
+  useEffect(() => {
+    if (id && storeProjectId !== id && !loadError) {
+      loadProject(id);
+    }
+  }, [id, storeProjectId, loadProject, loadError]);
 
   const campos = store.modules[moduloId]?.campos || {};
 

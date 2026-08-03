@@ -28,11 +28,15 @@ export function Layout() {
   const matchProject = matchPath({ path: '/app/projeto/:id/*' }, location.pathname);
   const projectId = matchProject?.params.id;
 
+  const storeProjectId = store.projectId;
+  const loadProject = store.loadProject;
+  const loadError = store.loadError;
+
   useEffect(() => {
-    if (projectId && store.projectId !== projectId) {
-      store.loadProject(projectId);
+    if (projectId && storeProjectId !== projectId && !loadError) {
+      loadProject(projectId);
     }
-  }, [projectId, store]);
+  }, [projectId, storeProjectId, loadProject, loadError]);
 
   const renderNav = () => {
     if (projectId) {

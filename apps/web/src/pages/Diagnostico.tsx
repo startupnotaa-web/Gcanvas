@@ -23,11 +23,15 @@ export function Diagnostico() {
   const [error, setError] = useState<string | null>(null);
   const [data, setData] = useState<DiagnosticoData | null>(null);
 
+  const storeProjectId = store.projectId;
+  const loadProject = store.loadProject;
+  const loadError = store.loadError;
+
   useEffect(() => {
-    if (id && store.projectId !== id) {
-      store.loadProject(id);
+    if (id && storeProjectId !== id && !loadError) {
+      loadProject(id);
     }
-  }, [id, store]);
+  }, [id, storeProjectId, loadProject, loadError]);
 
   // Verificar se tem dados suficientes (pelo menos 1 campo preenchido em qualquer módulo)
   const hasData = Object.values(store.modules).some(mod => mod.pct_completo > 0);
@@ -50,6 +54,17 @@ export function Diagnostico() {
       setLoading(false);
     }
   }, [store.projectId, id, hasData]);
+
+  if (loadError) {
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '64px', gap: '16px' }}>
+        <div className="text-error" style={{ fontSize: '18px', fontWeight: 'bold' }}>{loadError}</div>
+        <Button onClick={() => loadProject(id!)} variant="primary">
+          Tentar novamente
+        </Button>
+      </div>
+    );
+  }
 
   if (!store.projectId) {
     return (

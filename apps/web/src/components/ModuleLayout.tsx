@@ -42,13 +42,28 @@ export function ModuleLayout({
   const saveStatus = store.saveStatus;
   const pctCompleto = store.modules[moduleId]?.pct_completo || 0;
 
-  React.useEffect(() => {
-    if (projectId && store.projectId !== projectId) {
-      store.loadProject(projectId);
-    }
-  }, [projectId, store]);
+  const storeProjectId = store.projectId;
+  const loadProject = store.loadProject;
+  const loadError = store.loadError;
 
-  if (projectId && store.projectId !== projectId) {
+  React.useEffect(() => {
+    if (projectId && storeProjectId !== projectId && !loadError) {
+      loadProject(projectId);
+    }
+  }, [projectId, storeProjectId, loadProject, loadError]);
+
+  if (loadError) {
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '64px', gap: '16px' }}>
+        <div className="text-error" style={{ fontSize: '18px', fontWeight: 'bold' }}>{loadError}</div>
+        <Button onClick={() => loadProject(projectId)} variant="primary">
+          Tentar novamente
+        </Button>
+      </div>
+    );
+  }
+
+  if (projectId && storeProjectId !== projectId) {
     return <div style={{ display: 'flex', justifyContent: 'center', padding: '64px' }}><div className="text-3">Sincronizando módulo...</div></div>;
   }
 
