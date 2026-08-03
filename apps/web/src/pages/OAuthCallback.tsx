@@ -21,7 +21,7 @@ export function OAuthCallback() {
     }
 
     if (!token) {
-      navigate('/login?error=oauth_failed');
+      navigate('/login?error=oauth_failed_no_token_received');
       return;
     }
 
