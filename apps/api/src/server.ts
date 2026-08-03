@@ -121,7 +121,10 @@ app.setErrorHandler((error, request, reply) => {
 const start = async () => {
   try {
     if (process.env.NODE_ENV === 'production') {
-        const { execSync } = await import('child_process');
+      try {
+        app.log.info('Running database migrations...');
+        // eslint-disable-next-line @typescript-eslint/no-require-imports
+        const { execSync } = require('child_process');
         execSync('npx prisma migrate deploy', { stdio: 'inherit' });
         app.log.info('Database migrations completed.');
       } catch (migrationError) {
