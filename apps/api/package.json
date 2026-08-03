@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "build": "prisma generate && tsc",
-    "start": "prisma migrate deploy && tsx dist/server.js",
+    "start": "prisma migrate deploy && node dist/server.js",
     "seed": "tsx prisma/seed.ts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint \"src/**/*.ts\"",
@@ -35,7 +35,7 @@
   },
   "devDependencies": {
     "@types/bcryptjs": "^2.4.6",
-    "@types/node": "^20.12.12",
+    "@types/node": "^20.19.43",
     "prisma": "^5.14.0",
     "tsx": "^4.23.4",
     "typescript": "^5.5.0"

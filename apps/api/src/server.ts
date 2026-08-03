@@ -121,16 +121,7 @@ app.setErrorHandler((error, request, reply) => {
 const start = async () => {
   try {
     if (process.env.NODE_ENV === 'production') {
-      try {
-        app.log.info('Running database migrations...');
-        // eslint-disable-next-line @typescript-eslint/no-require-imports
-        const { execSync } = require('child_process');
-        execSync('npx prisma migrate deploy', { stdio: 'inherit' });
-        app.log.info('Database migrations completed.');
-      } catch (migrationError) {
-        app.log.error('Migration failed:', migrationError);
-        // Continue anyway, maybe it's not fatal
-      }
+      app.log.info('Running in production mode');
     }
     await app.listen({ port: env.PORT, host: '0.0.0.0' });
     logger.info(`Server rodando na porta ${env.PORT}`);

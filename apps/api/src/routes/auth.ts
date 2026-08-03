@@ -118,7 +118,7 @@ export async function authRoutes(app: FastifyInstance) {
       const userInfo = await userInfoResponse.json();
       
       if (!userInfo.email) {
-        return reply.redirect(`${process.env.FRONTEND_URL || 'http://localhost:5173'}/login?error=oauth_failed`);
+        return reply.redirect(`${process.env.FRONTEND_URL || 'http://localhost:5173'}/login?error=oauth_failed_no_email`);
       }
 
       let oauthAccount = await prisma.oAuthAccount.findUnique({
@@ -170,9 +170,10 @@ export async function authRoutes(app: FastifyInstance) {
 
       const redirectUrl = `${process.env.FRONTEND_URL || 'http://localhost:5173'}/auth/callback?token=${accessToken}&refreshToken=${refreshToken}`;
       return reply.redirect(redirectUrl);
-    } catch (err) {
-      console.error(err);
-      return reply.redirect(`${process.env.FRONTEND_URL || 'http://localhost:5173'}/login?error=oauth_failed`);
+    } catch (err: any) {
+      console.error('OAuth Callback Error:', err);
+      const msg = err.message || 'unknown_error';
+      return reply.redirect(`${process.env.FRONTEND_URL || 'http://localhost:5173'}/login?error=${encodeURIComponent('oauth_failed: ' + msg)}`);
     }
   });
 }
