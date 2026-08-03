@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import { api } from '../../lib/api';
 
 export function PitchPresentation() {
   const { id, pitchId } = useParams<{ id: string, pitchId: string }>();
@@ -12,7 +12,7 @@ export function PitchPresentation() {
 
   useEffect(() => {
     // Fetch specific pitch
-    axios.get(`/api/pitch/${pitchId}`, { withCredentials: true }).then(res => {
+    api.get(`/pitch/${pitchId}`).then(res => {
       setPitch(res.data);
     }).catch(err => {
       console.error(err);

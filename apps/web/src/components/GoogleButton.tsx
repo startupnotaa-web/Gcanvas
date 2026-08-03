@@ -1,8 +1,8 @@
-import { api } from '../lib/api';
+import { API_BASE_URL } from '../lib/api';
 
 export function GoogleButton() {
   const handleGoogleAuth = () => {
-    window.location.href = `${api.defaults.baseURL}/auth/oauth/google`;
+    window.location.href = `${API_BASE_URL}/auth/oauth/google`;
   };
 
   return (
