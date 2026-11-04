@@ -30,7 +30,7 @@ const Shot = ({ lines, last, children }: ShotProps) => {
   return (
     <div style={{ position: 'absolute', inset: 0, opacity: exit }}>
       <div style={{ position: 'absolute', left: 80, top: portrait ? 250 : 330, width: portrait ? 920 : 640 }}>
-        <Lines lines={lines} start={4} size={portrait ? 68 : 50} />
+        <Lines lines={lines} start={4} size={portrait ? 68 : 44} />
       </div>
       <div
         style={{

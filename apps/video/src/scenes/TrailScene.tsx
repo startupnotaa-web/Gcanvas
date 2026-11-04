@@ -31,9 +31,9 @@ export const TrailScene = () => {
     <div style={{ position: 'absolute', inset: 0, opacity: out }}>
       <div style={{ position: 'absolute', left: portrait ? 80 : 120, top: portrait ? 250 : 90, width: portrait ? 920 : 1500 }}>
         <Lines
-          lines={['Integrado à', 'matriz curricular.']}
+          lines={portrait ? ['Integrado à', 'matriz', 'curricular.'] : ['Integrado à', 'matriz curricular.']}
           start={6}
-          size={portrait ? 84 : 84}
+          size={84}
         />
       </div>
 
