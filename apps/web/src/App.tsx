@@ -1,39 +1,48 @@
+import { lazy, Suspense, type ComponentType } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { ProtectedRoute } from './components/ProtectedRoute';
-import { Layout } from './components/Layout';
-import { Login } from './pages/Login';
-import { Register } from './pages/Register';
-import { Dashboard } from './pages/Dashboard';
-import { NewProject } from './pages/NewProject';
-import { OAuthCallback } from './pages/OAuthCallback';
-import { CanvasRouter } from './pages/CanvasRouter';
-import { PnRouter } from './pages/PnRouter';
+import { Landing } from './pages/landing/Landing';
 
-import { PmfValidation } from './pages/pmf/PmfValidation';
-import { PitchGenerator } from './pages/pitch/PitchGenerator';
-import { PitchPresentation } from './pages/pitch/PitchPresentation';
-import { NotFound } from './components/NotFound';
-import { Projects } from './pages/Projects';
-import { Diagnostico } from './pages/Diagnostico';
-import { PesquisaMercado } from './pages/mercado/PesquisaMercado';
-import { InvestidoresMatching } from './pages/investidores/InvestidoresMatching';
-import { ProjectTeam } from './pages/equipe/ProjectTeam';
-import { ExportCenter } from './pages/export/ExportCenter';
-import { Landing } from './pages/Landing';
+// Code splitting: a landing (rota "/") vai no bundle principal; todo o resto do app
+// só é baixado ao navegar para ele.
+const named = <T extends Record<string, ComponentType<any>>, K extends keyof T>(
+  load: () => Promise<T>,
+  key: K,
+) => lazy(() => load().then((m) => ({ default: m[key] })));
 
-import { SettingsLayout } from './pages/settings/SettingsLayout';
-import { ProfileSettings } from './pages/settings/ProfileSettings';
-import { CompanySettings } from './pages/settings/CompanySettings';
-import { SocialSettings } from './pages/settings/SocialSettings';
-import { SecuritySettings } from './pages/settings/SecuritySettings';
-import { NotificationSettings } from './pages/settings/NotificationSettings';
-import { PlanSettings } from './pages/settings/PlanSettings';
-import { PrivacySettings } from './pages/settings/PrivacySettings';
-import { AdvancedSettings } from './pages/settings/AdvancedSettings';
+const ProtectedRoute = named(() => import('./components/ProtectedRoute'), 'ProtectedRoute');
+const Layout = named(() => import('./components/Layout'), 'Layout');
+const NotFound = named(() => import('./components/NotFound'), 'NotFound');
+const Login = named(() => import('./pages/Login'), 'Login');
+const Register = named(() => import('./pages/Register'), 'Register');
+const Dashboard = named(() => import('./pages/Dashboard'), 'Dashboard');
+const NewProject = named(() => import('./pages/NewProject'), 'NewProject');
+const OAuthCallback = named(() => import('./pages/OAuthCallback'), 'OAuthCallback');
+const CanvasRouter = named(() => import('./pages/CanvasRouter'), 'CanvasRouter');
+const PnRouter = named(() => import('./pages/PnRouter'), 'PnRouter');
+const PmfValidation = named(() => import('./pages/pmf/PmfValidation'), 'PmfValidation');
+const PitchGenerator = named(() => import('./pages/pitch/PitchGenerator'), 'PitchGenerator');
+const PitchPresentation = named(() => import('./pages/pitch/PitchPresentation'), 'PitchPresentation');
+const Projects = named(() => import('./pages/Projects'), 'Projects');
+const Diagnostico = named(() => import('./pages/Diagnostico'), 'Diagnostico');
+const PesquisaMercado = named(() => import('./pages/mercado/PesquisaMercado'), 'PesquisaMercado');
+const InvestidoresMatching = named(() => import('./pages/investidores/InvestidoresMatching'), 'InvestidoresMatching');
+const ProjectTeam = named(() => import('./pages/equipe/ProjectTeam'), 'ProjectTeam');
+const ExportCenter = named(() => import('./pages/export/ExportCenter'), 'ExportCenter');
+
+const SettingsLayout = named(() => import('./pages/settings/SettingsLayout'), 'SettingsLayout');
+const ProfileSettings = named(() => import('./pages/settings/ProfileSettings'), 'ProfileSettings');
+const CompanySettings = named(() => import('./pages/settings/CompanySettings'), 'CompanySettings');
+const SocialSettings = named(() => import('./pages/settings/SocialSettings'), 'SocialSettings');
+const SecuritySettings = named(() => import('./pages/settings/SecuritySettings'), 'SecuritySettings');
+const NotificationSettings = named(() => import('./pages/settings/NotificationSettings'), 'NotificationSettings');
+const PlanSettings = named(() => import('./pages/settings/PlanSettings'), 'PlanSettings');
+const PrivacySettings = named(() => import('./pages/settings/PrivacySettings'), 'PrivacySettings');
+const AdvancedSettings = named(() => import('./pages/settings/AdvancedSettings'), 'AdvancedSettings');
 
 function App() {
   return (
     <BrowserRouter>
+      <Suspense fallback={null}>
       <Routes>
         <Route path="/" element={<Landing />} />
         <Route path="/login" element={<Login />} />
@@ -92,6 +101,7 @@ function App() {
         <Route path="/404" element={<NotFound />} />
         <Route path="*" element={<Navigate to="/404" replace />} />
       </Routes>
+      </Suspense>
     </BrowserRouter>
   );
 }
