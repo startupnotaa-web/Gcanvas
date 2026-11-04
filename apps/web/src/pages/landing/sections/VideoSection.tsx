@@ -1,12 +1,11 @@
 /**
- * TODO(vídeo): quando o arquivo existir, coloque o caminho em VIDEO_SRC (por exemplo
- * "/videos/gcanvas.mp4", em apps/web/public/videos/) e, se houver, as legendas em VIDEO_CAPTIONS.
- * O poster já está em /video-poster.svg. Enquanto VIDEO_SRC estiver vazio, a seção mostra
- * o espaço reservado.
+ * Arquivos gerados por apps/video (ver apps/video/README.md): 16x9.mp4, loop.mp4 e poster.jpg em
+ * apps/web/public/video/. O vídeo não tem áudio nem legenda falada: o texto está na própria imagem.
+ * loop.mp4 (8 s, mudo) fica disponível para uso como poster animado.
  */
-const VIDEO_SRC = '';
-const VIDEO_CAPTIONS = ''; // ex.: '/videos/gcanvas.pt-BR.vtt'
-const POSTER = '/video-poster.svg';
+const VIDEO_SRC = '/video/16x9.mp4';
+const VIDEO_CAPTIONS = ''; // sem narração: não há faixa de legendas
+const POSTER = '/video/poster.jpg';
 
 export function VideoSection() {
   return (
