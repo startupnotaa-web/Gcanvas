@@ -1,0 +1,28 @@
+{
+  "name": "@gcanvas/video",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Vídeo de apresentação do gcanvas.app (Remotion). Sem script `build` de propósito: o turbo não deve renderizar vídeo no deploy.",
+  "type": "module",
+  "scripts": {
+    "dev": "remotion studio",
+    "render:16x9": "remotion render Main16x9 out/16x9.mp4 --codec=h264 --crf=18",
+    "render:9x16": "remotion render Main9x16 out/9x16.mp4 --codec=h264 --crf=18",
+    "render:loop": "remotion render Loop out/loop.mp4 --codec=h264 --crf=18 --muted",
+    "render:poster": "remotion still Poster out/poster.jpg --image-format=jpeg --jpeg-quality=92",
+    "render:all": "npm run render:16x9 && npm run render:9x16 && npm run render:loop && npm run render:poster",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.540",
+    "@remotion/fonts": "4.0.540",
+    "@remotion/media": "4.0.540",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "4.0.540"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.3",
+    "typescript": "^5.5.0"
+  }
+}
