@@ -10,7 +10,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint \"src/**/*.ts\"",
     "postinstall": "prisma generate",
-    "build:vercel": "prisma generate && esbuild src/app.ts --bundle --platform=node --target=node20 --format=cjs --outfile=dist-vercel/app.js --packages=external --alias:@gcanvas/shared=../../packages/shared/src/index.ts"
+    "build:vercel": "prisma generate && DATABASE_URL=\"${DATABASE_URL_UNPOOLED:-$DATABASE_URL}\" prisma db push --skip-generate && esbuild src/app.ts --bundle --platform=node --target=node20 --format=cjs --outfile=dist-vercel/app.js --packages=external --alias:@gcanvas/shared=../../packages/shared/src/index.ts"
   },
   "dependencies": {
     "@fastify/cookie": "^9.3.1",
