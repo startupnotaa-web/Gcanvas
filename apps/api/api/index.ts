@@ -1,7 +1,10 @@
 import type { IncomingMessage, ServerResponse } from 'http';
-import { app } from '../src/app';
 
-// Função serverless da Vercel: cada requisição é entregue ao Fastify já pronto.
+// Função serverless da Vercel. O app é empacotado em dist-vercel/app.js pelo
+// script build:vercel (esbuild), que já inclui o @gcanvas/shared compilado.
+// eslint-disable-next-line @typescript-eslint/no-var-requires
+const { app } = require('../dist-vercel/app.js');
+
 let ready: Promise<unknown> | null = null;
 
 export default async function handler(req: IncomingMessage, res: ServerResponse) {

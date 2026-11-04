@@ -1,3 +1,7 @@
 {
+  "buildCommand": "npm run build:vercel",
+  "functions": {
+    "api/index.ts": { "maxDuration": 60, "includeFiles": "dist-vercel/**" }
+  },
   "rewrites": [{ "source": "/(.*)", "destination": "/api" }]
 }
