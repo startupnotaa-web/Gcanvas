@@ -73,7 +73,7 @@ export function ExportCenter() {
           </p>
           <button 
             onClick={() => handleExport('pdf')}
-            disabled={exportingPDF}
+            disabled={true}
             style={{ 
               marginTop: 'auto', background: 'var(--bg-3)', color: 'var(--primary)', 
               border: '1px solid var(--primary)', padding: '12px 24px', borderRadius: '8px', 
@@ -82,7 +82,7 @@ export function ExportCenter() {
               opacity: exportingPDF ? 0.7 : 1
             }}
           >
-            {exportingPDF ? 'Gerando...' : <><Download size={18} /> Exportar PDF</>}
+            <><Download size={18} /> PDF em breve</>
           </button>
         </div>
 

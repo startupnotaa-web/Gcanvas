@@ -54,3 +54,6 @@ coverage/
 .cache/
 *.local
 *.bak
+
+# bundle da função Vercel (gerado no build)
+apps/api/dist-vercel/

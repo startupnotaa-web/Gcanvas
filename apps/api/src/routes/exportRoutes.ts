@@ -1,7 +1,6 @@
 import { FastifyInstance } from 'fastify';
 import { prisma } from '../lib/prisma';
 import { checkProjectAccess } from '../lib/projectAccess';
-import puppeteer from 'puppeteer';
 import { Document, Packer, Paragraph, TextRun, HeadingLevel } from 'docx';
 import pptxgen from 'pptxgenjs';
 
@@ -21,40 +20,8 @@ export async function exportRoutes(app: FastifyInstance) {
     const { hasAccess, project } = await checkProjectAccess(id, userId, 'VIEWER');
     if (!hasAccess || !project) return reply.status(404).send({ error: { code: 'NOT_FOUND', message: 'Projeto não encontrado' } });
 
-    // Simplistic PDF Generation using Puppeteer
-    const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox'] });
-    const page = await browser.newPage();
-    
-    // We can generate a simple HTML for the project summary
-    const htmlContent = `
-      <html>
-        <head>
-          <style>
-            body { font-family: sans-serif; padding: 40px; }
-            h1 { color: #333; }
-            .section { margin-bottom: 20px; }
-          </style>
-        </head>
-        <body>
-          <h1>${project.nome}</h1>
-          <p><strong>Setor:</strong> ${project.setor}</p>
-          <p><strong>Estágio:</strong> ${project.estagio}</p>
-          <p><strong>Objetivo:</strong> ${project.objetivo}</p>
-          <div class="section">
-            <h2>G-Canvas</h2>
-            <p>Exportação gerada pela central de exportação do G-Canvas.</p>
-          </div>
-        </body>
-      </html>
-    `;
-
-    await page.setContent(htmlContent);
-    const pdfBuffer = await page.pdf({ format: 'A4', printBackground: true });
-    await browser.close();
-
-    reply.header('Content-Type', 'application/pdf');
-    reply.header('Content-Disposition', `attachment; filename="${project.nome}-canvas.pdf"`);
-    return reply.send(pdfBuffer);
+    // Exportação em PDF saiu da API (Puppeteer não roda em função serverless).
+    return reply.status(501).send({ error: { code: 'NOT_IMPLEMENTED', message: 'Exportação em PDF indisponível no momento' } });
   });
 
   app.get('/:id/export/docx', async (request, reply) => {
