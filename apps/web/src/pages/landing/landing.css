@@ -38,7 +38,8 @@ html:has(.gl) { scroll-padding-top: 72px; }
   padding-inline: var(--gutter);
 }
 
-.gl-skip {
+.gl .gl-skip {
+  color: var(--paper);
   position: absolute;
   left: var(--space-16);
   top: -64px;

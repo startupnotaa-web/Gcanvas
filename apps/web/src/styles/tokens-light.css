@@ -45,7 +45,7 @@
   --font-display: 'Syne', sans-serif;                 /* títulos: peso 800 */
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace;  /* corpo */
   --fs-display: 40px;                 /* 64px a partir de 768px (abaixo) */
-  --fs-h2: 36px;
+  --fs-h2: 28px;                      /* 36px a partir de 768px (abaixo) */
   --fs-h3: 20px;
   --fs-body: 15px;
   --fs-label: 11px;                   /* sempre em maiúsculas, com --tracking-label */
@@ -79,6 +79,7 @@
 @media (min-width: 768px) {
   :root {
     --fs-display: 64px;
+    --fs-h2: 36px;
     --gutter: 48px;
     --section-y: 96px;
   }

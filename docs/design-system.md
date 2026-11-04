@@ -59,12 +59,14 @@ Nunca em fundo de seção. Texto em gradiente: só sobre `--paper` ou em tamanho
 | Papel | Fonte | Peso | Tamanho |
 |---|---|---|---|
 | Display | Syne | 800, tracking `-0.03em` | 64px (40px abaixo de 768px) |
-| h2 | Syne | 800 | 36px |
+| h2 | Syne | 800 | 36px (28px abaixo de 768px) |
 | h3 | Syne | 800 | 20px |
 | Corpo | IBM Plex Mono | 400 | 15px, entrelinha 1,7 |
 | Label | IBM Plex Mono | 500 | 11px, maiúsculas, `+0.18em`, cor `--ink-2` |
 
 Linha de texto corrido: no máximo 46ch.
+
+**Fontes servidas do próprio domínio** (`apps/web/public/fonts/`, subconjunto latino, 86 KB no total), declaradas em `@font-face` inline no `index.html`, com `preload` de Syne e IBM Plex Mono 400. O pedido bloqueante ao Google Fonts foi removido; foi isso que levou o desempenho mobile no Lighthouse de 73 para 99.
 
 ### Espaçamento e layout
 
@@ -125,11 +127,25 @@ Sequência única (~3,5 s): contornos da esquerda para a direita → faixas em c
 
 Acessibilidade: `role="img"` com descrição; conteúdo interno é decorativo.
 
+### Seções da landing
+
+| Padrão | Uso |
+|---|---|
+| Trilha com linha desenhada no scroll (`Maturity`) | Sequência de etapas. A linha é a barra de progresso, o único destaque em gradiente da seção |
+| Passo numerado com recorte de tela (`HowItWorks`) | Cada passo revela um recorte das réplicas em `landing/screens/`, uma vez, com `clip-path` |
+| Conversa encenada em bloco preto (`Mentor`) | Única seção em `--ink`. Digitação uma vez, com selo "Demonstração" |
+| Livro-razão "hoje / em breve" (`Coordination`) | Separa o que existe do que não existe. Itens futuros em tracejado |
+| Formulário (`.gl-input`, `.gl-field`) | Rótulo sempre visível, sem placeholder como rótulo, foco em `--ink` |
+
+Regra de honestidade: toda afirmação de funcionalidade aponta para algo que existe no código. O que não existe aparece como "em breve" ou não aparece.
+
 ## 5. Regras de acessibilidade
 
 - Foco visível sempre: `outline: 2px solid var(--ink); outline-offset: 3px`.
-- Contraste mínimo 4,5:1 em todo texto; a validação com a skill `design:accessibility-review` fica registrada no relatório final.
-- Alvos de toque ≥ 44px.
+- Contraste mínimo 4,5:1 em todo texto. Auditoria da landing (44 combinações de cor medidas no DOM): nenhuma abaixo do mínimo. Os textos brancos sobre gradiente dos botões e do selo são medidos à mão (5,11:1 a 6,50:1), porque o gradiente é um pseudo-elemento.
+- Lighthouse (build de produção, mobile): desempenho 99, acessibilidade 100, boas práticas 100, SEO 100. Desktop: 100 em todos.
+- Alvos de toque ≥ 44px (links de texto recebem `min-height: 44px` em vez de texto maior).
+- Anel de foco claro (`--paper`) sobre fundos `--ink`: o anel padrão some sobre preto (razão 1:1).
 - `prefers-reduced-motion`: estado final direto, sem transição.
 - Link "Pular para o conteúdo" no topo.
 
