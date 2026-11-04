@@ -1,0 +1,85 @@
+/*
+ * G-Canvas — tokens do tema claro ("papel e tinta")
+ * Documentação e regras de uso: docs/design-system.md
+ *
+ * Origem visual: o quadro impresso do livro (papel branco, blocos pretos).
+ * Nesta rodada só a landing consome estes tokens; o app autenticado
+ * continua no tema escuro de src/index.css.
+ *
+ * Nomes de espaçamento usam o valor em px (--space-16) para não colidir
+ * com os --sp-* do tema escuro.
+ */
+:root {
+  /* ── Papel e tinta ─────────────────────────────── */
+  --paper:   #F7F5F0;                 /* fundo */
+  --paper-2: #EFECE4;                 /* superfícies, cards */
+  --paper-3: #E4E0D6;                 /* hover, divisórias fortes */
+  --ink:     #111111;                 /* texto principal e blocos pretos */
+  --ink-2:   #3D3D3D;                 /* texto secundário */
+  --ink-3:   #6B6860;                 /* legendas — só ≥ 14px e só sobre --paper / --paper-2 */
+  --rule:        rgba(17, 17, 17, 0.12);   /* bordas */
+  --rule-strong: rgba(17, 17, 17, 0.28);   /* tracejado decorativo do quadro */
+
+  /* ── Marca ─────────────────────────────────────── */
+  /* Original: usar apenas em preenchimentos SEM texto (barra de progresso, marcador de item ativo). */
+  --gradient-brand: linear-gradient(135deg, #ED1E5A 0%, #C4267E 50%, #9B2AA0 100%);
+  /* Acessível: início #D6194F. Usar em toda superfície que carrega texto branco
+     (botão primário, selo) e em texto com gradiente. Texto em gradiente só sobre
+     --paper ou em tamanho grande (≥ 24px): sobre --paper-2 dá 4,33:1. */
+  --gradient-brand-ink: linear-gradient(135deg, #D6194F 0%, #C4267E 50%, #9B2AA0 100%);
+  --brand-accent: #D6194F;            /* cor sólida de fallback do texto em gradiente */
+  --gold: #FBB614;                    /* NUNCA como cor de texto (1,63:1 sobre o papel). Só preenchimento, marca-texto, sublinhado. */
+
+  /* ── Forma ─────────────────────────────────────── */
+  --chamfer-sm: 6px;
+  --chamfer-md: 10px;
+  --chamfer-lg: 16px;
+  --radius-max: 2px;                  /* nenhum border-radius acima disto */
+  /* Chanfro de 45° nos cantos superior-esquerdo e inferior-direito */
+  --clip-sm: polygon(var(--chamfer-sm) 0, 100% 0, 100% calc(100% - var(--chamfer-sm)), calc(100% - var(--chamfer-sm)) 100%, 0 100%, 0 var(--chamfer-sm));
+  --clip-md: polygon(var(--chamfer-md) 0, 100% 0, 100% calc(100% - var(--chamfer-md)), calc(100% - var(--chamfer-md)) 100%, 0 100%, 0 var(--chamfer-md));
+  --clip-lg: polygon(var(--chamfer-lg) 0, 100% 0, 100% calc(100% - var(--chamfer-lg)), calc(100% - var(--chamfer-lg)) 100%, 0 100%, 0 var(--chamfer-lg));
+  --clip-hex: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+
+  /* ── Tipografia ────────────────────────────────── */
+  --font-display: 'Syne', sans-serif;                 /* títulos: peso 800 */
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;  /* corpo */
+  --fs-display: 40px;                 /* 64px a partir de 768px (abaixo) */
+  --fs-h2: 36px;
+  --fs-h3: 20px;
+  --fs-body: 15px;
+  --fs-label: 11px;                   /* sempre em maiúsculas, com --tracking-label */
+  --lh-display: 1.04;
+  --lh-body: 1.7;
+  --tracking-display: -0.03em;
+  --tracking-label: 0.18em;
+
+  /* ── Espaçamento (escala fixa) ─────────────────── */
+  --space-4: 4px;   --space-8: 8px;   --space-12: 12px;  --space-16: 16px;
+  --space-24: 24px; --space-32: 32px; --space-48: 48px;  --space-64: 64px;
+  --space-96: 96px;
+
+  /* ── Layout ────────────────────────────────────── */
+  --container: 1200px;
+  --gutter: 24px;                     /* 48px a partir de 768px (abaixo) */
+  --section-y: 64px;                  /* 96px a partir de 768px (abaixo) */
+
+  /* ── Movimento ─────────────────────────────────── */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);   /* easing de entrada, único da marca */
+  --dur-quick: 150ms;                 /* hover, foco */
+  --dur-standard: 450ms;              /* entradas de bloco */
+  --dur-slow: 700ms;                  /* desenhos de traço */
+  --stagger: 80ms;                    /* cascata */
+
+  /* ── Foco ──────────────────────────────────────── */
+  --focus-ring: 2px solid var(--ink);
+  --focus-offset: 3px;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --fs-display: 64px;
+    --gutter: 48px;
+    --section-y: 96px;
+  }
+}
