@@ -1,30 +1,46 @@
+import { Link } from 'react-router-dom';
 import { Logo } from '../../../components/Logo';
+import { routes } from '../../../lib/routes';
 
+/**
+ * TODO(jurídico): ainda não existem páginas públicas de termos e de privacidade
+ * (só há configurações de privacidade dentro do app). Quando existirem, troque os
+ * dois <span> por <Link> / <a>.
+ */
 export function Footer() {
   return (
-    <footer className="section section--tight bg-[var(--bg)] border-t border-[var(--border-1)]">
-      <div className="container">
-        <div className="flex flex-col md:flex-row justify-between items-center gap-6">
-        
-        <div className="flex flex-col items-center md:items-start gap-4">
-          <div className="scale-75 origin-left">
-            <Logo />
-          </div>
-          <p className="font-mono text-[10px] text-[var(--text-3)] uppercase tracking-wider">
-            Hub Gênesis Ltda. · CNPJ 38.028.418/0001-80 · © 2026
+    <footer className="gl-footer">
+      <div className="gl-container gl-footer__grid">
+        <div>
+          <Link to={routes.home()} className="gl-brand gl-brand--inverse" aria-label="gcanvas, página inicial">
+            <Logo variant="mark" size={44} color="gradient" />
+            <span className="gl-brand__word">gcanvas</span>
+          </Link>
+          <p className="gl-footer__co">
+            Hub Gênesis Ltda.
+            <br />
+            CNPJ 38.028.418/0001-80
           </p>
         </div>
 
-        <div className="flex gap-6">
-          <a href="#" onClick={(e) => { e.preventDefault(); alert('Página em construção'); }} className="font-mono text-[10px] text-[var(--text-2)] hover:text-[var(--white)] uppercase tracking-widest transition-colors">
-            Termos de Uso
-          </a>
-          <a href="#" onClick={(e) => { e.preventDefault(); alert('Página em construção'); }} className="font-mono text-[10px] text-[var(--text-2)] hover:text-[var(--white)] uppercase tracking-widest transition-colors">
-            Política de Privacidade
-          </a>
-        </div>
-
-        </div>
+        <nav aria-label="Links legais e contato">
+          <ul className="gl-footer__links">
+            <li>
+              <span>Termos de uso (em breve)</span>
+            </li>
+            <li>
+              <span>Política de privacidade (em breve)</span>
+            </li>
+            <li>
+              <a className="gl-link gl-link--inverse" href="mailto:contato@gcanvas.app">
+                contato@gcanvas.app
+              </a>
+            </li>
+          </ul>
+        </nav>
+      </div>
+      <div className="gl-container">
+        <p className="gl-footer__legal">© {new Date().getFullYear()} Hub Gênesis Ltda. Todos os direitos reservados.</p>
       </div>
     </footer>
   );
