@@ -1,5 +1,5 @@
 /**
- * Geometria do quadro G-Canvas — página 1 de docs/metodologia/gcanvas.pdf.
+ * Geometria do quadro do projeto.
  * Espaço de desenho 1000 × 700 (proporção 1,43:1 do quadro impresso).
  * Fonte única: o SVG de contornos e os blocos HTML são gerados daqui.
  */
@@ -81,7 +81,7 @@ export const crossLines: [number, number, number, number][] = [
   [314, 179, 633, 179],
 ];
 
-/** Selo "G-CANVAS" no canto inferior direito do quadro. */
+/** Selo "gcanvas" no canto inferior direito do quadro. */
 export const badge = { x: 882, y: 665, w: 108, h: 24 };
 
 /** Projeto exemplo digitado no hero. Ilustrativo. */

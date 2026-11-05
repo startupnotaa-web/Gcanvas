@@ -27,8 +27,8 @@ export function Mentor() {
           </h2>
           <p className="gl-lede">
             A ideia do mentor é devolver ao aluno uma pergunta que o faça enxergar o que faltou, citando
-            o framework por trás dela. Hoje, cada campo do G-Canvas já traz uma pergunta para aprofundar
-            a resposta. A conversa com o mentor é a próxima etapa.
+            o framework por trás dela. Hoje, cada campo do projeto já tem o Aprofundar, uma pergunta da IA
+            para aprofundar a resposta. A conversa com o mentor é a próxima etapa.
           </p>
         </div>
 

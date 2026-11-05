@@ -4,8 +4,8 @@
  */
 const today = [
   {
-    title: 'Um método único para todos os projetos',
-    text: 'Todos os alunos seguem os mesmos 7 módulos do G-Canvas e os mesmos 11 do plano de negócios, com as mesmas perguntas.',
+    title: 'Um mesmo caminho para todos os projetos',
+    text: 'Todos os alunos seguem os mesmos 7 módulos de modelagem e os mesmos 11 do plano de negócios, com as mesmas perguntas.',
   },
   {
     title: 'Trilhas de aprendizado em cada módulo',
@@ -35,7 +35,7 @@ export function Coordination() {
           O que a coordenação ganha
         </h2>
         <p className="gl-lede">
-          O que a metodologia já entrega hoje, separado do que ainda está em desenvolvimento.
+          O que a plataforma já entrega hoje, separado do que ainda está em desenvolvimento.
         </p>
 
         <div className="gl-ledger">

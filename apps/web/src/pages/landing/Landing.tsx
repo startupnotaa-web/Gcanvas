@@ -6,12 +6,9 @@ import '../../styles/tokens-light.css';
 import './landing.css';
 import './sections.css';
 import { Hero } from './Hero';
-import { Maturity } from './sections/Maturity';
 import { HowItWorks } from './sections/HowItWorks';
 import { Mentor } from './sections/Mentor';
 import { Coordination } from './sections/Coordination';
-import { VideoSection } from './sections/VideoSection';
-import { Authorship } from './sections/Authorship';
 import { Contact } from './sections/Contact';
 import { Footer } from './sections/Footer';
 
@@ -64,12 +61,9 @@ export function Landing() {
 
       <main id="conteudo" tabIndex={-1}>
         <Hero />
-        <Maturity />
         <HowItWorks />
         <Mentor />
         <Coordination />
-        <VideoSection />
-        <Authorship />
         <Contact />
       </main>
 

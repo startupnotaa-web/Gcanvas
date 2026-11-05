@@ -16,7 +16,7 @@ export type ModuleField = {
 };
 
 export type ModuleScreenData = {
-  /** Trecho final do caminho: "G-Canvas / Cozinha Coletiva / {path}". */
+  /** Trecho final do caminho: "gcanvas / Cozinha Coletiva / {path}". */
   path: string;
   name: string;
   framework: string;

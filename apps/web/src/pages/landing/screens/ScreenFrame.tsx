@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
 type Props = {
-  /** Último trecho do caminho exibido na barra: "G-Canvas / {projeto} / {path}". */
+  /** Último trecho do caminho exibido na barra: "gcanvas / {projeto} / {path}". */
   path: string;
   project: string;
   /** Descrição para leitores de tela (o conteúdo interno é decorativo). */
@@ -21,7 +21,7 @@ export function ScreenFrame({ path, project, label, children, className = '' }: 
       <div className="sc-inner">
         <div className="sc-bar">
           <span className="sc-crumb">
-            G-Canvas / {project} / {path}
+            gcanvas / {project} / {path}
           </span>
           <span className="sc-tag">Exemplo ilustrativo</span>
         </div>

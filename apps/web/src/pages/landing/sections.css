@@ -52,67 +52,6 @@
 .gl .gl-navlink:hover { color: var(--ink); text-decoration: underline; text-decoration-color: var(--gold); }
 @media (min-width: 768px) { .gl-nav { display: flex; } }
 
-/* ── 1. Ecossistema de maturidade ──────────────── */
-.gl-trail {
-  --p: 0;
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-48);
-  margin: var(--space-48) 0 0;
-  padding: 0;
-  list-style: none;
-}
-.gl-trail::before, .gl-trail::after {
-  content: '';
-  position: absolute;
-  left: 11px;
-  top: 12px;
-  bottom: 0;
-  width: 2px;
-  pointer-events: none;
-}
-.gl-trail::before { background: var(--rule-strong); }
-.gl-trail::after { background: var(--gradient-brand); transform: scaleY(var(--p)); transform-origin: top; }
-
-.gl-stage { position: relative; z-index: 1; padding-left: var(--space-48); }
-.gl-node {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 24px;
-  height: 28px;
-  background: var(--ink);
-  clip-path: var(--clip-hex);
-}
-.gl-node::after {
-  content: '';
-  position: absolute;
-  inset: 3px;
-  background: var(--paper);
-  clip-path: var(--clip-hex);
-  transition: opacity var(--dur-standard) var(--ease-out);
-}
-.gl-stage[data-reached] .gl-node::after { opacity: 0; }
-.gl-stage__period { margin: 0 0 var(--space-4); font-size: 14px; font-weight: 500; color: var(--ink-2); }
-.gl-stage__topics { margin: var(--space-12) 0 0; padding: 0; list-style: none; display: grid; gap: var(--space-4); }
-.gl-stage__topics li { display: flex; align-items: center; gap: var(--space-8); }
-.gl-stage__topics li::before {
-  content: '';
-  flex: none;
-  width: 7px;
-  height: 8px;
-  background: var(--gold);
-  clip-path: var(--clip-hex);
-}
-
-@media (min-width: 768px) {
-  .gl-trail { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-32); }
-  .gl-trail::before, .gl-trail::after { left: 12px; right: 0; top: 13px; bottom: auto; width: auto; height: 2px; }
-  .gl-trail::after { transform: scaleX(var(--p)); transform-origin: left; }
-  .gl-stage { padding: var(--space-48) 0 0; }
-}
-
 /* ── 2. Como funciona ──────────────────────────── */
 .gl-steps { margin: var(--space-48) 0 0; padding: 0; list-style: none; }
 .gl-step {
@@ -210,28 +149,6 @@
   .gl-ledger { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-64); }
 }
 
-/* ── 5. Vídeo ──────────────────────────────────── */
-.gl-video {
-  position: relative;
-  max-width: 960px;
-  margin-top: var(--space-48);
-  aspect-ratio: 16 / 9;
-  background: var(--ink);
-  clip-path: var(--clip-lg);
-}
-.gl-video video, .gl-video img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.gl-video__soon .gl-flag { position: absolute; left: var(--space-16); bottom: var(--space-16); margin: 0; }
-
-/* ── 6. Autoria ────────────────────────────────── */
-.gl-author-grid { display: grid; gap: var(--space-48); align-items: center; }
-.gl-cover { margin: 0; max-width: 480px; }
-.gl-cover img { display: block; width: 100%; height: auto; mix-blend-mode: multiply; }
-.gl-cover figcaption { margin-top: var(--space-12); font-size: 14px; color: var(--ink-2); }
-@media (min-width: 960px) {
-  .gl-author-grid { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: var(--space-64); }
-  .gl-cover { justify-self: end; }
-}
-
 /* ── 7. Contato ────────────────────────────────── */
 .gl-form {
   display: grid;
@@ -314,3 +231,137 @@
   min-height: 44px;
 }
 .gl .gl-brand { min-height: 44px; }
+
+/* ── 2b. Como funciona no desktop: seção fixa que avança com a rolagem ──
+   O trecho rola 100vh por passo; a parte fixa (sticky) troca o passo ativo e a tela.
+   Só transform e opacity animam. Movimento reduzido usa a lista simples (HowItWorks.tsx). */
+.gl-pin {
+  position: relative;
+  height: calc(var(--steps) * 100vh);
+  border-top: 1px solid var(--rule);
+  background: var(--paper-2);
+}
+.gl-pin__sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+.gl-pin__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: var(--space-64);
+  align-items: center;
+  width: 100%;
+}
+.gl-pin__copy .gl-lede { margin-bottom: var(--space-32); }
+
+.gl-pin__track { position: relative; padding-left: var(--space-24); }
+.gl-pin__rail,
+.gl-pin__rail::after {
+  position: absolute;
+  left: 0;
+  top: 6px;
+  bottom: 6px;
+  width: 2px;
+  background: var(--rule-strong);
+}
+.gl-pin__rail::after {
+  content: '';
+  top: 0;
+  bottom: 0;
+  background: var(--gradient-brand-ink);
+  transform: scaleY(var(--p, 0));
+  transform-origin: top;
+}
+.gl-pin__steps { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--space-4); }
+
+.gl .gl-pin__trigger {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-3);
+  font: 800 20px / 1.2 var(--font-display);
+  text-align: left;
+  cursor: pointer;
+  transition: color var(--dur-quick) linear;
+}
+.gl .gl-pin__trigger:hover { color: var(--ink-2); }
+.gl .gl-pin__trigger:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+.gl-pin__step[data-state='active'] .gl-pin__trigger,
+.gl-pin__step[data-state='past'] .gl-pin__trigger { color: var(--ink); }
+
+.gl-pin__num {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 36px;
+  background: var(--paper-3);
+  color: var(--ink-2);
+  clip-path: var(--clip-hex);
+  font-size: 14px;
+  transition: background var(--dur-standard) var(--ease-out), color var(--dur-standard) var(--ease-out);
+}
+.gl-pin__step[data-state='active'] .gl-pin__num { background: var(--gradient-brand-ink); color: var(--paper); }
+.gl-pin__step[data-state='past'] .gl-pin__num { background: var(--ink); color: var(--paper); }
+
+/* O texto do passo ativo abre; os outros ficam fechados (0fr → 1fr). */
+.gl-pin__body {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows var(--dur-standard) var(--ease-out), opacity var(--dur-standard) var(--ease-out);
+}
+.gl-pin__body > p {
+  overflow: hidden;
+  max-width: 46ch;
+  margin: 0;
+  padding-left: calc(32px + var(--space-12));
+  color: var(--ink-2);
+}
+.gl-pin__step[data-state='active'] .gl-pin__body { grid-template-rows: 1fr; opacity: 1; }
+.gl-pin__step[data-state='active'] .gl-pin__body > p { padding-block: var(--space-8) var(--space-16); }
+
+/* As telas ficam empilhadas; a ativa entra de baixo e as outras saem para cima. */
+.gl-pin__stage { position: relative; height: min(560px, 72vh); }
+.gl-pin__shot {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  transform: translate3d(0, 48px, 0) scale(0.96);
+  transition: opacity var(--dur-standard) var(--ease-out), transform var(--dur-slow) var(--ease-out);
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+.gl-pin__shot[data-state='past'] { transform: translate3d(0, -48px, 0) scale(0.98); }
+.gl-pin__shot[data-state='active'] {
+  opacity: 1;
+  /* Deriva leve enquanto o passo rola, como nas páginas de produto. */
+  transform: translate3d(0, calc((0.5 - var(--lp, 0.5)) * 24px), 0) scale(1);
+  transition: opacity var(--dur-standard) var(--ease-out), transform var(--dur-standard) var(--ease-out);
+  pointer-events: auto;
+}
+.gl-pin__frame {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, #000 82%, transparent);
+  mask-image: linear-gradient(to bottom, #000 82%, transparent);
+}
+.gl-pin__shot figcaption { margin-top: var(--space-12); font-size: 14px; color: var(--ink-2); }
+
+@media (max-height: 640px) {
+  .gl-pin__stage { height: 64vh; }
+  .gl-pin__copy .gl-lede { display: none; }
+}
