@@ -1,0 +1,11 @@
+{
+  "buildCommand": "npx turbo run build --filter=@gcanvas/web",
+  "outputDirectory": "apps/web/dist",
+  "framework": "vite",
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}

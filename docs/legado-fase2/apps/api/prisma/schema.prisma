@@ -1,0 +1,321 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserPerfil {
+  ESTUDANTE
+  EMPREENDEDOR
+  UNIVERSIDADE
+  ESCOLA
+  MENTOR
+  INVESTIDOR
+}
+
+enum UserPlano {
+  FREE
+  PRO
+  INSTITUCIONAL
+  ENTERPRISE
+}
+
+enum OrgTipo {
+  UNIVERSIDADE
+  ESCOLA
+  SEBRAE
+  ACELERADORA
+  GOVERNO
+  EMPRESA
+}
+
+enum PitchFmt {
+  SEQUOIA
+  YC
+  AIRBNB
+  KAWASAKI
+  A16Z
+  ESG
+}
+
+enum SubStatus {
+  ATIVA
+  CANCELADA
+  PAUSADA
+  INADIMPLENTE
+  TRIAL
+}
+
+enum BillingCiclo {
+  MENSAL
+  ANUAL
+}
+
+enum SessionStatus {
+  CONFIRMADA
+  REALIZADA
+  CANCELADA
+  REEMBOLSADA
+}
+
+enum NotifTipo {
+  MENTOR
+  DIAGNOSTICO
+  TRILHA
+  MENTORIA
+  BADGE
+  SISTEMA
+  PLANO
+}
+
+model User {
+  id            String    @id @default(uuid())
+  email         String    @unique
+  senha         String?
+  nome          String
+  perfil        UserPerfil
+  plano         UserPlano @default(FREE)
+  created_at    DateTime  @default(now())
+  updated_at    DateTime  @updatedAt
+  deleted_at    DateTime?
+
+  oauth_accounts    OAuthAccount[]
+  org_members       OrgMember[]
+  projects          Project[]
+  trail_progresses  TrailProgress[]
+  badges            UserBadge[]
+  activity_logs     ActivityLog[]
+  subscriptions     Subscription[]
+  mentor            Mentor?
+  mentoring_sessions MentoringSession[]
+  certificates      Certificate[]
+  notifications     Notification[]
+  api_keys          ApiKey[]
+}
+
+model OAuthAccount {
+  id                String   @id @default(uuid())
+  user_id           String
+  provider          String
+  provider_user_id  String
+  access_token      String?
+  refresh_token     String?
+  created_at        DateTime @default(now())
+  updated_at        DateTime @updatedAt
+
+  user              User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  @@unique([provider, provider_user_id])
+}
+
+model Organization {
+  id          String   @id @default(uuid())
+  nome        String
+  tipo        OrgTipo
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+
+  members     OrgMember[]
+}
+
+model OrgMember {
+  id              String   @id @default(uuid())
+  org_id          String
+  user_id         String
+  role            String   @default("MEMBER")
+  created_at      DateTime @default(now())
+  updated_at      DateTime @updatedAt
+
+  organization    Organization @relation(fields: [org_id], references: [id], onDelete: Cascade)
+  user            User         @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  @@unique([org_id, user_id])
+}
+
+model Project {
+  id          String   @id @default(uuid())
+  user_id     String
+  nome        String
+  setor       String
+  estagio     String
+  objetivo    String
+  score_ia    Float?   @default(0)
+  maturidade  String?
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+  deleted_at  DateTime?
+
+  user        User          @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  modules     ModuleData[]
+  diagnostics Diagnostic[]
+  pitches     Pitch[]
+  events      AnalyticsEvent[]
+}
+
+model ModuleData {
+  id            String   @id @default(uuid())
+  project_id    String
+  modulo        String
+  campos        Json
+  pct_completo  Float    @default(0)
+  created_at    DateTime @default(now())
+  updated_at    DateTime @updatedAt
+
+  project       Project  @relation(fields: [project_id], references: [id], onDelete: Cascade)
+  @@unique([project_id, modulo])
+}
+
+model Diagnostic {
+  id          String   @id @default(uuid())
+  project_id  String
+  resultado   Json
+  created_at  DateTime @default(now())
+
+  project     Project  @relation(fields: [project_id], references: [id], onDelete: Cascade)
+}
+
+model Pitch {
+  id          String   @id @default(uuid())
+  project_id  String
+  formato     PitchFmt
+  conteudo    Json
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+
+  project     Project  @relation(fields: [project_id], references: [id], onDelete: Cascade)
+}
+
+model TrailProgress {
+  id          String   @id @default(uuid())
+  user_id     String
+  trilha_id   String
+  progresso   Float    @default(0)
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+
+  user        User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+}
+
+model UserBadge {
+  id          String   @id @default(uuid())
+  user_id     String
+  badge_id    String
+  created_at  DateTime @default(now())
+
+  user        User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  @@unique([user_id, badge_id])
+}
+
+model ActivityLog {
+  id          String   @id @default(uuid())
+  user_id     String
+  acao        String
+  detalhes    Json?
+  created_at  DateTime @default(now())
+
+  user        User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+}
+
+model Subscription {
+  id          String       @id @default(uuid())
+  user_id     String
+  plano       UserPlano
+  status      SubStatus
+  ciclo       BillingCiclo
+  renova_em   DateTime?
+  created_at  DateTime     @default(now())
+  updated_at  DateTime     @updatedAt
+
+  user        User         @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  invoices    Invoice[]
+}
+
+model Invoice {
+  id          String       @id @default(uuid())
+  sub_id      String
+  valor       Float
+  pago_em     DateTime?
+  created_at  DateTime     @default(now())
+
+  subscription Subscription @relation(fields: [sub_id], references: [id], onDelete: Cascade)
+}
+
+model Mentor {
+  id          String   @id @default(uuid())
+  user_id     String   @unique
+  especialidade String
+  bio         String?
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+
+  user        User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  slots       MentorSlot[]
+}
+
+model MentorSlot {
+  id          String   @id @default(uuid())
+  mentor_id   String
+  inicio      DateTime
+  fim         DateTime
+  disponivel  Boolean  @default(true)
+  created_at  DateTime @default(now())
+
+  mentor      Mentor   @relation(fields: [mentor_id], references: [id], onDelete: Cascade)
+  session     MentoringSession?
+}
+
+model MentoringSession {
+  id          String        @id @default(uuid())
+  slot_id     String        @unique
+  user_id     String
+  status      SessionStatus @default(CONFIRMADA)
+  notas       String?
+  created_at  DateTime      @default(now())
+  updated_at  DateTime      @updatedAt
+
+  slot        MentorSlot    @relation(fields: [slot_id], references: [id], onDelete: Cascade)
+  user        User          @relation(fields: [user_id], references: [id], onDelete: Cascade)
+}
+
+model Certificate {
+  id          String   @id @default(uuid())
+  user_id     String
+  curso_id    String
+  emitido_em  DateTime @default(now())
+
+  user        User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+}
+
+model Notification {
+  id          String    @id @default(uuid())
+  user_id     String
+  tipo        NotifTipo
+  titulo      String
+  mensagem    String
+  lida        Boolean   @default(false)
+  created_at  DateTime  @default(now())
+
+  user        User      @relation(fields: [user_id], references: [id], onDelete: Cascade)
+}
+
+model ApiKey {
+  id          String   @id @default(uuid())
+  user_id     String
+  chave       String   @unique
+  ativa       Boolean  @default(true)
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+
+  user        User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+}
+
+model AnalyticsEvent {
+  id          String   @id @default(uuid())
+  project_id  String
+  evento      String
+  dados       Json?
+  created_at  DateTime @default(now())
+
+  project     Project  @relation(fields: [project_id], references: [id], onDelete: Cascade)
+}

@@ -31,7 +31,7 @@ export async function runDiagnostics(projectData: any) {
       required: ["alertas", "pontosFortes", "recomendacoes"]
     };
 
-    const prompt = `Você é um analista de negócios e venture capital. Analise os seguintes dados do projeto (G-Canvas) e retorne um diagnóstico estritamente no formato JSON estruturado solicitado. Não use formatação markdown de blocos de código se não for pedido, siga o response schema. 
+    const prompt = `Você é um mentor de negócios experiente, porém acessível e direto. Analise os dados deste projeto (G-Canvas) e crie um diagnóstico honesto, prático e sem jargões corporativos complicados. Retorne estritamente no formato JSON estruturado solicitado. Não use blocos de código markdown se não for pedido, siga o response schema.
     
 Dados do Projeto:
 ${JSON.stringify(projectData, null, 2)}
@@ -67,8 +67,8 @@ export async function evaluatePmf(projectData: any, pmfMetrics: any) {
       required: ["veredito", "confianca", "leitura", "acoes", "proximosPassos"]
     };
 
-    const prompt = `Você é um analista de Product-Market Fit. Avalie os resultados abaixo e os dados do projeto.
-O teste de Sean Ellis diz que >40% "muito desapontado" indica PMF.
+    const prompt = `Você é um mentor especialista em encontrar o "Product-Market Fit" (quando o produto encaixa perfeitamente no que o cliente precisa). Avalie os resultados abaixo e os dados do projeto usando uma linguagem simples e direta.
+O teste de Sean Ellis indica que se mais de 40% dos clientes ficariam "muito desapontados" sem o produto, você encontrou o encaixe.
 Retorne JSON estrito.
     
 Métricas PMF:
@@ -131,7 +131,7 @@ export async function generatePitch(projectData: any, formatId: string) {
       required: ["score", "dimensoes", "elevatorPitch", "slidesGap", "slides"]
     };
 
-    const prompt = `Você é um especialista em Pitch Deck para startups. Crie um pitch deck no formato '${formatId}' baseado nos dados do projeto abaixo. 
+    const prompt = `Você é um mentor especialista em ajudar fundadores a contarem suas histórias. Crie uma apresentação (pitch deck) no formato '${formatId}' com base nos dados do projeto. Use linguagem clara, cativante e sem jargões desnecessários.
 Retorne um JSON estruturado seguindo o esquema fornecido.
 
 Dados do Projeto:
@@ -226,8 +226,8 @@ export async function runMarketResearch(setor: string, mercadoAlvo: string, proj
       required: ["tam", "sam", "som", "cagr", "concorrentes", "tendencias", "regulatorio", "oportunidade", "fontes"]
     };
 
-    const prompt = `Você é um analista de pesquisa de mercado. Analise o setor "${setor}" e o mercado-alvo "${mercadoAlvo}" baseado também nos dados deste projeto.
-Faça buscas reais para trazer números de mercado atualizados, citações e fontes reais para o TAM, SAM, SOM e Concorrentes. 
+    const prompt = `Você é um pesquisador de mercado pragmático e direto ao ponto. Analise o setor "${setor}" e o mercado-alvo "${mercadoAlvo}" cruzando com os dados do projeto.
+Faça buscas reais para trazer o tamanho real do mercado (Total, Endereçável e Acessível), cite fontes reais e liste os principais concorrentes com clareza. Evite jargões complexos sempre que possível.
 Retorne SOMENTE o JSON estruturado seguindo rigorosamente o esquema fornecido.
 
 Dados do Projeto:

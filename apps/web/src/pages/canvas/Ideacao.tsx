@@ -29,6 +29,12 @@ export function Ideacao() {
     alert(`Mock Socrática para o campo: ${field}`);
   };
 
+  const isPending = (field: string) => !!campos[`${field}_pendente`];
+  
+  const handleMarkPending = (field: string) => {
+    handleUpdate(`${field}_pendente`, String(!isPending(field)));
+  };
+
   return (
     <ModuleLayout
       projectId={id!}
@@ -41,20 +47,26 @@ export function Ideacao() {
       nextModule={{ id: 'ideario', name: 'Ideário Estratégico' }}
     >
       <Field
-        label="Cenários e Tendências"
-        hint="Que mudanças de mercado, comportamento ou tecnologia abriram esta janela? Cite dados ou observações concretas, não intuições."
-        rows={4}
+        label="O que motivou a criação do seu negócio agora?"
+        hint="Que problema no mundo real, mudança de comportamento ou tecnologia nova abriu espaço para a sua empresa?"
+        example="Com a IA, o custo de geração de conteúdo caiu, mas a qualidade também. As empresas precisam de curadoria confiável."
+        deepen="Esse problema é uma dor urgente ou apenas um incômodo para o cliente?"
         value={campos.cenarios || ''}
         onChange={(val) => handleUpdate('cenarios', val)}
         onSocraticAi={() => handleSocratic('cenarios')}
+        isPending={isPending('cenarios')}
+        onMarkPending={() => handleMarkPending('cenarios')}
       />
       <Field
-        label="Oferta de Valor"
-        hint="Qual dor específica você alivia e qual ganho você cria? Se o cliente explicasse em 10 segundos, o que ele diria?"
-        rows={4}
+        label="Qual é a promessa principal que a sua empresa faz ao cliente?"
+        hint="Se um cliente fosse explicar o que você faz em 10 segundos, o que ele diria? Foque no benefício real, não nas funcionalidades do produto."
+        example="Nós economizamos 10 horas semanais do gestor financeiro ao automatizar a conciliação bancária."
+        deepen="Se o seu produto sumisse amanhã, quem sentiria mais falta e por quê?"
         value={campos.ofertaValor || ''}
         onChange={(val) => handleUpdate('ofertaValor', val)}
         onSocraticAi={() => handleSocratic('ofertaValor')}
+        isPending={isPending('ofertaValor')}
+        onMarkPending={() => handleMarkPending('ofertaValor')}
       />
     </ModuleLayout>
   );
