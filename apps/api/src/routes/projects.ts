@@ -1,7 +1,9 @@
 import { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { prisma } from '../lib/prisma';
 import { createProjectSchema, updateProjectSchema, updateModuleDataSchema } from '@gcanvas/shared';
-import { runDiagnostics, evaluatePmf, generatePitch, runMarketResearch } from '../services/ai';
+import { z } from 'zod';
+import { runDiagnostics, evaluatePmf, generatePitch, runMarketResearch, aprofundarCampo } from '../services/ai';
+import { montarContexto, LIMITE_TEXTO_CAMPO } from '../lib/aprofundar';
 
 import { checkProjectAccess } from '../lib/projectAccess';
 
@@ -270,6 +272,35 @@ export async function projectRoutes(app: FastifyInstance) {
     });
 
     return pitch;
+  });
+
+  const aprofundarSchema = z.object({
+    modulo: z.string().min(1).max(60),
+    campo: z.string().min(1).max(60),
+    rotulo: z.string().max(300).optional(),
+    texto: z.string().max(LIMITE_TEXTO_CAMPO).optional(),
+  });
+
+  // Pergunta socrática da IA sobre o campo em foco. Limite por usuário para proteger a cota do Gemini.
+  app.post('/:id/aprofundar', { config: { rateLimit: { max: 20, timeWindow: '1 minute' } } }, async (request, reply) => {
+    const userId = (request.user as any).sub;
+    const { id } = request.params as { id: string };
+    const body = aprofundarSchema.parse(request.body);
+
+    const { hasAccess } = await checkProjectAccess(id, userId, 'EDITOR');
+    if (!hasAccess) return reply.status(404).send({ error: { code: 'NOT_FOUND', message: 'Projeto não encontrado' } });
+
+    const projeto = await prisma.project.findUnique({ where: { id }, include: { modules: true } });
+    if (!projeto) return reply.status(404).send({ error: { code: 'NOT_FOUND', message: 'Projeto não encontrado' } });
+
+    return aprofundarCampo({
+      nomeProjeto: projeto.nome,
+      modulo: body.modulo,
+      campo: body.campo,
+      rotulo: body.rotulo ?? '',
+      texto: body.texto ?? '',
+      contexto: montarContexto(projeto.modules, body.modulo),
+    });
   });
 
   app.post('/:id/market-research', async (request, reply) => {
