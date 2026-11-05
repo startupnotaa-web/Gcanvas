@@ -163,3 +163,52 @@
   line-height: 1.35;
 }
 .sc-present li::before { content: ''; flex: none; width: 1.1em; height: 3px; margin-top: 0.6em; background: var(--gold); }
+
+/* Mentor: modos, mensagem do aluno à direita e resposta com o filete âmbar (como no app).
+   O sublinhado âmbar sob a pergunta final se desenha; âmbar nunca é cor de texto. */
+.sc .sc-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.sc .sc-modos { display: grid; gap: var(--space-8); justify-items: start; }
+.sc .sc-modos .sc-meta { margin-top: 0; }
+.sc .sc-modos strong { color: var(--ink); font-weight: 600; }
+.sc .sc-seg { display: inline-flex; border: 1px solid var(--ink); background: var(--paper); }
+.sc .sc-seg__btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--space-16);
+  border: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 600 13px / 1 var(--font-mono);
+  transition: background-color var(--dur-quick) var(--ease-out);
+}
+.sc .sc-seg__btn + .sc-seg__btn { border-left: 1px solid var(--ink); }
+.sc button.sc-seg__btn { cursor: pointer; }
+.sc button.sc-seg__btn:not([aria-pressed='true']):hover { background: var(--paper-2); }
+.sc .sc-seg__btn:is([aria-pressed='true'], [data-on='true']) { background: var(--ink); color: var(--paper); }
+.sc .sc-seg__btn:focus-visible { position: relative; z-index: 1; outline: 2px solid var(--ink); outline-offset: 3px; }
+
+.sc .sc-msg { font-size: 14px; line-height: 1.6; }
+.sc .sc-msg--aluno { justify-self: end; max-width: 85%; padding: var(--space-12) var(--space-16); background: var(--paper-2); }
+.sc .sc-msg--mentor { display: grid; gap: var(--space-12); padding: 2px 0 2px var(--space-16); border-left: 3px solid var(--gold); }
+.sc .sc-resposta { display: grid; }
+.sc .sc-resposta > * { grid-area: 1 / 1; }
+.sc .sc-ghost { visibility: hidden; }
+/* A resposta visível fica no topo, com o filete do tamanho do texto; a sobra da altura reservada vai para baixo. */
+.sc .sc-ativa { align-self: start; }
+.sc .sc-pergunta {
+  padding-bottom: 2px;
+  font-weight: 600;
+  background: linear-gradient(var(--gold), var(--gold)) 0 100% / 0% 3px no-repeat;
+}
+.sc .sc-pergunta[data-drawn] { animation: sc-draw var(--dur-slow) var(--ease-out) 120ms both; }
+.sc .sc-ativa { animation: sc-in var(--dur-quick) var(--ease-out); }
+@keyframes sc-draw { from { background-size: 0% 3px; } to { background-size: 100% 3px; } }
+@keyframes sc-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .sc .sc-pergunta[data-drawn] { animation: none; background-size: 100% 3px; }
+  .sc .sc-ativa { animation: none; }
+}
+@container (max-width: 420px) {
+  .sc .sc-msg--aluno { max-width: 92%; }
+}

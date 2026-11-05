@@ -7,4 +7,5 @@ export { ModuleScreen } from './ModuleScreen';
 export { DiagnosticScreen } from './DiagnosticScreen';
 export { PitchScreen } from './PitchScreen';
 export { PitchSlideScreen } from './PitchSlideScreen';
+export { MentorScreen } from './MentorScreen';
 export * from './exampleData';

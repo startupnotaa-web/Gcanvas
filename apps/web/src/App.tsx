@@ -29,6 +29,7 @@ const PesquisaMercado = named(() => import('./pages/mercado/PesquisaMercado'), '
 const InvestidoresMatching = named(() => import('./pages/investidores/InvestidoresMatching'), 'InvestidoresMatching');
 const ProjectTeam = named(() => import('./pages/equipe/ProjectTeam'), 'ProjectTeam');
 const ExportCenter = named(() => import('./pages/export/ExportCenter'), 'ExportCenter');
+const Mentor = named(() => import('./pages/mentor/Mentor'), 'Mentor');
 
 const SettingsLayout = named(() => import('./pages/settings/SettingsLayout'), 'SettingsLayout');
 const ProfileSettings = named(() => import('./pages/settings/ProfileSettings'), 'ProfileSettings');
@@ -66,6 +67,7 @@ function App() {
             <Route path="/app/projeto/:id/mercado" element={<PesquisaMercado />} />
             <Route path="/app/projeto/:id/investidores" element={<InvestidoresMatching />} />
             <Route path="/app/projeto/:id/exportar" element={<ExportCenter />} />
+            <Route path="/app/projeto/:id/mentor" element={<Mentor />} />
 
             {/* Fase 3: Canvas */}
             <Route path="/app/projeto/:id/canvas/*" element={<CanvasRouter />} />

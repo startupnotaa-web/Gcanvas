@@ -16,6 +16,10 @@ const today = [
     text: 'Alertas de risco, pontos fortes e recomendações a partir do que o aluno preencheu.',
   },
   {
+    title: 'Mentor IA',
+    text: 'Conversa sobre o projeto inteiro, com perguntas no lugar de respostas prontas. Até 30 mensagens por dia por aluno.',
+  },
+  {
     title: 'Pitch em 6 formatos',
     text: 'Inclusive um formato para fundos de impacto, editais públicos e fomento.',
   },
@@ -24,7 +28,6 @@ const today = [
 const soon = [
   'Painel do professor para acompanhar os projetos da turma',
   'Equipe e convites de colegas em cada projeto',
-  'Mentor socrático conversacional',
 ];
 
 export function Coordination() {

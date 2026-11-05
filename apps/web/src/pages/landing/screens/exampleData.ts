@@ -160,3 +160,19 @@ export const pitchData = {
     ],
   },
 };
+
+/**
+ * Conversa com o Mentor. A pergunta do aluno e as duas respostas foram escritas para a landing,
+ * no formato que o prompt do Mentor pede (apps/api/src/lib/mentor.ts): parágrafos curtos, no
+ * máximo um framework do catálogo com o autor entre parênteses, e sempre uma pergunta no fim.
+ * Não são respostas geradas pela IA.
+ */
+export const mentorExample = {
+  aluno: 'Nossa proposta de valor é ter a marmita mais completa e saudável do mercado.',
+  respostas: {
+    socratico:
+      '“Mais completa” descreve o produto, não o benefício para quem compra. No Value Proposition Design (Osterwalder), a proposta de valor começa pela dor do cliente.\n\nSe a Cozinha Coletiva sumisse amanhã, quem sentiria mais falta, e por quê?',
+    desafiador:
+      'Quase toda marmitaria diz que é saudável. Um investidor vai perguntar o que impede o restaurante ao lado de copiar o seu cardápio na semana que vem.\n\nNa Estratégia do Oceano Azul (Kim e Mauborgne), diferenciar é mudar o que o cliente compara, não fazer mais do mesmo.\n\nO que a Cozinha Coletiva faz que um concorrente não consegue copiar em um mês?',
+  },
+};

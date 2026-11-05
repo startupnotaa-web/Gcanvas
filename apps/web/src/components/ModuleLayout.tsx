@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { BookOpen, Check, MessageSquare, Sparkles } from 'lucide-react';
+import { BookOpen, Check, MessageCircleQuestion, MessageSquare, Sparkles } from 'lucide-react';
 import { Badge } from './Badge';
-import { Button } from './Button';
+import { Button, buttonClass } from './Button';
 import { Drawer } from './Drawer';
 import { HexLoader } from './HexLoader';
 import { ProgressBar } from './ProgressHex';
@@ -183,6 +183,10 @@ export function ModuleLayout({
                 <Button size="sm" onClick={() => setCommentsOpen(true)}>
                   <MessageSquare size={16} aria-hidden="true" /> Comentários
                 </Button>
+                {/* Link (navega), com cara de botão secundário: o Mentor abre já sabendo o módulo. */}
+                <Link to={routes.mentor(projectId, moduleId)} className={buttonClass('secondary', 'sm')}>
+                  <MessageCircleQuestion size={16} aria-hidden="true" /> Conversar com o Mentor
+                </Link>
                 <Button size="sm" className="module__ai-open" onClick={() => setAiOpen(true)}>
                   <Sparkles size={16} aria-hidden="true" /> Aprofundar
                 </Button>

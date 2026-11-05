@@ -84,25 +84,3 @@ export function useScrollProgress<T extends HTMLElement>(reduced: boolean): RefO
   }, [reduced]);
   return ref;
 }
-
-/** Digita `text` quando `active` vira true. Com movimento reduzido, mostra tudo de uma vez. */
-export function useTypewriter(text: string, active: boolean, reduced: boolean, msPerChar = 18) {
-  const [n, setN] = useState(0);
-  useEffect(() => {
-    if (!active) return;
-    if (reduced) {
-      setN(text.length);
-      return;
-    }
-    const t0 = performance.now();
-    let raf = 0;
-    const tick = (now: number) => {
-      const next = Math.min(text.length, Math.floor((now - t0) / msPerChar) + 1);
-      setN(next);
-      if (next < text.length) raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [active, reduced, text, msPerChar]);
-  return { shown: text.slice(0, n), done: n >= text.length && active };
-}

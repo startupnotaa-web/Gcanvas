@@ -133,7 +133,7 @@ Acessibilidade: `role="img"` com descrição; conteúdo interno é decorativo.
 |---|---|
 | Trilha com linha desenhada no scroll (`Maturity`) | Sequência de etapas. A linha é a barra de progresso, o único destaque em gradiente da seção |
 | Passo numerado com recorte de tela (`HowItWorks`) | Cada passo revela um recorte das réplicas em `landing/screens/`, uma vez, com `clip-path` |
-| Conversa encenada em bloco preto (`Mentor`) | Única seção em `--ink`. Digitação uma vez, com selo "Demonstração" |
+| Réplica do Mentor em bloco preto (`Mentor`, `screens/MentorScreen`) | Única seção em `--ink`. Os dois modos são botões de verdade (`ScreenFrame interactive`, grupo em vez de imagem): a mesma frase do aluno, uma resposta de exemplo por modo, na região `aria-live`. Único movimento: o sublinhado âmbar se desenha sob a pergunta final ao entrar na tela e a cada troca. Selo "Demonstração" |
 | Livro-razão "hoje / em breve" (`Coordination`) | Separa o que existe do que não existe. Itens futuros em tracejado |
 | Formulário (`.gl-input`, `.gl-field`) | Rótulo sempre visível, sem placeholder como rótulo, foco em `--ink` |
 

@@ -95,43 +95,10 @@
   .gl-shot__crop { max-height: 400px; }
 }
 
-/* ── 3. Mentor socrático ───────────────────────── */
+/* ── 3. Mentor ─────────────────────────────────── */
+/* Único bloco --ink da landing. A réplica da tela (papel) é o centro; o texto fica à esquerda. */
 .gl-mentor { display: grid; gap: var(--space-48); align-items: start; }
-.gl-chat { display: grid; gap: var(--space-16); }
-.gl-msg { max-width: 62ch; padding: var(--space-16) var(--space-24); }
-.gl-msg p { margin: 0; }
-.gl-msg__who {
-  margin-bottom: var(--space-8) !important;
-  font-size: var(--fs-label);
-  font-weight: 500;
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
-}
-.gl-msg--student { background: var(--paper); color: var(--ink); clip-path: var(--clip-sm); }
-.gl-msg--student .gl-msg__who { color: var(--ink-2); }
-.gl-msg--mentor { border: 1px solid rgba(247, 245, 240, 0.55); color: var(--paper); }
-.gl-msg--mentor .gl-msg__who { color: rgba(247, 245, 240, 0.8); }
-.gl-msg__stack { display: grid; }
-.gl-msg__stack > * { grid-area: 1 / 1; }
-.gl-msg__ghost { visibility: hidden; }
-.gl-caret {
-  display: none;
-  width: 0.14em;
-  height: 1em;
-  margin-left: 2px;
-  vertical-align: -0.14em;
-  background: currentColor;
-}
-.gl-msg__typed[data-typing='true'] .gl-caret { display: inline-block; }
-.gl-msg__fw {
-  margin-top: var(--space-16) !important;
-  padding-left: var(--space-12);
-  border-left: 4px solid var(--gold);
-  font-size: 14px;
-  opacity: 0;
-  transition: opacity var(--dur-standard) var(--ease-out);
-}
-.gl-msg__fw[data-show='true'] { opacity: 1; }
+.gl-mentor__demo { min-width: 0; }
 @media (min-width: 960px) {
   .gl-mentor { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
 }

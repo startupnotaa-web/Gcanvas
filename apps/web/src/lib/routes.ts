@@ -24,7 +24,7 @@ export const routes = {
   mercado:          (id: string) => `/app/projeto/${id}/mercado`,
   investidores:     (id: string) => `/app/projeto/${id}/investidores`,
   exportar:         (id: string) => `/app/projeto/${id}/exportar`,
-  mentor:           (id: string) => `/app/mentor/${id}`,
+  mentor:           (id: string, modulo?: string) => `/app/projeto/${id}/mentor${modulo ? `?modulo=${encodeURIComponent(modulo)}` : ''}`,
   configuracoes:    (secao: string = 'perfil') => `/app/configuracoes/${secao}`,
 
   // 404

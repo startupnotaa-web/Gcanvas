@@ -1,18 +1,17 @@
-import { useInViewOnce, usePrefersReducedMotion, useTypewriter } from '../hooks';
-
-const QUESTION = 'Nossa proposta de valor é ter a marmita mais completa e saudável do mercado.';
-const REPLY =
-  '“Mais completa” descreve o produto, não o benefício para quem compra. No Value Proposition Design, de Osterwalder, a proposta de valor começa pela dor do cliente. Se a Cozinha Coletiva sumisse amanhã, quem sentiria mais falta e por quê?';
-const FRAMEWORK = 'Value Proposition Design (Osterwalder)';
+import { useState } from 'react';
+import type { ModoMentor } from '../../../lib/mentorCore';
+import { useInViewOnce } from '../hooks';
+import { MentorScreen } from '../screens';
 
 /**
- * Conversa encenada. O mentor conversacional ainda não existe no produto: hoje cada campo
- * mostra uma pergunta de aprofundamento fixa. A seção diz isso com todas as letras.
+ * Réplica da tela do Mentor (apps/web/src/pages/mentor/Mentor.tsx) com os dois modos funcionando:
+ * a mesma frase do aluno, uma resposta por modo. As respostas são exemplos escritos para a página
+ * (selo "Demonstração" e "Exemplo ilustrativo" na moldura), não respostas geradas pela IA.
+ * Movimento: o sublinhado âmbar se desenha uma vez ao entrar na tela e a cada troca de modo.
  */
 export function Mentor() {
-  const reduced = usePrefersReducedMotion();
   const [ref, seen] = useInViewOnce<HTMLDivElement>(0.45);
-  const { shown, done } = useTypewriter(REPLY, seen, reduced, 20);
+  const [modo, setModo] = useState<ModoMentor>('socratico');
 
   return (
     <section className="gl-section gl-section--ink" id="mentor" aria-labelledby="mentor-title">
@@ -20,40 +19,21 @@ export function Mentor() {
         <div className="gl-mentor__copy">
           <p className="gl-flags">
             <span className="gl-flag gl-flag--fill">Demonstração</span>
-            <span className="gl-flag">Mentor socrático: em breve</span>
           </p>
           <h2 id="mentor-title" className="gl-h2">
             Uma pergunta no lugar da resposta
           </h2>
           <p className="gl-lede">
-            A ideia do mentor é devolver ao aluno uma pergunta que o faça enxergar o que faltou, citando
-            o framework por trás dela. Hoje, cada campo do projeto já tem o Aprofundar, uma pergunta da IA
-            para aprofundar a resposta. A conversa com o mentor é a próxima etapa.
+            O Mentor conversa com o aluno sobre o projeto inteiro e devolve perguntas que o fazem enxergar
+            o que faltou. No modo socrático, aprofunda o raciocínio; no desafiador, questiona as premissas
+            como um investidor cético. E, em cada campo, o Aprofundar faz uma pergunta sobre o que o aluno
+            escreveu.
           </p>
+          <p className="gl-lede">Troque o modo na demonstração e compare as duas respostas para a mesma frase.</p>
         </div>
 
-        <div className="gl-chat" ref={ref}>
-          <div className="gl-msg gl-msg--student">
-            <p className="gl-msg__who">Aluno</p>
-            <p>{QUESTION}</p>
-          </div>
-
-          <div className="gl-msg gl-msg--mentor">
-            <p className="gl-msg__who">Mentor</p>
-            {/* Leitores de tela recebem o texto completo uma vez; a digitação é só visual. */}
-            <p className="gl-sr">{REPLY}</p>
-            {/* A cópia invisível reserva a altura final, e a página não pula durante a digitação. */}
-            <div className="gl-msg__stack" aria-hidden="true">
-              <p className="gl-msg__ghost">{REPLY}</p>
-              <p className="gl-msg__typed" data-typing={seen && !done ? 'true' : 'false'}>
-                {seen ? shown : ''}
-                <i className="gl-caret" />
-              </p>
-            </div>
-            <p className="gl-msg__fw" data-show={done ? 'true' : 'false'}>
-              Framework citado: {FRAMEWORK}
-            </p>
-          </div>
+        <div className="gl-mentor__demo" ref={ref}>
+          <MentorScreen modo={modo} onModo={setModo} desenhar={seen} />
         </div>
       </div>
     </section>

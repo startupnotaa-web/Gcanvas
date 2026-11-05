@@ -93,6 +93,15 @@ const investidores = [
 ];
 const equipe = { owner: { nome: 'Jó Silva', email: 'jo@exemplo.com' }, members: [{ id: 'm1', email: 'ana@exemplo.com', papel: 'EDITOR', user: null }] };
 const atividade = [{ id: 'l1', descricao: 'Convidou ana@exemplo.com como EDITOR', created_at: now, autor: { nome: 'Jó Silva' } }];
+// Conversa do Mentor (ilustrativa). Texto puro; parágrafos separados por linha em branco.
+const conversaMentor = [
+  { papel: 'aluno', texto: 'Qual é o ponto mais fraco do meu projeto agora?', em: '2026-11-05T13:00:00.000Z' },
+  { papel: 'mentor', texto: 'Na Ideação, você escreveu que 3 mil alunos almoçam fora todo dia, e a meta é vender 300 marmitas por dia no primeiro campus. A meta supõe que 1 em cada 10 desses alunos troque o que faz hoje pela sua marmita.\n\nA oferta é "almoço saudável pelo preço do RU", mas o campus não tem RU. O **Mom Test** (Fitzpatrick) sugere perguntar o que a pessoa fez da última vez, e não se ela compraria.\n\nQuanto os alunos que você conhece gastaram no almoço ontem?', em: '2026-11-05T13:00:00.000Z' },
+  { papel: 'aluno', texto: 'Ainda não conversei com nenhum aluno. Acho que pagariam uns R$ 18.', em: '2026-11-05T13:04:00.000Z' },
+  { papel: 'mentor', texto: 'Então os R$ 18 são uma hipótese, não um dado. Quase todo projeto começa assim.\n\nO risco é que o faturamento de R$ 18.000 por mês, nos Indicadores-chave, depende dela. Se o preço aceito for menor, a margem de 30% ainda se sustenta?\n\nQuantos alunos você consegue entrevistar até sexta, e onde vai encontrá-los na hora do almoço?', em: '2026-11-05T13:04:00.000Z' },
+];
+const respostaMentor = 'Bom começo: entrevistar antes de ajustar o preço.\n\nNo Plano financeiro, o custo por marmita ainda não aparece. Sem ele, não dá para saber o menor preço que fecha a conta.\n\nQual é o custo de uma marmita, somando ingredientes, embalagem e entrega?';
+
 const trail = { modulo: 'Ideação', progresso: 0, steps: [{ title: 'Comece pelo cliente', content: 'Antes de falar do produto, descreva quem sente a dor e quando ela aparece.' }] };
 
 // ── API simulada ──────────────────────────────────────────────────────────────
@@ -127,6 +136,14 @@ async function mockApi(page, flags = {}) {
     if (p === '/pitch/formats') return json(formats);
     if (p === '/pitch/pitch-1') return json(pitch);
     if (p.endsWith('/pitch')) return json(req.method() === 'POST' ? pitch : flags.hasPitch ? [pitch] : []);
+    if (p.endsWith('/mentor')) {
+      if (req.method() === 'DELETE') return json({ ok: true });
+      if (req.method() === 'GET') return json({ mensagens: flags.mentorVazio ? [] : conversaMentor, limiteDiario: 30 });
+      if (flags.mentorDemora) return; // nunca responde: a tela fica em "Pensando…"
+      if (flags.mentorFalha === 503) return json({ error: { code: 'AI_UNAVAILABLE', message: 'A IA está ocupada no momento. Seus dados estão salvos; tente de novo em 1 minuto.' } }, 503);
+      if (flags.mentorLimite) return json({ error: { code: 'MENTOR_LIMITE_DIARIO', message: 'Você usou as 30 mensagens do Mentor de hoje. O limite volta amanhã; seu projeto e a conversa continuam salvos.' } }, 429);
+      return sleep(400).then(() => json({ resposta: respostaMentor, restantesHoje: 4 }));
+    }
     if (p.endsWith('/comments')) return json([]);
     if (p.startsWith('/trails/')) return json(trail);
     if (p.endsWith('/sintese')) return json({ sintese: 'Texto fixo de demonstração sobre o modelo de negócio.' });
@@ -234,6 +251,16 @@ const SHOTS = [
   { id: 'ajustes-privacidade', path: '/app/configuracoes/privacidade' },
   { id: 'ajustes-avancado', path: '/app/configuracoes/avancado' },
   { id: '404', path: '/app/nao-existe' },
+  // — Mentor (use --out docs/design/screenshots/mentor --only mentor) —
+  { id: 'mentor-vazio', path: `/app/projeto/${PID}/mentor`, flags: { mentorVazio: true }, viewport: true },
+  { id: 'mentor-conversa', path: `/app/projeto/${PID}/mentor`, viewport: true },
+  { id: 'mentor-pensando', path: `/app/projeto/${PID}/mentor`, viewport: true, flags: { mentorDemora: true }, act: async (p) => { await p.type('textarea', 'Como eu descubro o preço que os alunos aceitam pagar?'); await p.keyboard.down('Control'); await p.keyboard.press('Enter'); await p.keyboard.up('Control'); await p.waitForSelector('.msg--pensando'); } },
+  { id: 'mentor-resposta', path: `/app/projeto/${PID}/mentor`, viewport: true, act: async (p) => { await p.type('textarea', 'Vou entrevistar 10 alunos na fila do ônibus até sexta.'); await p.click('button[type=submit]'); await p.waitForSelector('.mentor__dia--aviso'); } },
+  { id: 'mentor-erro-503', path: `/app/projeto/${PID}/mentor`, viewport: true, flags: { mentorFalha: 503 }, act: async (p) => { await p.type('textarea', 'Como eu descubro o preço que os alunos aceitam pagar?'); await p.click('button[type=submit]'); await p.waitForSelector('.notice--error'); } },
+  { id: 'mentor-limite-diario', path: `/app/projeto/${PID}/mentor`, viewport: true, flags: { mentorLimite: true }, act: async (p) => { await p.type('textarea', 'Como eu descubro o preço que os alunos aceitam pagar?'); await p.click('button[type=submit]'); await p.waitForSelector('.notice--warn'); } },
+  { id: 'mentor-apagar', path: `/app/projeto/${PID}/mentor`, viewport: true, act: async (p) => { await p.evaluate(() => window.scrollTo(0, 0)); await sleep(300); const b = await p.$$('button'); for (const x of b) { const t = await x.evaluate((e) => e.textContent); if (t.includes('Apagar conversa')) { await x.click(); break; } } await p.waitForSelector('.dialog'); } },
+  { id: 'mentor-sobre-modulo', path: `/app/projeto/${PID}/mentor?modulo=ideacao`, flags: { mentorVazio: true }, viewport: true },
+  { id: 'mentor-botao-no-modulo', path: `/app/projeto/${PID}/canvas/ideacao` },
 ];
 
 // Capturas contra a API real (a conta de teste vem de --creds).
@@ -292,7 +319,9 @@ try {
         await page.evaluate(() => document.fonts.ready);
         await sleep(600);
         if (shot.act) await shot.act(page);
-        await page.evaluate(() => window.scrollTo(0, 0));
+        // viewport: tela com campo fixo embaixo (Mentor). A captura de página inteira deixaria o campo
+        // preso no meio da imagem; vale o que o aluno vê, na posição em que a tela deixou a rolagem.
+        if (!shot.viewport) await page.evaluate(() => window.scrollTo(0, 0));
         await sleep(500);
         const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
         if (over > 0) { failures.push(`${shot.id}-${size.w}: estouro horizontal de ${over}px`); console.log(`   ! estouro horizontal de ${over}px`); }
@@ -304,7 +333,7 @@ try {
           continue;
         }
         const file = path.join(OUT, `${shot.id}-${size.w}.png`);
-        await page.screenshot({ path: file, fullPage: shot.id !== 'apresentacao' });
+        await page.screenshot({ path: file, fullPage: shot.id !== 'apresentacao' && !shot.viewport });
         console.log('✓', path.relative(process.cwd(), file));
       } catch (e) {
         failures.push(`${shot.id}-${size.w}: ${e.message}`);
