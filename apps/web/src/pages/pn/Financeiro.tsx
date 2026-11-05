@@ -1,67 +1,57 @@
 import { useParams } from 'react-router-dom';
-import { useProjectStore } from '../../store/useProjectStore';
 import { ModuleLayout } from '../../components/ModuleLayout';
 import { NumberField } from '../../components/NumberField';
 import { FinancialPanel } from '../../components/FinancialPanel';
 import { FinancialCharts } from '../../components/FinancialCharts';
+import { useModule } from '../../lib/useModule';
 
 export function Financeiro() {
   const { id } = useParams<{ id: string }>();
-  const { modules, updateField } = useProjectStore();
+  // 3 campos numéricos: o total precisa ser 3 para o módulo chegar a 100% (antes era 5 e travava em 60%).
+  const { campos, set } = useModule('pn_financeiro', 3);
 
-  const moduloId = 'pn_financeiro';
-  const data = modules[moduloId]?.campos || {};
+  const receita = Number(campos.receita) || 0;
+  const custos = Number(campos.custos) || 0;
+  const investimento = Number(campos.investimento) || 0;
 
-  const handleFieldChange = (field: string, value: number) => {
-    updateField(moduloId, field, String(value), 5);
+  // O NumberField chama onChange(0) ao sair do campo mesmo sem edição. Sem esta guarda, apenas passar
+  // por um campo vazio o marcaria como preenchido. Só grava quando o valor muda de verdade.
+  const grava = (campo: string, atual: number) => (valor: number) => {
+    if (valor === atual) return;
+    set(campo, String(valor));
   };
-
-  // Convert string data to numbers for the panel and charts
-  const receita = Number(data['receita']) || 0;
-  const custos = Number(data['custos']) || 0;
-  const investimento = Number(data['investimento']) || 0;
 
   return (
     <ModuleLayout
       projectId={id!}
-      moduleId={moduloId}
-      moduleName="Plano Financeiro"
-      icon="⑩"
-      color="#FFDF00"
-      framework="Projeções & Viabilidade"
-      bannerText="O plano financeiro consolida todas as estratégias em números. Sem viabilidade econômica, não há negócio. Estime as receitas, custos fixos e variáveis, e o investimento inicial."
+      moduleId="pn_financeiro"
+      moduleName="Plano financeiro"
+      framework="Projeções e viabilidade"
+      bannerText="O plano financeiro junta as estratégias em números. Sem viabilidade econômica não há negócio: estime o investimento inicial, a receita e os custos."
       basePath="pn"
-      prevModule={{ id: 'pn_socioamb', name: 'Socioambiental' }}
-      nextModule={{ id: 'pn_risco', name: 'Riscos' }}
     >
-      <FinancialPanel
-        receitaMensal={receita}
-        custosMensais={custos}
-        investimentoInicial={investimento}
-      />
-
       <NumberField
-        label="Investimento Inicial Estimado"
-        hint="De quanto capital você precisa para começar ou expandir?"
+        label="De quanto dinheiro você precisa para começar ou crescer?"
+        hint="É o investimento inicial."
         prefix="R$"
         value={investimento}
-        onChange={(val) => handleFieldChange('investimento', val)}
+        onChange={grava('investimento', investimento)}
       />
       <NumberField
-        label="Receita Mensal Projetada (Média)"
-        hint="Quanto a empresa espera faturar por mês em média no primeiro ano?"
+        label="Quanto você espera faturar por mês, em média, no primeiro ano?"
         prefix="R$"
         value={receita}
-        onChange={(val) => handleFieldChange('receita', val)}
+        onChange={grava('receita', receita)}
       />
       <NumberField
-        label="Custos Mensais Projetados (Média)"
-        hint="Qual a soma dos custos fixos (ex: aluguel, salários) e variáveis (ex: impostos, matéria-prima) mensais?"
+        label="Quanto você espera gastar por mês, em média?"
+        hint="Some os custos fixos (aluguel, salários) e variáveis (impostos, matéria-prima)."
         prefix="R$"
         value={custos}
-        onChange={(val) => handleFieldChange('custos', val)}
+        onChange={grava('custos', custos)}
       />
 
+      <FinancialPanel receitaMensal={receita} custosMensais={custos} investimentoInicial={investimento} />
       <FinancialCharts receitaMensal={receita} custosMensais={custos} />
     </ModuleLayout>
   );

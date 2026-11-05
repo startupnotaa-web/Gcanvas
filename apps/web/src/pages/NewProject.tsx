@@ -50,7 +50,7 @@ export function NewProject() {
   };
 
   return (
-    <PageLayout title="Criar projeto" lede="Quatro respostas bastam. Você completa o resto no quadro G-Canvas.">
+    <PageLayout title="Criar projeto" lede="Quatro respostas bastam. Você completa o resto no quadro do projeto.">
       <Card className="form-card">
         <form className="form" onSubmit={handleSubmit} noValidate>
           {error && <Notice title={error} />}

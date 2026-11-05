@@ -1,222 +1,192 @@
 import { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
-import { ModuleLayout } from '../../components/ModuleLayout';
-import { Card } from '../../components/Card';
-import { Button } from '../../components/Button';
+import { Search } from 'lucide-react';
 import { api } from '../../lib/api';
+import { formatDate } from '../../lib/labels';
+import { Button } from '../../components/Button';
+import { FormField } from '../../components/FormField';
 import { HexLoader } from '../../components/HexLoader';
-import { FunnelChart, Funnel, Tooltip, LabelList, ResponsiveContainer } from 'recharts';
+import { Notice } from '../../components/Notice';
+import { PageLayout } from '../../components/PageLayout';
+import { useToast } from '../../components/Toast';
 
+interface Pesquisa {
+  tam?: { valor?: string; fonte?: string };
+  sam?: { valor?: string; metodologia?: string };
+  som?: { valor?: string; premissa?: string };
+  cagr?: { valor?: string; periodo?: string };
+  concorrentes?: { nome: string; tipo?: string; diferencial?: string; tracao?: string }[];
+  tendencias?: string[];
+  regulatorio?: string;
+  oportunidade?: string;
+  fontes?: { titulo: string; url: string }[];
+}
+
+const SETORES = ['Tecnologia', 'Saúde', 'Finanças', 'Educação', 'Varejo', 'Indústria', 'Serviços', 'Agrotech', 'Outro'];
+
+/** Só abre links http(s): a lista de fontes vem da IA e não pode virar um `javascript:`. */
+const urlSegura = (u?: string) => (u && /^https?:\/\//i.test(u) ? u : undefined);
+
+/**
+ * Pesquisa de mercado feita pela IA com busca na internet (Google Search). Os valores são estimativas:
+ * cada um mostra a fonte, o método ou a premissa. A versão antiga desenhava um funil com proporções
+ * fixas (100/60/20) que não vinham da pesquisa; saiu.
+ */
 export function PesquisaMercado() {
   const { id } = useParams<{ id: string }>();
+  const toast = useToast();
   const [loading, setLoading] = useState(false);
-  const [data, setData] = useState<any>(null);
-  
+  const [failed, setFailed] = useState(false);
+  const [data, setData] = useState<Pesquisa | null>(null);
+  const [feitaEm, setFeitaEm] = useState<string | null>(null);
   const [setor, setSetor] = useState('Tecnologia');
   const [mercadoAlvo, setMercadoAlvo] = useState('');
-  
-  const [loadingStep, setLoadingStep] = useState('');
 
   useEffect(() => {
-    async function load() {
-      try {
-        const res = await api.get(`/projects/${id}/market-research`);
+    api
+      .get(`/projects/${id}/market-research`)
+      .then((res) => {
         if (res.data && res.data.length > 0) {
           setData(res.data[0].dados);
+          setFeitaEm(res.data[0].created_at);
         }
-      } catch (err) {
-        console.error(err);
-      }
-    }
-    load();
+      })
+      .catch(() => undefined);
   }, [id]);
 
-  const handlePesquisar = async () => {
-    if (!id || !mercadoAlvo) return;
+  const handlePesquisar = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!id || !mercadoAlvo.trim()) return;
     setLoading(true);
-    setLoadingStep('Buscando dados de mercado...');
-    
-    // Simulate steps since we don't have streaming from backend yet
-    const t1 = setTimeout(() => setLoadingStep('Analisando concorrentes...'), 2000);
-    const t2 = setTimeout(() => setLoadingStep('Estruturando resultado...'), 4000);
-
+    setFailed(false);
     try {
-      const res = await api.post(`/projects/${id}/market-research`, {
-        setor,
-        mercadoAlvo
-      });
+      const res = await api.post(`/projects/${id}/market-research`, { setor, mercadoAlvo });
       setData(res.data.dados);
+      setFeitaEm(res.data.created_at ?? new Date().toISOString());
+      toast.show({ kind: 'ok', text: 'Pesquisa pronta.' });
     } catch (err) {
       console.error(err);
-      alert("Ocorreu um erro ao processar a pesquisa.");
+      setFailed(true);
     } finally {
-      clearTimeout(t1);
-      clearTimeout(t2);
       setLoading(false);
     }
   };
 
-  const funnelData = data ? [
-    { name: 'TAM', value: 100, label: data.tam.valor, fill: 'var(--brand-grad-start)' },
-    { name: 'SAM', value: 60, label: data.sam.valor, fill: 'var(--brand-grad-end)' },
-    { name: 'SOM', value: 20, label: data.som.valor, fill: 'var(--text-3)' }
-  ] : [];
-
   return (
-    <ModuleLayout
-      projectId={id!}
-      moduleId="mercado"
-      moduleName="Pesquisa de Mercado com IA"
-      icon="◎"
-      color="#00FFB2"
-      framework="Google Search Grounding + Gemini"
-      bannerText="Descubra o tamanho real do seu mercado (TAM, SAM, SOM), concorrentes e tendências utilizando inteligência artificial conectada à internet."
+    <PageLayout
+      title="Mercado"
+      lede="A IA pesquisa na internet o tamanho do seu mercado, os concorrentes e as tendências, e cita as fontes."
     >
-      <Card className="mb-6">
-        <div className="flex flex-col md:flex-row gap-4 items-end">
-          <div className="flex-1">
-            <label className="block text-sm font-bold text-[var(--text-1)] mb-1">Setor</label>
-            <select 
-              value={setor}
-              onChange={(e) => setSetor(e.target.value)}
-              className="w-full bg-[var(--surface-2)] border border-[var(--border)] rounded px-3 py-2 text-[var(--text-1)] focus:border-[var(--brand-grad-start)] outline-none"
-            >
-              <option value="Tecnologia">Tecnologia</option>
-              <option value="Saúde">Saúde</option>
-              <option value="Finanças">Finanças</option>
-              <option value="Educação">Educação</option>
-              <option value="Varejo">Varejo</option>
-              <option value="Indústria">Indústria</option>
-              <option value="Serviços">Serviços</option>
-              <option value="Agrotech">Agrotech</option>
-              <option value="Outro">Outro</option>
-            </select>
-          </div>
-          <div className="flex-[2]">
-            <label className="block text-sm font-bold text-[var(--text-1)] mb-1">Mercado-alvo (Público / Nicho)</label>
-            <input 
-              type="text"
-              value={mercadoAlvo}
-              onChange={(e) => setMercadoAlvo(e.target.value)}
-              placeholder="Ex: Clínicas odontológicas de pequeno porte no Brasil"
-              className="w-full bg-[var(--surface-2)] border border-[var(--border)] rounded px-3 py-2 text-[var(--text-1)] focus:border-[var(--brand-grad-start)] outline-none"
-            />
-          </div>
-          <Button onClick={handlePesquisar} disabled={loading || !mercadoAlvo}>
-            {loading ? (
-              <span className="flex items-center gap-2">
-                <HexLoader size={16} /> {loadingStep}
+      <div className="stack">
+        <form className="form form-card" onSubmit={handlePesquisar} noValidate>
+          <FormField label="Em que setor o projeto atua?">
+            {(a) => (
+              <select {...a} value={setor} onChange={(e) => setSetor(e.target.value)}>
+                {SETORES.map((s) => <option key={s} value={s}>{s}</option>)}
+              </select>
+            )}
+          </FormField>
+          <FormField label="Qual é o mercado-alvo?" hint="O público ou o nicho. Por exemplo: clínicas odontológicas de pequeno porte no Brasil.">
+            {(a) => <input {...a} value={mercadoAlvo} onChange={(e) => setMercadoAlvo(e.target.value)} />}
+          </FormField>
+          <div className="cluster">
+            <Button type="submit" variant="primary" disabled={loading || !mercadoAlvo.trim()}>
+              <Search size={18} aria-hidden="true" /> {loading ? 'Pesquisando…' : data ? 'Pesquisar de novo' : 'Pesquisar mercado'}
+            </Button>
+            {loading && (
+              <span role="status" className="muted">
+                <HexLoader size={20} label="Pesquisando o mercado…" /> Buscando fontes e montando a análise. Pode levar até 1 minuto.
               </span>
-            ) : "◈ PESQUISAR MERCADO"}
-          </Button>
-        </div>
-      </Card>
-
-      {data && (
-        <div className="space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <Card className="text-center">
-              <div className="text-sm text-[var(--text-2)] mb-1 font-bold">TAM (Total Addressable Market)</div>
-              <div className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-[var(--brand-grad-start)] to-[var(--brand-grad-end)]">
-                {data.tam?.valor || '-'}
-              </div>
-              <div className="text-xs text-[var(--text-3)] mt-2">Fonte: {data.tam?.fonte || '-'}</div>
-            </Card>
-            <Card className="text-center">
-              <div className="text-sm text-[var(--text-2)] mb-1 font-bold">SAM (Serviceable Available Market)</div>
-              <div className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-[var(--brand-grad-start)] to-[var(--brand-grad-end)]">
-                {data.sam?.valor || '-'}
-              </div>
-              <div className="text-xs text-[var(--text-3)] mt-2">Metodologia: {data.sam?.metodologia || '-'}</div>
-            </Card>
-            <Card className="text-center">
-              <div className="text-sm text-[var(--text-2)] mb-1 font-bold">SOM (Serviceable Obtainable Market)</div>
-              <div className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-[var(--brand-grad-start)] to-[var(--brand-grad-end)]">
-                {data.som?.valor || '-'}
-              </div>
-              <div className="text-xs text-[var(--text-3)] mt-2">Premissa: {data.som?.premissa || '-'}</div>
-            </Card>
+            )}
           </div>
+        </form>
 
-          <Card>
-            <h3 className="text-lg font-bold text-[var(--text-1)] mb-4">Proporção de Mercado</h3>
-            <div className="h-64">
-              <ResponsiveContainer width="100%" height="100%">
-                <FunnelChart>
-                  <Tooltip contentStyle={{ backgroundColor: 'var(--surface-2)', borderColor: 'var(--border)' }} />
-                  <Funnel
-                    dataKey="value"
-                    data={funnelData}
-                    isAnimationActive
-                  >
-                    <LabelList position="right" fill="var(--text-1)" stroke="none" dataKey="name" />
-                    <LabelList position="center" fill="#fff" stroke="none" dataKey="label" />
-                  </Funnel>
-                </FunnelChart>
-              </ResponsiveContainer>
+        {failed && (
+          <Notice title="Não foi possível fazer a pesquisa." action={<Button onClick={() => handlePesquisar({ preventDefault() {} } as React.FormEvent)}>Tentar de novo</Button>}>
+            O serviço de IA pode estar sobrecarregado ou a conexão caiu. Tente de novo em alguns instantes.
+          </Notice>
+        )}
+
+        {data && (
+          <div className="stack">
+            <p className="ai-caption">
+              Gerado pela IA com busca na internet{feitaEm && <> em <span className="num">{formatDate(feitaEm)}</span></>}. Os valores são estimativas: confira nas fontes antes de usar.
+            </p>
+
+            <div className="result-grid result-grid--3">
+              <section className="ai-card" aria-labelledby="m-tam">
+                <h2 id="m-tam">Mercado total (TAM)</h2>
+                <p className="kpi__value">{data.tam?.valor || '—'}</p>
+                <p className="muted">Fonte: {data.tam?.fonte || 'não informada'}</p>
+              </section>
+              <section className="ai-card" aria-labelledby="m-sam">
+                <h2 id="m-sam">Mercado que você atende (SAM)</h2>
+                <p className="kpi__value">{data.sam?.valor || '—'}</p>
+                <p className="muted">Como foi calculado: {data.sam?.metodologia || 'não informado'}</p>
+              </section>
+              <section className="ai-card" aria-labelledby="m-som">
+                <h2 id="m-som">Mercado que você pode conquistar (SOM)</h2>
+                <p className="kpi__value">{data.som?.valor || '—'}</p>
+                <p className="muted">Premissa: {data.som?.premissa || 'não informada'}</p>
+              </section>
             </div>
-          </Card>
 
-          <Card>
-            <h3 className="text-lg font-bold text-[var(--text-1)] mb-4">CAGR (Taxa de Crescimento Anual Composta)</h3>
-            <div className="flex items-center gap-4">
-              <div className="text-4xl font-bold text-[var(--brand-grad-start)]">{data.cagr?.valor || '-'}</div>
-              <div className="text-sm text-[var(--text-2)]">Período projetado: {data.cagr?.periodo || '-'}</div>
+            {data.cagr && (
+              <section className="ai-card" aria-labelledby="m-cagr">
+                <h2 id="m-cagr">Crescimento anual composto (CAGR)</h2>
+                <p><span className="kpi__value">{data.cagr.valor || '—'}</span> <span className="muted">Período: {data.cagr.periodo || 'não informado'}</span></p>
+              </section>
+            )}
+
+            {data.concorrentes && data.concorrentes.length > 0 && (
+              <section className="stack stack--sm" aria-labelledby="m-conc">
+                <h2 id="m-conc">Concorrentes</h2>
+                <ul className="cards-grid">
+                  {data.concorrentes.map((c, i) => (
+                    <li key={i} className="card card--plain stack stack--sm">
+                      <h3>{c.nome} {c.tipo && <span className="badge">{c.tipo}</span>}</h3>
+                      {c.diferencial && <p><strong>Diferencial:</strong> {c.diferencial}</p>}
+                      {c.tracao && <p><strong>Tração:</strong> {c.tracao}</p>}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
+            <div className="result-grid">
+              {data.tendencias && data.tendencias.length > 0 && (
+                <section className="ai-card" aria-labelledby="m-tend">
+                  <h2 id="m-tend">Tendências</h2>
+                  <ul>{data.tendencias.map((t, i) => <li key={i}>{t}</li>)}</ul>
+                </section>
+              )}
+              {(data.regulatorio || data.oportunidade) && (
+                <section className="ai-card" aria-labelledby="m-reg">
+                  <h2 id="m-reg">Regras e oportunidade</h2>
+                  {data.regulatorio && <p><strong>Regras do setor:</strong> {data.regulatorio}</p>}
+                  {data.oportunidade && <p><strong>Oportunidade:</strong> {data.oportunidade}</p>}
+                </section>
+              )}
             </div>
-          </Card>
 
-          <Card>
-            <h3 className="text-lg font-bold text-[var(--text-1)] mb-4">Cenário Competitivo</h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {data.concorrentes?.map((c: any, i: number) => (
-                <div key={i} className="p-4 rounded border border-[var(--border)] bg-[var(--surface-1)]">
-                  <div className="flex justify-between items-start mb-2">
-                    <strong className="text-[var(--text-1)] text-lg">{c.nome}</strong>
-                    <span className="text-xs px-2 py-1 rounded bg-[var(--surface-2)] text-[var(--text-2)]">{c.tipo}</span>
-                  </div>
-                  <div className="text-sm text-[var(--text-2)] mb-2"><strong>Diferencial:</strong> {c.diferencial}</div>
-                  <div className="text-sm text-[var(--text-2)]"><strong>Tração:</strong> {c.tracao}</div>
-                </div>
-              ))}
-            </div>
-          </Card>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <Card>
-              <h3 className="text-lg font-bold text-[var(--text-1)] mb-4">Tendências de Mercado</h3>
-              <ul className="list-disc pl-5 space-y-2 text-[var(--text-2)]">
-                {data.tendencias?.map((t: string, i: number) => (
-                  <li key={i}>{t}</li>
-                ))}
-              </ul>
-            </Card>
-            <Card>
-              <h3 className="text-lg font-bold text-[var(--text-1)] mb-4">Contexto Regulatório e Oportunidade</h3>
-              <div className="mb-4">
-                <strong className="block text-[var(--text-1)] mb-1">Regulatório:</strong>
-                <p className="text-[var(--text-2)] text-sm leading-relaxed">{data.regulatorio}</p>
-              </div>
-              <div>
-                <strong className="block text-[var(--text-1)] mb-1">Oportunidade (Gap):</strong>
-                <p className="text-[var(--text-2)] text-sm leading-relaxed">{data.oportunidade}</p>
-              </div>
-            </Card>
+            {data.fontes && data.fontes.length > 0 && (
+              <section className="stack stack--sm" aria-labelledby="m-fontes">
+                <h2 id="m-fontes">Fontes citadas</h2>
+                <ul className="source-list">
+                  {data.fontes.map((f, i) => {
+                    const href = urlSegura(f.url);
+                    return (
+                      <li key={i}>
+                        {href ? <a href={href} target="_blank" rel="noopener noreferrer">{f.titulo}<span className="sr-only"> (abre em outra aba)</span></a> : f.titulo}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            )}
           </div>
-
-          <div className="p-4 rounded border border-[var(--border)] bg-[var(--surface-1)]">
-            <h4 className="text-sm font-bold text-[var(--text-2)] mb-2">Fontes Citadas</h4>
-            <ul className="text-xs space-y-1">
-              {data.fontes?.map((f: any, i: number) => (
-                <li key={i}>
-                  <a href={f.url} target="_blank" rel="noreferrer" className="text-[var(--brand-grad-start)] hover:underline">
-                    {f.titulo}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      )}
-    </ModuleLayout>
+        )}
+      </div>
+    </PageLayout>
   );
 }

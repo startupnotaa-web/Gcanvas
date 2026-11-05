@@ -47,6 +47,10 @@ const modules = [
   { modulo: 'swot', pct_completo: 25, campos: { forcas: 'Parceria com o curso de Nutrição.' } },
   { modulo: 'kpi', pct_completo: 100, campos: { investimentos: 'R$ 12.000 em cozinha e embalagens', custos: 'Custos fixos de R$ 4.000 por mês', faturamento: 'R$ 18.000 por mês', lucro: '30% de margem' } },
   { modulo: 'pn_sumario', pct_completo: 20, campos: { resumo: 'Marmitas saudáveis para campi sem restaurante.' } },
+  { modulo: 'pn_empresa', pct_completo: 50, campos: { historico: 'Nasceu em 2026 na cozinha de uma república.', juridico: 'MEI, sócio único.' } },
+  { modulo: 'pn_financeiro', pct_completo: 100, campos: { investimento: '12000', receita: '18000', custos: '14000' } },
+  { modulo: 'pn_risco', pct_completo: 33, campos: { riscos_gut: JSON.stringify([{ id: 'a1', risco: 'Fornecedor de hortaliças atrasa a entrega', g: 4, u: 3, t: 3 }, { id: 'a2', risco: 'Mudança nas regras da vigilância sanitária', g: 5, u: 2, t: 2 }]) } },
+  { modulo: 'pmf', pct_completo: 67, campos: { seanEllis: { muito: 18, pouco: 12, nada: 5 }, nps: { promotores: 20, neutros: 10, detratores: 5 } } },
 ];
 const project = { id: PID, nome: 'Marmitas RU', setor: 'Serviços', estagio: 'Ideacao', objetivo: 'Vender 300 marmitas por dia no primeiro campus até o fim do semestre.', updated_at: now, modules, members: [] };
 const project2 = { id: 'proj-horta', nome: 'Horta Vertical', setor: 'Agtech', estagio: 'Validacao', objetivo: 'Validar a primeira unidade em um condomínio.', updated_at: now, modules: [{ modulo: 'ideacao', pct_completo: 50 }], members: [] };
@@ -68,6 +72,27 @@ const pitchContent = {
   ],
 };
 const pitch = { id: 'pitch-1', project_id: PID, formato: 'SEQUOIA', conteudo: pitchContent };
+const pesquisa = { id: 'mr1', created_at: now, dados: {
+  tam: { valor: 'R$ 4,2 bilhões por ano', fonte: 'Associação Brasileira de Bares e Restaurantes' },
+  sam: { valor: 'R$ 380 milhões por ano', metodologia: 'Alunos de campi sem restaurante universitário, em 12 estados.' },
+  som: { valor: 'R$ 6 milhões por ano', premissa: 'Conquistar 2% do SAM em três anos.' },
+  cagr: { valor: '6,5% ao ano', periodo: '2026 a 2030' },
+  concorrentes: [
+    { nome: 'Restaurante do campus', tipo: 'Direto', diferencial: 'Preço subsidiado.', tracao: 'Fila de 40 minutos no almoço.' },
+    { nome: 'Apps de entrega', tipo: 'Indireto', diferencial: 'Conveniência.', tracao: 'Alta, mas com preço mais caro.' },
+  ],
+  tendencias: ['Mais alunos em cursos integrais.', 'Alimentação saudável em alta entre jovens.'],
+  regulatorio: 'Exige alvará sanitário e boas práticas de manipulação.',
+  oportunidade: 'Campi novos sem restaurante universitário.',
+  fontes: [{ titulo: 'Relatório do setor de alimentação fora do lar', url: 'https://exemplo.com/relatorio' }],
+} };
+const investidores = [
+  { nome: 'Canary', tipo: 'VC', estagios: ['Pré-Seed', 'Seed'], setoresFoco: ['agnóstico', 'Tecnologia'], ticketMin: 1000000, ticketMax: 10000000, regiaoFoco: ['Brasil'], criterios: ['Foco no time', 'Crescimento rápido'], portfolioDestaque: ['Buser', 'Trybe'], site: 'https://canary.vc', score: 70, matches: { estagio: false, setor: true, ticket: true, regiao: true } },
+  { nome: 'Bossa Nova Investimentos', tipo: 'VC', estagios: ['Pré-Seed', 'Seed'], setoresFoco: ['Tecnologia', 'Saúde'], ticketMin: 500000, ticketMax: 5000000, regiaoFoco: ['Brasil'], criterios: ['Tração inicial'], portfolioDestaque: ['Zé Delivery'], site: 'https://bossanova.vc', score: 30, matches: { estagio: false, setor: false, ticket: true, regiao: true } },
+  { nome: 'Sebrae Startups', tipo: 'Governo/Fomento', estagios: ['Ideação'], setoresFoco: ['agnóstico'], ticketMin: 0, ticketMax: 0, regiaoFoco: ['Brasil'], criterios: ['Projeto em fase inicial'], portfolioDestaque: ['—'], site: 'https://sebrae.com.br', score: 60, matches: { estagio: false, setor: true, ticket: true, regiao: true } },
+];
+const equipe = { owner: { nome: 'Jó Silva', email: 'jo@exemplo.com' }, members: [{ id: 'm1', email: 'ana@exemplo.com', papel: 'EDITOR', user: null }] };
+const atividade = [{ id: 'l1', descricao: 'Convidou ana@exemplo.com como EDITOR', created_at: now, autor: { nome: 'Jó Silva' } }];
 const trail = { modulo: 'Ideação', progresso: 0, steps: [{ title: 'Comece pelo cliente', content: 'Antes de falar do produto, descreva quem sente a dor e quando ela aparece.' }] };
 
 // ── API simulada ──────────────────────────────────────────────────────────────
@@ -91,6 +116,14 @@ async function mockApi(page, flags = {}) {
       if (flags.diagFail) return json({ error: { message: 'Erro interno do servidor' } }, 500);
       return json({ alertas: ['A projeção de faturamento não explica de onde vêm as vendas.'], pontosFortes: ['A oferta de valor é clara e específica.'], recomendacoes: ['Entreviste 10 alunos e registre o que eles pagariam.'] });
     }
+    if (p.endsWith('/market-research')) return req.method() === 'POST' ? json(pesquisa) : json(flags.noResearch ? [] : [pesquisa]);
+    if (p.endsWith('/team')) return json(equipe);
+    if (p.endsWith('/activity')) return json(atividade);
+    if (p.endsWith('/investor-matching')) return json(investidores);
+    if (p === '/settings') return flags.settingsOk ? json({ nome: 'Jó Silva', telefone: '(11) 99999-0000', cargo: 'Fundador' }) : json({ message: 'Erro ao buscar configurações' }, 500);
+    if (p.endsWith('/pn_sumario/generate')) return json({ sumario: 'Texto fixo de demonstração para o sumário executivo.' });
+    if (p.endsWith('/pn_risco/identify')) return json({ riscos: [{ risco: 'Mudança regulatória não prevista', g: 5, u: 3, t: 4 }] });
+    if (p.endsWith('/pmf/evaluate')) return json({ veredito: 'Ainda sem ajuste claro ao mercado', confianca: 62, leitura: 'A retenção e o NPS são promissores, mas a amostra é pequena.', acoes: ['O produto agrada a uma parte do público.'], proximosPassos: ['Coletar pelo menos 40 respostas.'] });
     if (p === '/pitch/formats') return json(formats);
     if (p === '/pitch/pitch-1') return json(pitch);
     if (p.endsWith('/pitch')) return json(req.method() === 'POST' ? pitch : flags.hasPitch ? [pitch] : []);
@@ -168,6 +201,38 @@ const SHOTS = [
   { id: 'pitch-inicial', path: `/app/projeto/${PID}/pitch` },
   { id: 'pitch-gerado', path: `/app/projeto/${PID}/pitch`, flags: { hasPitch: true } },
   { id: 'apresentacao', path: `/app/projeto/${PID}/pitch/pitch-1/apresentar`, act: async (p) => { await p.keyboard.press('n'); await sleep(200); } },
+  // — plano de negócios —
+  { id: 'pn-sumario', path: `/app/projeto/${PID}/pn/pn_sumario` },
+  { id: 'pn-sumario-exemplo', path: `/app/projeto/${PID}/pn/pn_sumario`, act: async (p) => { const b = await p.$$('button'); for (const x of b) { const t = await x.evaluate((e) => e.textContent); if (t.includes('Inserir texto de exemplo')) { await x.click(); break; } } await p.waitForSelector('.dialog'); } },
+  { id: 'pn-empresa', path: `/app/projeto/${PID}/pn/pn_empresa` },
+  { id: 'pn-produtos', path: `/app/projeto/${PID}/pn/pn_produtos` },
+  { id: 'pn-mercado', path: `/app/projeto/${PID}/pn/pn_mercado` },
+  { id: 'pn-marketing', path: `/app/projeto/${PID}/pn/pn_marketing` },
+  { id: 'pn-operacional', path: `/app/projeto/${PID}/pn/pn_operacional` },
+  { id: 'pn-pessoas', path: `/app/projeto/${PID}/pn/pn_pessoas` },
+  { id: 'pn-tecnologia', path: `/app/projeto/${PID}/pn/pn_tecnologia` },
+  { id: 'pn-socioamb', path: `/app/projeto/${PID}/pn/pn_socioamb` },
+  { id: 'pn-financeiro', path: `/app/projeto/${PID}/pn/pn_financeiro` },
+  { id: 'pn-financeiro-vazio', path: '/app/projeto/proj-vazio/pn/pn_financeiro' },
+  { id: 'pn-risco', path: `/app/projeto/${PID}/pn/pn_risco` },
+  // — validação, mercado, equipe, investidores, exportar —
+  { id: 'pmf', path: `/app/projeto/${PID}/validacao` },
+  { id: 'pmf-avaliacao', path: `/app/projeto/${PID}/validacao`, act: async (p) => { const b = await p.$$('button'); for (const x of b) { const t = await x.evaluate((e) => e.textContent); if (t.includes('Gerar avaliação')) { await x.click(); break; } } await p.waitForSelector('.ai-card .ai-caption'); } },
+  { id: 'mercado-inicial', path: `/app/projeto/${PID}/mercado`, flags: { noResearch: true } },
+  { id: 'mercado-resultado', path: `/app/projeto/${PID}/mercado` },
+  { id: 'equipe', path: `/app/projeto/${PID}/equipe` },
+  { id: 'investidores', path: `/app/projeto/${PID}/investidores`, act: async (p) => { await p.click('.investor__head'); } },
+  { id: 'exportar', path: `/app/projeto/${PID}/exportar` },
+  // — ajustes —
+  { id: 'ajustes-perfil-erro', path: '/app/configuracoes/perfil' },
+  { id: 'ajustes-perfil', path: '/app/configuracoes/perfil', flags: { settingsOk: true } },
+  { id: 'ajustes-empresa', path: '/app/configuracoes/empresa' },
+  { id: 'ajustes-social', path: '/app/configuracoes/social' },
+  { id: 'ajustes-seguranca', path: '/app/configuracoes/seguranca' },
+  { id: 'ajustes-notificacoes', path: '/app/configuracoes/notificacoes' },
+  { id: 'ajustes-plano', path: '/app/configuracoes/plano' },
+  { id: 'ajustes-privacidade', path: '/app/configuracoes/privacidade' },
+  { id: 'ajustes-avancado', path: '/app/configuracoes/avancado' },
   { id: '404', path: '/app/nao-existe' },
 ];
 
@@ -177,8 +242,21 @@ const REAL_SHOTS = (pid, pitchId) => [
   { id: 'real-projeto', path: `/app/projeto/${pid}` },
   { id: 'real-modulo-ideacao', path: `/app/projeto/${pid}/canvas/ideacao` },
   { id: 'real-diagnostico', path: `/app/projeto/${pid}/diagnostico`, act: async (p) => { await p.click('.btn--primary'); await p.waitForSelector('.ai-card, .notice', { timeout: 90000 }); } },
-  { id: 'real-pitch', path: `/app/projeto/${pid}/pitch` },
-  { id: 'real-apresentacao', path: `/app/projeto/${pid}/pitch/${pitchId}/apresentar` },
+  ...(pitchId ? [
+    { id: 'real-pitch', path: `/app/projeto/${pid}/pitch` },
+    { id: 'real-apresentacao', path: `/app/projeto/${pid}/pitch/${pitchId}/apresentar` },
+  ] : []),
+  // F3
+  { id: 'real-pn-financeiro', path: `/app/projeto/${pid}/pn/pn_financeiro` },
+  { id: 'real-pn-risco', path: `/app/projeto/${pid}/pn/pn_risco` },
+  { id: 'real-pn-empresa', path: `/app/projeto/${pid}/pn/pn_empresa` },
+  { id: 'real-pmf', path: `/app/projeto/${pid}/validacao` },
+  { id: 'real-pmf-avaliacao', path: `/app/projeto/${pid}/validacao`, act: async (p) => { const t0 = Date.now(); const b = await p.$$('button'); for (const x of b) { const t = await x.evaluate((e) => e.textContent); if (t.includes('Gerar avaliação')) { await x.click(); break; } } await p.waitForSelector('.ai-card .ai-caption, .notice--error', { timeout: 120000 }); console.log(`   (avaliação de PMF levou ${((Date.now() - t0) / 1000).toFixed(1)} s)`); } },
+  { id: 'real-mercado', path: `/app/projeto/${pid}/mercado`, act: async (p) => { const t0 = Date.now(); await p.type('input:not([type=search])', 'Alunos de campi sem restaurante universitário no Brasil'); await p.click('button[type=submit]'); await p.waitForSelector('.ai-card, .notice--error', { timeout: 180000 }); console.log(`   (pesquisa de mercado levou ${((Date.now() - t0) / 1000).toFixed(1)} s)`); } },
+  { id: 'real-equipe', path: `/app/projeto/${pid}/equipe` },
+  { id: 'real-investidores', path: `/app/projeto/${pid}/investidores`, act: async (p) => { await p.click('.investor__head'); } },
+  { id: 'real-exportar', path: `/app/projeto/${pid}/exportar` },
+  { id: 'real-ajustes-perfil', path: '/app/configuracoes/perfil', act: async (p) => { await p.waitForSelector('.notice--error, form', { timeout: 15000 }); } },
 ];
 
 async function newPage(browser, size, { auth = true, flags = {}, realLogin = false } = {}) {
@@ -222,7 +300,7 @@ try {
           await page.evaluate(AXE);
           const r = await page.evaluate(() => window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] }));
           console.log(`axe ${shot.id}-${size.w}: ${r.violations.length} violação(ões)`);
-          for (const v of r.violations) console.log(`   - [${v.impact}] ${v.id} (${v.nodes.length}): ${v.help} → ${v.nodes[0].target.join(' ')}`);
+          for (const v of r.violations) console.log(`   - [${v.impact}] ${v.id} (${v.nodes.length}): ${v.help} → ${v.nodes[0].target.join(" ")} :: ${v.nodes[0].html.slice(0, 240)} :: ${(v.nodes[0].any[0] && v.nodes[0].any[0].relatedNodes || []).map((q) => q.html.slice(0, 120)).join(" | ")}`);
           continue;
         }
         const file = path.join(OUT, `${shot.id}-${size.w}.png`);

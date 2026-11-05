@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useId } from 'react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+import { NumberField } from '../NumberField';
 
 export interface CohortData {
   d1: number;
@@ -15,137 +16,70 @@ interface Props {
   onChange: (data: CohortData) => void;
 }
 
-const BENCHMARKS = {
-  saas: [
-    { day: 'D1', benchmark: 15 },
-    { day: 'D7', benchmark: 11 },
-    { day: 'D14', benchmark: 10 },
-    { day: 'D30', benchmark: 8 },
-    { day: 'D60', benchmark: 7 },
-    { day: 'D90', benchmark: 6 },
-  ],
-  consumer: [
-    { day: 'D1', benchmark: 25 },
-    { day: 'D7', benchmark: 15 },
-    { day: 'D14', benchmark: 12 },
-    { day: 'D30', benchmark: 10 },
-    { day: 'D60', benchmark: 7 },
-    { day: 'D90', benchmark: 5 },
-  ],
-  mobile: [
-    { day: 'D1', benchmark: 25 },
-    { day: 'D7', benchmark: 12 },
-    { day: 'D14', benchmark: 9 },
-    { day: 'D30', benchmark: 6 },
-    { day: 'D60', benchmark: 4 },
-    { day: 'D90', benchmark: 3 },
-  ]
-};
+const DIAS: { key: keyof CohortData; label: string }[] = [
+  { key: 'd1', label: 'No dia 1' },
+  { key: 'd7', label: 'No dia 7' },
+  { key: 'd14', label: 'No dia 14' },
+  { key: 'd30', label: 'No dia 30' },
+  { key: 'd60', label: 'No dia 60' },
+  { key: 'd90', label: 'No dia 90' },
+];
 
+/**
+ * Retenção por coorte: de quem começou a usar, que % ainda usa depois de 1, 7, 14, 30, 60 e 90 dias.
+ * Só mostra a SUA curva. A versão antiga comparava com "benchmarks" de SaaS sem fonte; foram removidos.
+ */
 export function CohortAnalysis({ data, onChange }: Props) {
-  const [sector] = useState<keyof typeof BENCHMARKS>('saas');
-
-  const chartData = [
-    { day: 'D1', retention: data.d1, benchmark: BENCHMARKS[sector][0].benchmark },
-    { day: 'D7', retention: data.d7, benchmark: BENCHMARKS[sector][1].benchmark },
-    { day: 'D14', retention: data.d14, benchmark: BENCHMARKS[sector][2].benchmark },
-    { day: 'D30', retention: data.d30, benchmark: BENCHMARKS[sector][3].benchmark },
-    { day: 'D60', retention: data.d60, benchmark: BENCHMARKS[sector][4].benchmark },
-    { day: 'D90', retention: data.d90, benchmark: BENCHMARKS[sector][5].benchmark },
-  ];
-
-  const [isEditing, setIsEditing] = useState(false);
-  const value = data.d90 || 0;
-  const benchmarkRetencao = BENCHMARKS[sector][5].benchmark;
-
-  const isFlattening = data.d60 > 0 && data.d90 > 0 && Math.abs(data.d60 - data.d90) <= 2;
-  const isAboveBenchmark = data.d90 >= BENCHMARKS[sector][5].benchmark;
+  const tabela = useId();
+  const chartData = DIAS.map((d) => ({ dia: d.label.replace('No dia ', 'D'), retencao: data[d.key] }));
+  const temCurva = DIAS.some((d) => data[d.key] > 0);
+  const estabiliza = data.d60 > 0 && data.d90 > 0 && Math.abs(data.d60 - data.d90) <= 2;
+  const tick = { fontFamily: 'var(--font-num)', fontSize: 12, fill: 'var(--ink-2)' };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column' }}>
-      <div style={{ padding: '24px' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <div>
-            <div style={{ fontSize: '32px', fontWeight: 'bold', color: isAboveBenchmark ? '#00FFB2' : '#f5a623' }}>
-              {value}%
-            </div>
-            <div style={{ fontSize: '12px', color: 'var(--text-3)', marginTop: '4px' }}>
-              Taxa de Retenção após 3 meses
-            </div>
-          </div>
-          <div style={{ 
-            background: 'var(--bg)', 
-            border: '1px solid var(--border-1)', 
-            padding: '12px',
-            clipPath: 'polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px)'
-          }}>
-            <div style={{ fontSize: '14px', color: 'var(--text-1)' }}>Benchmark: {benchmarkRetencao}%</div>
-            <div style={{ fontSize: '11px', color: 'var(--text-3)' }}>B2B SaaS Médio</div>
-          </div>
-        </div>
+    <div className="pmf-block pmf-block--col">
+      <p className="muted">
+        Quantos % das pessoas que começaram a usar o produto ainda usam depois de cada prazo?
+      </p>
+      <div className="grid-2">
+        {DIAS.map((d) => (
+          <NumberField
+            key={d.key}
+            label={`Quantos % ainda usam ${d.label.toLowerCase()}?`}
+            suffix="%"
+            value={data[d.key]}
+            onChange={(v) => onChange({ ...data, [d.key]: Math.max(0, Math.min(100, v)) })}
+          />
+        ))}
       </div>
 
-      <div style={{ padding: '0 24px 24px 24px' }}>
-        {!isEditing ? (
-          <button onClick={() => setIsEditing(true)} style={{ width: '100%', fontSize: '12px', background: 'transparent', border: '1px solid var(--border-1)', color: 'var(--text-1)', padding: '8px', cursor: 'pointer' }}>
-            Ajustar Valor
-          </button>
-        ) : (
-          <div style={{ display: 'flex', gap: '8px', alignItems: 'flex-end' }}>
-            <div style={{ flex: 1 }}>
-              <label style={{ display: 'block', fontSize: '11px', color: 'var(--text-3)', marginBottom: '4px' }}>
-                Sua Retenção M3 (%)
-              </label>
-              <input 
-                type="number" 
-                value={value} 
-                onChange={(e) => onChange({ ...data, d90: Number(e.target.value) })}
-                min={0}
-                max={100}
-                style={{
-                  width: '100%',
-                  padding: '8px',
-                  background: 'var(--su)',
-                  border: '1px solid var(--border-1)',
-                  color: 'var(--text-1)',
-                  outline: 'none'
-                }}
-              />
-            </div>
-            <button onClick={() => setIsEditing(false)} style={{ padding: '8px 16px', background: 'var(--ac)', border: 'none', color: 'white', cursor: 'pointer' }}>Ok</button>
-          </div>
-        )}
-      </div>
-
-      <div style={{ height: 160, padding: '0 16px 16px 0' }}>
-        <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={chartData}>
-            <CartesianGrid strokeDasharray="3 3" stroke="var(--border-1)" vertical={false} />
-            <XAxis dataKey="day" stroke="var(--text-3)" fontSize={11} tickLine={false} axisLine={false} />
-            <YAxis stroke="var(--text-3)" fontSize={11} tickLine={false} axisLine={false} tickFormatter={val => `${val}%`} />
-            <Tooltip 
-              contentStyle={{ background: 'var(--su)', border: '1px solid var(--border-1)', borderRadius: '0' }}
-              itemStyle={{ color: 'var(--text-1)', fontSize: '12px' }}
-              labelStyle={{ color: 'var(--text-3)', fontSize: '12px', marginBottom: '4px' }}
+      {temCurva ? (
+      <div className="chart" role="img" aria-label="Gráfico de linha da retenção em 1, 7, 14, 30, 60 e 90 dias. Os valores estão nos campos acima.">
+        <ResponsiveContainer width="100%" height={220}>
+          <LineChart data={chartData} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
+            <CartesianGrid stroke="var(--rule)" vertical={false} />
+            <XAxis dataKey="dia" tick={tick} tickLine={false} axisLine={{ stroke: 'var(--ink-3)' }} />
+            <YAxis tick={tick} tickLine={false} axisLine={false} domain={[0, 100]} width={44} tickFormatter={(v: number) => `${v}%`} />
+            <Tooltip
+              contentStyle={{ background: 'var(--paper)', border: '1px solid var(--ink)', borderRadius: 0 }}
+              formatter={(v: number) => [`${v}%`, 'Retenção']}
             />
-            <Line type="monotone" dataKey="benchmark" stroke="var(--text-3)" strokeDasharray="5 5" strokeWidth={2} dot={false} name="Benchmark" />
-            <Line type="monotone" dataKey="retention" stroke="#00FFB2" strokeWidth={3} dot={{ fill: '#00FFB2', strokeWidth: 0, r: 4 }} name="Sua Retenção" />
+            <Line type="monotone" dataKey="retencao" stroke="var(--ink)" strokeWidth={3} dot={{ r: 4, fill: 'var(--ink)', stroke: 'var(--ink)' }} isAnimationActive={false} />
           </LineChart>
         </ResponsiveContainer>
       </div>
+      ) : (
+        <p className="muted">Preencha pelo menos um prazo para ver a curva de retenção.</p>
+      )}
 
-      <div style={{ display: 'flex', gap: '16px', background: 'var(--su)', padding: '16px', borderLeft: isFlattening && isAboveBenchmark ? '4px solid #00FFB2' : '4px solid #f5a623' }}>
-        <div style={{ flex: 1 }}>
-          <div style={{ fontSize: '13px', fontWeight: 'bold', color: 'var(--text-1)' }}>
-            {isFlattening && isAboveBenchmark ? 'Achatamento Saudável' : 'Risco de Churn Linear'}
-          </div>
-          <div style={{ fontSize: '12px', color: 'var(--text-3)', marginTop: '4px' }}>
-            {isFlattening && isAboveBenchmark 
-              ? 'Sua curva de retenção está achatando (formando uma base estável de usuários), que é o comportamento esperado para PMF.' 
-              : 'Se a curva continuar caindo em linha reta rumo a zero, significa que o produto tem um vazamento crônico (Leaky Bucket).'}
-          </div>
-        </div>
-      </div>
+      {data.d90 > 0 && (
+        <p id={tabela}>
+          <strong>Leitura da curva: </strong>
+          {estabiliza
+            ? 'entre o dia 60 e o dia 90 a retenção quase não cai. Isso costuma indicar uma base de usuários que fica.'
+            : 'a retenção ainda muda entre o dia 60 e o dia 90. Se ela continuar caindo sem parar, o produto perde usuários o tempo todo.'}
+        </p>
+      )}
     </div>
   );
 }

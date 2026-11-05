@@ -71,7 +71,7 @@ export function GutMatrix({ value, onChange, onAutoIdentify }: GutMatrixProps) {
           {onAutoIdentify && (
             <>
               <Button onClick={onAutoIdentify}>
-                <Sparkles size={16} aria-hidden="true" /> Identificar riscos
+                <Sparkles size={16} aria-hidden="true" /> Adicionar riscos de exemplo
               </Button>
               <Badge variant="demo" title="Os riscos devolvidos são um exemplo fixo, iguais para todos os projetos.">Demonstração</Badge>
             </>

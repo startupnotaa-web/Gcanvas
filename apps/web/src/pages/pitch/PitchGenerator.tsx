@@ -9,6 +9,7 @@ import { ProgressHex } from '../../components/ProgressHex';
 import { useToast } from '../../components/Toast';
 import { useProjectStore } from '../../store/useProjectStore';
 import { api } from '../../lib/api';
+import { stepOf } from '../../lib/journey';
 
 interface PitchFormat {
   id: string;
@@ -104,6 +105,7 @@ export function PitchGenerator() {
   return (
     <PageLayout
       title="Pitch"
+      stage={stepOf('pitch')?.number}
       lede="Escolha um formato. A IA monta os slides a partir dos módulos que você preencheu. O pitch serve para conseguir a próxima reunião, não para fechar investimento na hora."
     >
       <div className="stack">

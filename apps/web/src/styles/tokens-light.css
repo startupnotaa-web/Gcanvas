@@ -1,8 +1,8 @@
 /*
- * G-Canvas — tokens do tema claro ("papel e tinta")
+ * gcanvas — tokens do tema claro ("papel e tinta")
  * Documentação e regras de uso: docs/design-system.md
  *
- * Origem visual: o quadro impresso do livro (papel branco, blocos pretos).
+ * Origem visual: o quadro impresso (papel branco, blocos pretos).
  * Nesta rodada só a landing consome estes tokens; o app autenticado
  * continua no tema escuro de src/index.css.
  *

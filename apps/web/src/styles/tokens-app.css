@@ -1,5 +1,5 @@
 /*
- * G-Canvas — tokens do painel autenticado ("mesa de trabalho")
+ * gcanvas — tokens do painel autenticado ("mesa de trabalho")
  * Documentação: docs/design-system.md, seção "Painel".
  *
  * Herda tudo de tokens-light.css (papel, tinta, gradiente, chanfros, foco) e
@@ -21,6 +21,19 @@
   --warn-bg:  #F3E7CC;
   --error-bg: #F4DFDA;
   --info-bg:  #DEE6EF;
+
+  /* ── Etapas da jornada ─────────────────────────── */
+  /* Cada etapa tem um tom de fundo suave (combina com --paper) e um tom "edge" mais forte.
+     O tom vai no fundo dos blocos da etapa; o edge só no filete de 3px do topo do bloco e no
+     contorno do número da etapa. Texto segue em --ink (≥ 15:1 sobre os tons; --ink-3 ≥ 4,6:1).
+     O edge NÃO serve de cor de texto: #D6194F sobre --paper-2 dá 4,33:1.
+     Âmbar segue só da IA; gradiente só no botão primário, item ativo, barra e selo. */
+  --stage-1: #F6E9EC;  --stage-1-edge: #D6194F;   /* Ideação */
+  --stage-2: #F3E8F1;  --stage-2-edge: #C4267E;   /* Modelagem */
+  --stage-3: #EDE8F4;  --stage-3-edge: #9B2AA0;   /* Planejamento */
+  --stage-4: #E7EDEB;  --stage-4-edge: #3F6B5E;   /* Validação */
+  --stage-5: #EEEAE4;  --stage-5-edge: #111111;   /* Pitch */
+  --stage-edge-w: 3px;
 
   /* ── Espaçamento (múltiplos de 4) ──────────────── */
   /* --space-4/8/12... já existem em px (landing). A escala do painel usa --sp-N = N × 4px. */
@@ -58,6 +71,26 @@
     --app-fs-page: 32px;
   }
 }
+
+/* Bloco de uma etapa: data-stage="1".."5" define --stage e --stage-edge para os filhos. */
+[data-stage='1'] { --stage: var(--stage-1); --stage-edge: var(--stage-1-edge); }
+[data-stage='2'] { --stage: var(--stage-2); --stage-edge: var(--stage-2-edge); }
+[data-stage='3'] { --stage: var(--stage-3); --stage-edge: var(--stage-3-edge); }
+[data-stage='4'] { --stage: var(--stage-4); --stage-edge: var(--stage-4-edge); }
+[data-stage='5'] { --stage: var(--stage-5); --stage-edge: var(--stage-5-edge); }
+
+/* Cor por bloco do quadro do projeto: cada um dos 7 módulos de Ideação e Modelagem tem o seu tom,
+   para o quadro não ficar de uma cor só. Vem depois de data-stage, então ganha quando os dois
+   estão no mesmo elemento (ex.: cabeçalho do módulo aberto). Texto segue em --ink (> 14:1);
+   o "edge" é só filete de 3px (contraste de elemento gráfico ≥ 3:1 sobre o tom). Nada de amarelo:
+   o âmbar é da IA. */
+[data-tint='ideacao']    { --stage: #F6E6EA; --stage-edge: #C8174A; }  /* rosé */
+[data-tint='canvas']     { --stage: #F6EADF; --stage-edge: #A8502A; }  /* pêssego */
+[data-tint='ideario']    { --stage: #EEE7F5; --stage-edge: #7A3FA8; }  /* lilás */
+[data-tint='swot']       { --stage: #E3EAF2; --stage-edge: #2F5D8A; }  /* azul-acinzentado */
+[data-tint='inovacao']   { --stage: #E2EFE9; --stage-edge: #2E7058; }  /* menta */
+[data-tint='gerenciais'] { --stage: #ECEBDF; --stage-edge: #5E6A2E; }  /* oliva claro */
+[data-tint='kpi']        { --stage: #EDE5E1; --stage-edge: #6E4A3F; }  /* terracota claro */
 
 /* ── Variáveis antigas → tokens claros ─────────────────────────────
  * O painel foi escrito para o tema escuro com nomes que não existem mais.

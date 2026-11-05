@@ -30,6 +30,8 @@ interface ModuleLayoutProps {
   /** Ação de IA do módulo como um todo (hoje é demonstração em todos os módulos que a usam). */
   onSocraticGlobal?: () => void;
   globalActionLabel?: string;
+  /** Substitui "x de N campos preenchidos" quando o total do módulo não é o número de campos desenhados (ex.: PMF tem 3 blocos). */
+  progressText?: React.ReactNode;
   /** Legado: anterior/próximo vêm da jornada. Só valem se o módulo não estiver nela. */
   prevModule?: { id: string; name: string };
   nextModule?: { id: string; name: string };
@@ -49,6 +51,9 @@ const asItem = (m: { id: string; name: string } | undefined, basePath: string): 
  * Página de módulo: uma pergunta por campo, à esquerda; o painel Aprofundar, à direita,
  * acompanha o campo em foco (no celular vira um botão que abre uma gaveta).
  */
+/** Módulos que são blocos do quadro do projeto: o cabeçalho usa a cor do bloco (tokens-app.css). */
+const BOARD_TINTS = new Set(['ideacao', 'canvas', 'ideario', 'swot', 'inovacao', 'gerenciais', 'kpi']);
+
 export function ModuleLayout({
   projectId,
   moduleId,
@@ -57,6 +62,7 @@ export function ModuleLayout({
   bannerText,
   onSocraticGlobal,
   globalActionLabel = 'Gerar com IA',
+  progressText,
   prevModule,
   nextModule,
   basePath = 'canvas',
@@ -151,10 +157,10 @@ export function ModuleLayout({
     <ModuleFocusContext.Provider value={actions}>
       <div className="module">
         <div className="module__main">
-          <header className="module__head">
+          <header className="module__head" data-stage={step?.number} data-tint={BOARD_TINTS.has(moduleId) ? moduleId : undefined}>
             {step && (
               <p className="module__crumb">
-                <Link to={routes.projeto(projectId)}>Quadro G-Canvas</Link>
+                <Link to={routes.projeto(projectId)}>Quadro do projeto</Link>
                 <span aria-hidden="true">/</span>
                 <span>
                   Etapa <span className="num">{step.number}</span> de <span className="num">5</span>: {step.name}
@@ -184,7 +190,9 @@ export function ModuleLayout({
             </div>
             <div className="module__progress">
               <p>
-                {total > 0 ? (
+                {progressText ? (
+                  progressText
+                ) : total > 0 ? (
                   <>
                     <span className="num">{filled}</span> de <span className="num">{total}</span> campos preenchidos
                   </>

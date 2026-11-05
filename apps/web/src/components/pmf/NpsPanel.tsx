@@ -1,4 +1,3 @@
-import { PieChart, Pie, Cell, ResponsiveContainer } from 'recharts';
 import { NumberField } from '../NumberField';
 
 export interface NpsData {
@@ -12,80 +11,85 @@ interface Props {
   onChange: (data: NpsData) => void;
 }
 
+const pct = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 });
+const R = 64;
+const CIRC = 2 * Math.PI * R;
+
+/**
+ * NPS = % de promotores (notas 9 e 10) − % de detratores (notas 0 a 6). Vai de −100 a 100.
+ * O gráfico é só apoio: cada fatia aparece também na tabela, com contagem e porcentagem.
+ */
 export function NpsPanel({ data, onChange }: Props) {
   const total = data.promotores + data.neutros + data.detratores;
-  
-  const pctPromotores = total > 0 ? (data.promotores / total) * 100 : 0;
-  const pctDetratores = total > 0 ? (data.detratores / total) * 100 : 0;
-  
-  const nps = Math.round(pctPromotores - pctDetratores);
-  
-  let color = 'var(--text-3)';
-  if (nps > 0) {
-    if (nps >= 50) color = '#00FFB2'; // Excelente
-    else color = 'var(--text-1)'; // Bom
-  } else {
-    color = '#FF4D6D'; // Ruim
-  }
+  const p = (n: number) => (total > 0 ? (n / total) * 100 : 0);
+  const nps = Math.round(p(data.promotores) - p(data.detratores));
+  const acumulado = [data.promotores, data.neutros, data.detratores].map((v) => (total > 0 ? (v / total) * CIRC : 0));
+  const set = (field: keyof NpsData) => (val: number) => onChange({ ...data, [field]: val });
 
-  const chartData = [
-    { name: 'Promotores', value: data.promotores, color: '#00FFB2' },
-    { name: 'Neutros', value: data.neutros, color: 'var(--text-3)' },
-    { name: 'Detratores', value: data.detratores, color: '#ff4a4a' }
+  const fatias = [
+    { nome: 'Promotores (notas 9 e 10)', valor: data.promotores, cor: 'var(--ink)' },
+    { nome: 'Neutros (notas 7 e 8)', valor: data.neutros, cor: 'var(--paper-3)' },
+    { nome: 'Detratores (notas 0 a 6)', valor: data.detratores, cor: 'var(--error)' },
   ];
 
-  const handleChange = (field: keyof NpsData) => (val: number) => {
-    onChange({ ...data, [field]: val });
-  };
-
   return (
-    <div style={{ display: 'flex', gap: '24px', alignItems: 'center' }}>
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '16px' }}>
-        <NumberField 
-          label="Promotores (9-10)" 
-          hint="Divulgam a marca boca-a-boca"
-          value={data.promotores} 
-          onChange={handleChange('promotores')} 
-        />
-        <NumberField 
-          label="Neutros (7-8)" 
-          value={data.neutros} 
-          onChange={handleChange('neutros')} 
-        />
-        <NumberField 
-          label="Detratores (0-6)" 
-          hint="Falam mal da marca"
-          value={data.detratores} 
-          onChange={handleChange('detratores')} 
-        />
+    <div className="pmf-block">
+      <div className="pmf-block__inputs">
+        <NumberField label="Quantas pessoas deram nota 9 ou 10?" hint="São os promotores: recomendam o produto." value={data.promotores} onChange={set('promotores')} />
+        <NumberField label="Quantas deram nota 7 ou 8?" hint="São os neutros." value={data.neutros} onChange={set('neutros')} />
+        <NumberField label="Quantas deram nota de 0 a 6?" hint="São os detratores: falam mal do produto." value={data.detratores} onChange={set('detratores')} />
       </div>
-      
-      <div style={{ position: 'relative', width: '160px', height: '160px', flexShrink: 0 }}>
-        <ResponsiveContainer width="100%" height="100%">
-          <PieChart>
-            <Pie
-              data={total > 0 ? chartData : [{ value: 1, color: 'var(--surface)' }]}
-              innerRadius={60}
-              outerRadius={80}
-              paddingAngle={2}
-              dataKey="value"
-              stroke="none"
-            >
-              {(total > 0 ? chartData : [{ value: 1, color: 'var(--surface)' }]).map((entry, index) => (
-                <Cell key={`cell-${index}`} fill={entry.color} />
-              ))}
-            </Pie>
-          </PieChart>
-        </ResponsiveContainer>
-        <div style={{ 
-          position: 'absolute', 
-          top: 0, left: 0, right: 0, bottom: 0, 
-          display: 'flex', flexDirection: 'column', 
-          alignItems: 'center', justifyContent: 'center' 
-        }}>
-          <span style={{ fontSize: '10px', color: 'var(--text-3)' }}>NPS</span>
-          <span style={{ fontSize: '28px', fontWeight: 'bold', color, lineHeight: 1 }}>{total > 0 ? nps : '-'}</span>
+
+      <div className="pmf-block__result">
+        <div className="nps-donut">
+          <svg className="nps-donut__chart" viewBox="0 0 160 160" aria-hidden="true" focusable="false">
+            <circle cx="80" cy="80" r={R} fill="none" stroke="var(--paper-3)" strokeWidth="24" />
+            {total > 0 &&
+              fatias.map((f, i) => {
+                const len = (f.valor / total) * CIRC;
+                const offset = acumulado.slice(0, i).reduce((s, v) => s + v, 0);
+                return (
+                  <circle
+                    key={f.nome}
+                    cx="80"
+                    cy="80"
+                    r={R}
+                    fill="none"
+                    stroke={f.cor}
+                    strokeWidth="24"
+                    strokeDasharray={`${Math.max(len - 1.5, 0)} ${CIRC}`}
+                    strokeDashoffset={-offset}
+                    transform="rotate(-90 80 80)"
+                  />
+                );
+              })}
+            <circle cx="80" cy="80" r={R + 12} fill="none" stroke="var(--ink)" strokeWidth="1" />
+            <circle cx="80" cy="80" r={R - 12} fill="none" stroke="var(--ink)" strokeWidth="1" />
+          </svg>
+          <div className="nps-donut__center">
+            <span className="muted">NPS</span>
+            <span className="nps-donut__value">{total > 0 ? nps : '—'}</span>
+          </div>
         </div>
+
+        {total > 0 && (
+          <table className="data-table__plain">
+            <caption className="sr-only">Respostas por grupo</caption>
+            <thead>
+              <tr><th scope="col">Grupo</th><th scope="col">Pessoas</th><th scope="col">Parcela</th></tr>
+            </thead>
+            <tbody>
+              {fatias.map((f) => (
+                <tr key={f.nome}>
+                  <th scope="row">{f.nome}</th>
+                  <td className="num">{f.valor}</td>
+                  <td className="num">{pct.format(p(f.valor))}%</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+        <p className="muted">NPS = parcela de promotores menos parcela de detratores.</p>
       </div>
     </div>
   );

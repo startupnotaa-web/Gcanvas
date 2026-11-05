@@ -59,7 +59,7 @@ export function Layout() {
         <a href="#conteudo" className="skip-link">Pular para o conteúdo</a>
 
         <aside className="shell__nav">
-          <Link to={routes.projetos()} className="brand" aria-label="G-Canvas, ir para Projetos">
+          <Link to={routes.projetos()} className="brand" aria-label="gcanvas, ir para Projetos">
             <Logo variant="full" size={24} color="gradient" />
           </Link>
           <AppNav projectId={projectId} />

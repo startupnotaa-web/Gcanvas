@@ -1,140 +1,84 @@
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
+import { Download, File, FileText, Presentation } from 'lucide-react';
 import { api } from '../../lib/api';
-import { ModuleLayout } from '../../components/ModuleLayout';
-import { Download, FileText, Presentation, File } from 'lucide-react';
+import { Badge } from '../../components/Badge';
+import { Button } from '../../components/Button';
+import { Notice } from '../../components/Notice';
+import { PageLayout } from '../../components/PageLayout';
+import { useToast } from '../../components/Toast';
 
+type Tipo = 'docx' | 'pptx';
+
+const ARQUIVOS: Record<Tipo, { endpoint: (id: string) => string; nome: string; pronto: string }> = {
+  docx: { endpoint: (id) => `projects/${id}/export/docx`, nome: 'plano-de-negocios.docx', pronto: 'Plano exportado.' },
+  pptx: { endpoint: (id) => `projects/${id}/export/pptx`, nome: 'pitch.pptx', pronto: 'Pitch exportado.' },
+};
+
+/**
+ * Exportação. Conferido nos arquivos que a API gera: o DOCX traz só nome, setor, estágio e objetivo do
+ * projeto, e o PPTX só um slide de título. Os módulos preenchidos e os slides do pitch ainda NÃO entram.
+ * A tela diz isso em vez de prometer "documento completo".
+ */
 export function ExportCenter() {
   const { id } = useParams<{ id: string }>();
-  const [exportingPDF, setExportingPDF] = useState(false);
-  const [exportingDOCX, setExportingDOCX] = useState(false);
-  const [exportingPPTX, setExportingPPTX] = useState(false);
+  const toast = useToast();
+  const [busy, setBusy] = useState<Tipo | null>(null);
 
-  const handleExport = async (type: 'pdf' | 'docx' | 'pptx') => {
-    let setLoad: React.Dispatch<React.SetStateAction<boolean>>;
-    let endpoint = '';
-    let filename = '';
-
-    if (type === 'pdf') {
-      setLoad = setExportingPDF;
-      endpoint = `projects/${id}/export/pdf`;
-      filename = 'canvas.pdf';
-    } else if (type === 'docx') {
-      setLoad = setExportingDOCX;
-      endpoint = `projects/${id}/export/docx`;
-      filename = 'plano-de-negocios.docx';
-    } else {
-      setLoad = setExportingPPTX;
-      endpoint = `projects/${id}/export/pptx`;
-      filename = 'pitch.pptx';
-    }
-
+  const exportar = async (tipo: Tipo) => {
+    if (!id) return;
+    setBusy(tipo);
     try {
-      setLoad(true);
-      const res = await api.get(endpoint, { responseType: 'blob' });
-      
+      const res = await api.get(ARQUIVOS[tipo].endpoint(id), { responseType: 'blob' });
       const url = window.URL.createObjectURL(new Blob([res.data]));
       const link = document.createElement('a');
       link.href = url;
-      link.setAttribute('download', filename);
+      link.setAttribute('download', ARQUIVOS[tipo].nome);
       document.body.appendChild(link);
       link.click();
       link.parentNode?.removeChild(link);
-
-      alert(`Arquivo ${type.toUpperCase()} exportado com sucesso!`);
+      window.URL.revokeObjectURL(url);
+      toast.show({ kind: 'ok', text: ARQUIVOS[tipo].pronto });
     } catch (err) {
       console.error(err);
-      alert(`Erro ao exportar ${type.toUpperCase()}`);
+      toast.show({ kind: 'error', text: 'Não foi possível exportar o arquivo. A conexão caiu; tente de novo.', action: { label: 'Tentar de novo', onClick: () => void exportar(tipo) } });
     } finally {
-      setLoad(false);
+      setBusy(null);
     }
   };
 
   return (
-    <ModuleLayout
-      projectId={id!}
-      moduleId="exportar"
-      moduleName="Central de Exportação"
-      icon="📥"
-      color="var(--brand-2)"
-      framework="Gere documentos profissionais do seu projeto"
-      bannerText="Exporte seu projeto para compartilhar com investidores, parceiros ou sua equipe."
-    >
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '24px' }}>
-        
-        {/* PDF Export */}
-        <div style={{ background: 'var(--bg-2)', border: '1px solid var(--border-1)', borderRadius: '12px', padding: '24px', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
-          <div style={{ width: '64px', height: '64px', borderRadius: '50%', background: 'var(--bg-3)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '16px', color: 'var(--primary)' }}>
-            <File size={32} />
-          </div>
-          <h3 style={{ margin: '0 0 8px 0', color: 'var(--text-1)' }}>G-Canvas (PDF)</h3>
-          <p style={{ margin: '0 0 24px 0', color: 'var(--text-3)', fontSize: '14px', lineHeight: '1.5' }}>
-            Exporte uma visão visual do seu modelo de negócios em formato A4, ideal para impressão ou leitura rápida.
-          </p>
-          <button 
-            onClick={() => handleExport('pdf')}
-            disabled={true}
-            style={{ 
-              marginTop: 'auto', background: 'var(--bg-3)', color: 'var(--primary)', 
-              border: '1px solid var(--primary)', padding: '12px 24px', borderRadius: '8px', 
-              fontWeight: 600, cursor: exportingPDF ? 'not-allowed' : 'pointer', width: '100%',
-              display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
-              opacity: exportingPDF ? 0.7 : 1
-            }}
-          >
-            <><Download size={18} /> PDF em breve</>
-          </button>
-        </div>
+    <PageLayout title="Exportar" lede="Baixe o seu projeto para compartilhar com parceiros, professores ou investidores.">
+      <div className="stack">
+        <Notice kind="warn" title="Por enquanto os arquivos trazem só os dados básicos do projeto.">
+          Os módulos preenchidos e os slides do pitch ainda não entram nos arquivos. Para mostrar o pitch completo, use a apresentação na página Pitch.
+        </Notice>
 
-        {/* DOCX Export */}
-        <div style={{ background: 'var(--bg-2)', border: '1px solid var(--border-1)', borderRadius: '12px', padding: '24px', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
-          <div style={{ width: '64px', height: '64px', borderRadius: '50%', background: 'var(--bg-3)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '16px', color: 'var(--primary)' }}>
-            <FileText size={32} />
-          </div>
-          <h3 style={{ margin: '0 0 8px 0', color: 'var(--text-1)' }}>Plano de Negócios (DOCX)</h3>
-          <p style={{ margin: '0 0 24px 0', color: 'var(--text-3)', fontSize: '14px', lineHeight: '1.5' }}>
-            Um documento completo em formato Word, contendo todas as análises, estratégias e viabilidade do projeto.
-          </p>
-          <button 
-            onClick={() => handleExport('docx')}
-            disabled={exportingDOCX}
-            style={{ 
-              marginTop: 'auto', background: 'var(--bg-3)', color: 'var(--primary)', 
-              border: '1px solid var(--primary)', padding: '12px 24px', borderRadius: '8px', 
-              fontWeight: 600, cursor: exportingDOCX ? 'not-allowed' : 'pointer', width: '100%',
-              display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
-              opacity: exportingDOCX ? 0.7 : 1
-            }}
-          >
-            {exportingDOCX ? 'Gerando...' : <><Download size={18} /> Exportar DOCX</>}
-          </button>
-        </div>
-
-        {/* PPTX Export */}
-        <div style={{ background: 'var(--bg-2)', border: '1px solid var(--border-1)', borderRadius: '12px', padding: '24px', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
-          <div style={{ width: '64px', height: '64px', borderRadius: '50%', background: 'var(--bg-3)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '16px', color: 'var(--primary)' }}>
-            <Presentation size={32} />
-          </div>
-          <h3 style={{ margin: '0 0 8px 0', color: 'var(--text-1)' }}>Pitch (PPTX)</h3>
-          <p style={{ margin: '0 0 24px 0', color: 'var(--text-3)', fontSize: '14px', lineHeight: '1.5' }}>
-            Apresentação estruturada para investidores, pronta para o PowerPoint. Requer que o Pitch seja gerado primeiro.
-          </p>
-          <button 
-            onClick={() => handleExport('pptx')}
-            disabled={exportingPPTX}
-            style={{ 
-              marginTop: 'auto', background: 'var(--bg-3)', color: 'var(--primary)', 
-              border: '1px solid var(--primary)', padding: '12px 24px', borderRadius: '8px', 
-              fontWeight: 600, cursor: exportingPPTX ? 'not-allowed' : 'pointer', width: '100%',
-              display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
-              opacity: exportingPPTX ? 0.7 : 1
-            }}
-          >
-            {exportingPPTX ? 'Gerando...' : <><Download size={18} /> Exportar PPTX</>}
-          </button>
-        </div>
-
+        <ul className="cards-grid">
+          <li className="card stack stack--sm">
+            <FileText size={28} aria-hidden="true" />
+            <h2>Plano de negócios (DOCX)</h2>
+            <p className="muted">Documento do Word com o nome, o setor, o estágio e o objetivo do projeto.</p>
+            <div><Button variant="primary" onClick={() => exportar('docx')} disabled={busy !== null}>
+              <Download size={18} aria-hidden="true" /> {busy === 'docx' ? 'Gerando arquivo…' : 'Exportar plano (DOCX)'}
+            </Button></div>
+          </li>
+          <li className="card stack stack--sm">
+            <Presentation size={28} aria-hidden="true" />
+            <h2>Pitch (PPTX)</h2>
+            <p className="muted">Apresentação do PowerPoint com um slide de título do projeto.</p>
+            <div><Button variant="primary" onClick={() => exportar('pptx')} disabled={busy !== null}>
+              <Download size={18} aria-hidden="true" /> {busy === 'pptx' ? 'Gerando arquivo…' : 'Exportar pitch (PPTX)'}
+            </Button></div>
+          </li>
+          <li className="card stack stack--sm">
+            <File size={28} aria-hidden="true" />
+            <h2>Quadro do projeto (PDF) <Badge variant="soon">em breve</Badge></h2>
+            <p className="muted">O quadro do projeto em formato A4, para imprimir. Ainda não está disponível.</p>
+            <div><Button disabled><Download size={18} aria-hidden="true" /> PDF em breve</Button></div>
+          </li>
+        </ul>
       </div>
-    </ModuleLayout>
+    </PageLayout>
   );
 }

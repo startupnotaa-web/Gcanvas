@@ -114,7 +114,7 @@ export function Projects() {
         ) : (
           <EmptyState
             title="Nenhum projeto ainda"
-            description="Crie o primeiro e comece pelo quadro G-Canvas."
+            description="Crie o primeiro e comece pelo quadro do projeto."
             action={<Link to={routes.novoProjeto()} className={buttonClass('primary')}>Criar projeto</Link>}
           />
         )

@@ -4,7 +4,7 @@ import { routes } from '../lib/routes';
 import { STATUS_LABEL, statusFromPct } from './Badge';
 import { StatusMark } from './StatusMark';
 import { ProgressBar } from './ProgressHex';
-import { findItem } from '../lib/journey';
+import { findItem, stepOf } from '../lib/journey';
 
 /** Cada moldura do quadro impresso é um módulo do painel. */
 const FRAME_MODULE: Record<string, string> = {
@@ -25,6 +25,9 @@ function boxPath({ x, y, w, h }: Box, c = BOX_CHAMFER) {
   return `M${x + c} ${y}H${x + w}V${y + h - c}L${x + w - c} ${y + h}H${x}V${y + c}Z`;
 }
 
+/** Etapa da jornada a que o módulo da moldura pertence (define o tom das caixas). */
+const stageOfFrame = (frameId: string | undefined) => stepOf(FRAME_MODULE[frameId ?? ''] ?? '')?.number;
+
 /** Caixa → moldura que a contém. */
 const frameOfBox = (b: Box) =>
   frames.find((f) => b.x >= f.x && b.x + b.w <= f.x + f.w && b.y >= f.y && b.y + b.h <= f.y + f.h);
@@ -38,7 +41,7 @@ interface ProjectBoardProps {
 }
 
 /**
- * O quadro G-Canvas do livro como página inicial do projeto. Geometria de pages/landing/boardData.ts,
+ * O quadro do projeto como página inicial. Geometria de pages/landing/boardData.ts,
  * sem a animação de montagem. Cada moldura é um módulo: mostra o estado e abre o módulo ao clicar.
  * Estado pela forma: tracejada = vazio · traço contínuo = em andamento · traço escuro + selo = concluído.
  * Em telas estreitas vira uma lista (as caixas ficariam pequenas demais para ler e tocar).
@@ -48,7 +51,7 @@ export function ProjectBoard({ projectId, progress, playing }: ProjectBoardProps
 
   return (
     <div className="board-wrap">
-      <nav className="board" aria-label="Quadro G-Canvas: módulos">
+      <nav className="board" aria-label="Quadro do projeto: módulos">
         <svg className="board__svg" viewBox={`0 0 ${BOARD_W} ${BOARD_H}`} preserveAspectRatio="none" aria-hidden="true" focusable="false">
           <defs>
             {boxes.map((b) => (
@@ -60,14 +63,16 @@ export function ProjectBoard({ projectId, progress, playing }: ProjectBoardProps
           {frames.map((f) => {
             const st = statusFromPct(progress[FRAME_MODULE[f.id]] ?? 0);
             return (
-              <rect
-                key={f.id}
-                x={f.x}
-                y={f.y}
-                width={f.w}
-                height={f.h}
-                className={`board__frame ${st === 'concluido' ? 'board__frame--done' : st === 'andamento' ? 'board__frame--live' : ''}`}
-              />
+              <g key={f.id} data-stage={stageOfFrame(f.id)} data-tint={FRAME_MODULE[f.id]}>
+                <rect
+                  x={f.x}
+                  y={f.y}
+                  width={f.w}
+                  height={f.h}
+                  className={`board__frame ${st === 'concluido' ? 'board__frame--done' : st === 'andamento' ? 'board__frame--live' : ''}`}
+                />
+                <line className="board__edge" x1={f.x} y1={f.y} x2={f.x + f.w} y2={f.y} />
+              </g>
             );
           })}
           {strips.map((s) => (
@@ -81,7 +86,7 @@ export function ProjectBoard({ projectId, progress, playing }: ProjectBoardProps
             const level = Math.min(100, progress[FRAME_MODULE[f?.id ?? '']] ?? 0) / 100;
             const play = !!f && playing.includes(FRAME_MODULE[f.id]);
             return (
-              <g key={b.id}>
+              <g key={b.id} data-stage={stageOfFrame(f?.id)} data-tint={f ? FRAME_MODULE[f.id] : undefined}>
                 <path className="board__box" d={boxPath(b)} />
                 <g clipPath={`url(#bx-${b.id})`}>
                   <rect
@@ -144,14 +149,14 @@ export function ProjectBoard({ projectId, progress, playing }: ProjectBoardProps
         })}
       </nav>
 
-      <ul className="board-list" aria-label="Módulos do quadro G-Canvas">
+      <ul className="board-list" aria-label="Módulos do quadro do projeto">
         {moduleIds.map((id) => {
           const item = findItem(id)!;
           const value = progress[id] ?? 0;
           const status = statusFromPct(value);
           return (
             <li key={id}>
-              <Link to={item.to(projectId)} className="module-row">
+              <Link to={item.to(projectId)} className="module-row" data-stage={stepOf(id)?.number}>
                 <StatusMark status={status} />
                 <span className="module-row__text">
                   <span className="module-row__name">{item.name}</span>

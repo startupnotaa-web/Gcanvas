@@ -12,7 +12,7 @@ import { STATUS_LABEL } from '../components/Badge';
 
 function StepHeading({ step, id }: { step: StepProgress; id: string }) {
   return (
-    <h2 className="step-list__title" id={id}>
+    <h2 className="step-list__title" id={id} data-stage={step.number}>
       <StatusMark status={step.status} number={step.number} />
       <span>{step.name}</span>
       <span className="sr-only">: {STATUS_LABEL[step.status].toLowerCase()}</span>
@@ -20,10 +20,10 @@ function StepHeading({ step, id }: { step: StepProgress; id: string }) {
   );
 }
 
-function ItemRow({ item, projectId }: { item: ItemProgress; projectId: string }) {
+function ItemRow({ item, projectId, stage }: { item: ItemProgress; projectId: string; stage: number }) {
   return (
     <li>
-      <Link to={item.to(projectId)} className="module-row module-row--compact">
+      <Link to={item.to(projectId)} className="module-row module-row--compact" data-stage={stage}>
         <span className="module-row__text">
           <span className="module-row__name">{item.name}</span>
         </span>
@@ -36,7 +36,7 @@ function ItemRow({ item, projectId }: { item: ItemProgress; projectId: string })
   );
 }
 
-/** Página inicial do projeto: o quadro G-Canvas, o próximo passo e as etapas seguintes. */
+/** Página inicial do projeto: o quadro do projeto, o próximo passo e as etapas seguintes. */
 export function ProjectHome() {
   const { id } = useParams<{ id: string }>();
   const projectId = id!;
@@ -102,7 +102,7 @@ export function ProjectHome() {
         <div className="page-head__text">
           <h1>{store.projectName}</h1>
           <p className="page-head__lede">
-            Este é o quadro G-Canvas do projeto. Cada caixa é um módulo: clique para abrir e preencher.
+            Este é o quadro do projeto. Cada caixa é um módulo: clique para abrir e preencher.
           </p>
         </div>
       </div>
@@ -135,7 +135,7 @@ export function ProjectHome() {
             <StepHeading step={plan} id="etapa-planejamento" />
             <ul className="step-list__rows step-list__rows--cols">
               {plan.items.map((item) => (
-                <ItemRow key={item.id} item={item} projectId={projectId} />
+                <ItemRow key={item.id} item={item} projectId={projectId} stage={plan.number} />
               ))}
             </ul>
           </section>
@@ -147,13 +147,13 @@ export function ProjectHome() {
               <StepHeading step={step} id={`etapa-${step.id}`} />
               <ul className="step-list__rows">
                 {step.items.map((item) => (
-                  <ItemRow key={item.id} item={item} projectId={projectId} />
+                  <ItemRow key={item.id} item={item} projectId={projectId} stage={step.number} />
                 ))}
               </ul>
             </section>
           ))}
           <p className="muted">
-            O painel guarda o progresso dos módulos e dos pitches. O diagnóstico e o teste de ajuste ao mercado são feitos na hora e não ficam salvos como etapa.
+            O painel guarda o progresso dos módulos e dos pitches. O diagnóstico é feito na hora e não fica salvo.
           </p>
         </div>
       </div>
