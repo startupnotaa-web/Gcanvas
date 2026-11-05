@@ -89,6 +89,13 @@ app.setErrorHandler((error, request, reply) => {
     });
   }
 
+  if ((error as any).code === 'AI_UNAVAILABLE') {
+    logger.warn({ tentativas: (error as any).attempts }, 'ia: indisponível após retries e fallback');
+    return reply.status(503).send({
+      error: { code: 'AI_UNAVAILABLE', message: error.message }
+    });
+  }
+
   if (error.statusCode === 429) {
     return reply.status(429).send({
       error: {
