@@ -51,6 +51,9 @@ const asItem = (m: { id: string; name: string } | undefined, basePath: string): 
  * Página de módulo: uma pergunta por campo, à esquerda; o painel Aprofundar, à direita,
  * acompanha o campo em foco (no celular vira um botão que abre uma gaveta).
  */
+/** Módulos que são blocos do quadro do projeto: o cabeçalho usa a cor do bloco (tokens-app.css). */
+const BOARD_TINTS = new Set(['ideacao', 'canvas', 'ideario', 'swot', 'inovacao', 'gerenciais', 'kpi']);
+
 export function ModuleLayout({
   projectId,
   moduleId,
@@ -154,7 +157,7 @@ export function ModuleLayout({
     <ModuleFocusContext.Provider value={actions}>
       <div className="module">
         <div className="module__main">
-          <header className="module__head" data-stage={step?.number}>
+          <header className="module__head" data-stage={step?.number} data-tint={BOARD_TINTS.has(moduleId) ? moduleId : undefined}>
             {step && (
               <p className="module__crumb">
                 <Link to={routes.projeto(projectId)}>Quadro do projeto</Link>

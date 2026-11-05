@@ -63,7 +63,7 @@ export function ProjectBoard({ projectId, progress, playing }: ProjectBoardProps
           {frames.map((f) => {
             const st = statusFromPct(progress[FRAME_MODULE[f.id]] ?? 0);
             return (
-              <g key={f.id} data-stage={stageOfFrame(f.id)}>
+              <g key={f.id} data-stage={stageOfFrame(f.id)} data-tint={FRAME_MODULE[f.id]}>
                 <rect
                   x={f.x}
                   y={f.y}
@@ -86,7 +86,7 @@ export function ProjectBoard({ projectId, progress, playing }: ProjectBoardProps
             const level = Math.min(100, progress[FRAME_MODULE[f?.id ?? '']] ?? 0) / 100;
             const play = !!f && playing.includes(FRAME_MODULE[f.id]);
             return (
-              <g key={b.id} data-stage={stageOfFrame(f?.id)}>
+              <g key={b.id} data-stage={stageOfFrame(f?.id)} data-tint={f ? FRAME_MODULE[f.id] : undefined}>
                 <path className="board__box" d={boxPath(b)} />
                 <g clipPath={`url(#bx-${b.id})`}>
                   <rect
