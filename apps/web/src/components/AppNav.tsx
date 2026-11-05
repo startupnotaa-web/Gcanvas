@@ -2,7 +2,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { LayoutGrid, FolderKanban, Settings, Search, Users, Target, Download } from 'lucide-react';
 import { routes } from '../lib/routes';
 import { SECONDARY, useJourney, type StepProgress } from '../lib/journey';
-import { STATUS_LABEL } from './Badge';
+import { STATUS_LABEL } from '../lib/status';
 import { StatusMark } from './StatusMark';
 
 const SECONDARY_ICON = { mercado: Search, equipe: Users, investidores: Target, exportar: Download } as const;
@@ -60,11 +60,17 @@ export function AppNav({ projectId, onNavigate }: AppNavProps) {
                 onClick={onNavigate}
               >
                 <StatusMark status={step.status} number={step.number} />
-                <span className="nav__label">
-                  <span className="sr-only">Etapa {step.number}: </span>
-                  {step.name}
+                <span className="nav__label nav__label--stack">
+                  <span>
+                    <span className="sr-only">Etapa {step.number}: </span>
+                    {step.name}
+                  </span>
+                  {step.total > 0 && (
+                    <span className="nav__count">
+                      <span className="num">{step.done}</span> de <span className="num">{step.total}</span> módulos concluídos
+                    </span>
+                  )}
                 </span>
-                {step.pct !== null && <span className="nav__pct">{step.pct}%</span>}
                 <span className="sr-only">, {STATUS_LABEL[step.status].toLowerCase()}</span>
               </Link>
               {active && step.items.length > 1 && (

@@ -30,19 +30,8 @@ export function Badge({ variant = 'neutral', children, title }: BadgeProps) {
   );
 }
 
-export type ModuleStatus = 'vazio' | 'andamento' | 'concluido';
-
-export function statusFromPct(pct: number): ModuleStatus {
-  if (pct >= 100) return 'concluido';
-  if (pct > 0) return 'andamento';
-  return 'vazio';
-}
-
-export const STATUS_LABEL: Record<ModuleStatus, string> = {
-  vazio: 'Não iniciado',
-  andamento: 'Em andamento',
-  concluido: 'Concluído',
-};
+export { statusFromPct, STATUS_LABEL, type ModuleStatus } from '../lib/status';
+import { STATUS_LABEL, type ModuleStatus } from '../lib/status';
 
 export function StatusBadge({ status }: { status: ModuleStatus }) {
   if (status === 'concluido') return <Badge variant="ok">{STATUS_LABEL[status]}</Badge>;
