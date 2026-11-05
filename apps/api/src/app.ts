@@ -14,6 +14,7 @@ import { authRoutes } from './routes/auth';
 import { projectRoutes } from './routes/projects';
 import { trailRoutes } from './routes/trails';
 import { settingsRoutes } from './routes/settings';
+import { mentorRoutes } from './routes/mentor';
 import { exportRoutes } from './routes/exportRoutes';
 import { pitchRoutes } from './routes/pitch';
 
@@ -64,6 +65,7 @@ app.register(oauthPlugin, {
 app.register(authRoutes, { prefix: '/api/auth' });
 app.register(projectRoutes, { prefix: '/api/projects' });
 app.register(exportRoutes, { prefix: '/api/projects' });
+app.register(mentorRoutes, { prefix: '/api/projects' });
 app.register(trailRoutes, { prefix: '/api/trails' });
 app.register(pitchRoutes, { prefix: '/api/pitch' });
 app.register(settingsRoutes, { prefix: '/api/settings' });
@@ -94,6 +96,10 @@ app.setErrorHandler((error, request, reply) => {
     return reply.status(503).send({
       error: { code: 'AI_UNAVAILABLE', message: error.message }
     });
+  }
+
+  if ((error as any).code === 'MENTOR_LIMITE_DIARIO') {
+    return reply.status(429).send({ error: { code: 'MENTOR_LIMITE_DIARIO', message: error.message } });
   }
 
   if (error.statusCode === 429) {
