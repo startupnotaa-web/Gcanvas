@@ -1,136 +1,284 @@
 #!/usr/bin/env node
 /**
- * Captura telas do painel autenticado em 375, 768 e 1440 px.
+ * Captura telas do painel autenticado em 375 e 1440 px e verifica a lateral.
  *
- * Uso (com o Vite rodando, ex.: `npx vite --port 5199` em apps/web):
- *   node scripts/capturar-painel.mjs [--url http://localhost:5199] [--out docs/design/screenshots/painel] [--only shell,projeto,modulo]
+ * Pré-requisito: o Vite rodando (ex.: `npx vite --port 5199` em apps/web).
  *
- * A API é SIMULADA no navegador (interceptação de /api/*) com dados de exemplo só para as capturas:
- * nada é enviado ao backend e nenhum dado real é usado.
+ *   node scripts/capturar-painel.mjs [--api mock|real] [--url http://localhost:5199]
+ *        [--out docs/design/screenshots/painel] [--only trecho1,trecho2] [--creds arquivo.json]
+ *        [--axe caminho/axe.min.js]   (roda o axe-core, WCAG 2.1 A/AA, em cada tela e lista as violações)
+ *
+ * --api mock  (padrão): a API é SIMULADA no navegador (interceptação de /api/*) com dados de exemplo.
+ * --api real: as chamadas vão à API de verdade (https://api.gcanvas.app). A API não libera CORS para
+ *             localhost, então o Puppeteer faz de ponte: a requisição sai do Node e a resposta volta ao
+ *             navegador. Exige --creds com {"email","senha","pid"} de uma conta de TESTE. O login é feito
+ *             pela própria tela de Login (o que também testa o fluxo).
  */
 import { createRequire } from 'node:module';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 const require = createRequire(import.meta.url);
 const puppeteer = require('puppeteer');
 
-const args = Object.fromEntries(
-  process.argv.slice(2).reduce((acc, cur, i, all) => (cur.startsWith('--') ? [...acc, [cur.slice(2), all[i + 1]]] : acc), []),
-);
-const BASE = args.url || 'http://localhost:5199';
-const OUT = path.resolve(args.out || 'docs/design/screenshots/painel');
-const ONLY = args.only ? args.only.split(',') : null;
+const argv = process.argv.slice(2);
+const arg = (name, def) => {
+  const i = argv.indexOf(`--${name}`);
+  return i >= 0 ? argv[i + 1] : def;
+};
+const BASE = arg('url', 'http://localhost:5199');
+const MODE = arg('api', 'mock');
+const OUT = path.resolve(arg('out', 'docs/design/screenshots/painel'));
+const ONLY = arg('only') ? arg('only').split(',') : null;
+const CREDS = MODE === 'real' ? JSON.parse(readFileSync(arg('creds'), 'utf8')) : null;
+const AXE = arg('axe') ? readFileSync(arg('axe'), 'utf8') : null;
+const REAL_API = 'https://api.gcanvas.app';
 mkdirSync(OUT, { recursive: true });
 
+// ── Dados de exemplo (ilustrativos; só para as capturas) ──────────────────────
 const PID = 'proj-marmitas';
 const now = new Date().toISOString();
-
-// ── Dados de exemplo (ilustrativos) ───────────────────────────────────────────
 const modules = [
   { modulo: 'ideacao', pct_completo: 100, campos: {
     cenarios: 'Campus novo na zona leste, sem restaurante universitário; 3 mil alunos almoçam fora todo dia.',
     ofertaValor: 'Almoço saudável pelo preço do RU, sem fila e sem sair do campus.',
   } },
-  { modulo: 'ideario', pct_completo: 50, campos: { missao: 'Alimentar quem estuda longe de casa.', visao: '' } },
+  { modulo: 'ideario', pct_completo: 50, campos: { missao: 'Alimentar quem estuda longe de casa.', visao: 'Estar em 5 campi até 2028.' } },
   { modulo: 'swot', pct_completo: 25, campos: { forcas: 'Parceria com o curso de Nutrição.' } },
+  { modulo: 'kpi', pct_completo: 100, campos: { investimentos: 'R$ 12.000 em cozinha e embalagens', custos: 'Custos fixos de R$ 4.000 por mês', faturamento: 'R$ 18.000 por mês', lucro: '30% de margem' } },
   { modulo: 'pn_sumario', pct_completo: 20, campos: { resumo: 'Marmitas saudáveis para campi sem restaurante.' } },
 ];
-const project = {
-  id: PID, nome: 'Marmitas RU', setor: 'Serviços', estagio: 'Ideação',
-  descricao: 'Marmita saudável a preço de RU.', updated_at: now, modules, members: [],
-};
-const emptyProject = { ...project, id: 'proj-vazio', nome: 'Horta Vertical', modules: [] };
-
-const trail = {
-  modulo: 'Ideação', progresso: 0,
-  steps: [
-    { title: 'Comece pelo cliente', content: 'Antes de falar do produto, descreva quem sente a dor e quando ela aparece.' },
-    { title: 'Prove com observação', content: 'Cite o que você viu ou leu. Dado concreto vale mais que intuição.' },
+const project = { id: PID, nome: 'Marmitas RU', setor: 'Serviços', estagio: 'Ideacao', objetivo: 'Vender 300 marmitas por dia no primeiro campus até o fim do semestre.', updated_at: now, modules, members: [] };
+const project2 = { id: 'proj-horta', nome: 'Horta Vertical', setor: 'Agtech', estagio: 'Validacao', objetivo: 'Validar a primeira unidade em um condomínio.', updated_at: now, modules: [{ modulo: 'ideacao', pct_completo: 50 }], members: [] };
+const emptyProject = { ...project2, id: 'proj-vazio', nome: 'Projeto em branco', modules: [] };
+const formats = [
+  { id: 'sequoia', nome: 'Sequoia', slidesCount: 10, quandoUsar: 'Reunião formal com investidor de risco.' },
+  { id: 'yc', nome: 'Y Combinator', slidesCount: 8, quandoUsar: 'Aplicação a aceleradoras e conversa curta.' },
+  { id: 'airbnb', nome: 'Airbnb', slidesCount: 12, quandoUsar: 'Quando a história do problema é o centro.' },
+];
+const pitchContent = {
+  score: 35,
+  elevatorPitch: 'Marmitas RU entrega refeições saudáveis e acessíveis para estudantes em campi sem restaurante universitário, com o preço do RU e sem fila.',
+  dimensoes: { time: 20, tracao: 10, clareza: 60, mercado: 40, defensabilidade: 25 },
+  slidesGap: ['Faltam informações sobre a equipe.', 'Faltam dados de validação e tração.'],
+  slides: [
+    { numero: 1, titulo: 'Visão e propósito', bullets: ['Alimentar quem estuda longe de casa.', 'Refeições saudáveis, baratas e rápidas.'], notas: 'Abra com a rotina do aluno que não tem onde almoçar.', critica: 'Defina uma visão de expansão para além do campus piloto.' },
+    { numero: 2, titulo: 'O problema', bullets: ['Campus sem restaurante universitário.', 'Aluno gasta tempo e dinheiro almoçando fora.'], notas: 'Use um número que você mesmo coletou.' },
+    { numero: 3, titulo: 'A solução', bullets: ['Marmita saudável pelo preço do RU.'], notas: '' },
   ],
 };
+const pitch = { id: 'pitch-1', project_id: PID, formato: 'SEQUOIA', conteudo: pitchContent };
+const trail = { modulo: 'Ideação', progresso: 0, steps: [{ title: 'Comece pelo cliente', content: 'Antes de falar do produto, descreva quem sente a dor e quando ela aparece.' }] };
 
-function mockApi(page, { empty = false } = {}) {
-  return page.setRequestInterception(true).then(() => {
-    page.on('request', (req) => {
-      const url = new URL(req.url());
-      if (!url.pathname.startsWith('/api/')) return req.continue();
-      // O .env.local pode apontar VITE_API_URL para .../api, o que duplica o prefixo: aceita os dois.
-      const p = url.pathname.replace(/^(\/api)+/, '');
-      const json = (body, status = 200) =>
-        req.respond({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(body) });
-      if (req.method() === 'OPTIONS') return req.respond({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' } });
-      if (p === '/projects') return json(empty ? [] : [project, emptyProject]);
-      if (p === `/projects/${PID}`) return json(project);
-      if (p === '/projects/proj-vazio') return json(emptyProject);
-      if (p.endsWith('/pitch')) return json([]);
-      if (p.endsWith('/comments')) return json([]);
-      if (p.startsWith('/trails/')) return json(trail);
-      if (req.method() === 'PUT') return json({ ok: true });
-      return json({});
-    });
+// ── API simulada ──────────────────────────────────────────────────────────────
+async function mockApi(page, flags = {}) {
+  await page.setRequestInterception(true);
+  page.on('request', (req) => {
+    const url = new URL(req.url());
+    if (!url.pathname.startsWith('/api/')) return req.continue();
+    // O .env.local pode apontar VITE_API_URL para .../api, o que duplica o prefixo: aceita os dois.
+    const p = url.pathname.replace(/^(\/api)+/, '');
+    const json = (body, status = 200) =>
+      req.respond({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(body) });
+    if (req.method() === 'OPTIONS') return req.respond({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' } });
+    if (p === '/auth/login') return json({ error: { message: 'E-mail ou senha incorretos.' } }, 401);
+    if (p === '/auth/oauth/exchange') return; // nunca responde: a tela fica em "Entrando…"
+    if (p === '/projects') return json(flags.noProjects ? [] : flags.search ? [] : [project, project2]);
+    if (p === `/projects/${PID}`) return json(project);
+    if (p === '/projects/proj-vazio') return json(emptyProject);
+    if (p === '/projects/proj-horta') return json(project2);
+    if (p.endsWith('/diagnostics')) {
+      if (flags.diagFail) return json({ error: { message: 'Erro interno do servidor' } }, 500);
+      return json({ alertas: ['A projeção de faturamento não explica de onde vêm as vendas.'], pontosFortes: ['A oferta de valor é clara e específica.'], recomendacoes: ['Entreviste 10 alunos e registre o que eles pagariam.'] });
+    }
+    if (p === '/pitch/formats') return json(formats);
+    if (p === '/pitch/pitch-1') return json(pitch);
+    if (p.endsWith('/pitch')) return json(req.method() === 'POST' ? pitch : flags.hasPitch ? [pitch] : []);
+    if (p.endsWith('/comments')) return json([]);
+    if (p.startsWith('/trails/')) return json(trail);
+    if (p.endsWith('/sintese')) return json({ sintese: 'Texto fixo de demonstração sobre o modelo de negócio.' });
+    if (p.endsWith('/tows')) return json({ estrategias: { fo: 'FO de exemplo.', fa: 'FA de exemplo.', do: 'DO de exemplo.', da: 'DA de exemplo.' } });
+    if (req.method() === 'PUT') return flags.putFail ? req.abort('failed') : json({ ok: true });
+    return json({});
   });
 }
 
-const SIZES = [
-  { w: 375, h: 812, mobile: true },
-  { w: 768, h: 1024, mobile: false },
-  { w: 1440, h: 900, mobile: false },
+// ── Ponte para a API real ─────────────────────────────────────────────────────
+async function realApi(page) {
+  await page.setRequestInterception(true);
+  page.on('request', async (req) => {
+    const url = new URL(req.url());
+    if (!url.pathname.startsWith('/api/')) return req.continue();
+    const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
+    if (req.method() === 'OPTIONS') return req.respond({ status: 204, headers: cors });
+    const p = url.pathname.replace(/^(\/api)+/, '/api');
+    const h = req.headers();
+    const headers = {};
+    if (h.authorization) headers.authorization = h.authorization;
+    const body = req.postData();
+    if (body) headers['content-type'] = 'application/json';
+    try {
+      const r = await fetch(REAL_API + p + url.search, { method: req.method(), headers, body });
+      const text = await r.text();
+      req.respond({ status: r.status, contentType: r.headers.get('content-type') || 'application/json', headers: cors, body: text });
+    } catch (e) {
+      req.respond({ status: 599, headers: cors, body: JSON.stringify({ error: { message: String(e) } }) });
+    }
+  });
+}
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const SIZES = [{ w: 375, h: 812, mobile: true }, { w: 1440, h: 900, mobile: false }];
+const authState = {
+  state: { user: { id: 'u1', email: 'jo@exemplo.com', nome: 'Jó Silva', perfil: 'ESTUDANTE' }, accessToken: 'x', refreshToken: 'y' },
+  version: 0,
+};
+
+/** Cada captura: id, rota, auth (sessão pré-carregada), flags da API simulada e uma ação opcional antes do print. */
+const SHOTS = [
+  // — entrada —
+  { id: 'login', path: '/login', auth: false },
+  { id: 'login-erro', path: '/login', auth: false, act: async (p) => { await p.type('input[type=email]', 'jo@exemplo.com'); await p.type('input[type=password]', 'senha-errada'); await p.click('button[type=submit]'); await p.waitForSelector('.notice'); } },
+  { id: 'login-validacao', path: '/login', auth: false, act: async (p) => { await p.click('button[type=submit]'); await p.waitForSelector('.ff__error'); } },
+  { id: 'cadastro-1', path: '/register', auth: false },
+  { id: 'cadastro-2', path: '/register', auth: false, act: async (p) => { const i = await p.$$('input'); await i[0].type('Jó Silva'); await i[1].type('jo@exemplo.com'); await i[2].type('senha123'); await p.click('button[type=submit]'); await p.waitForSelector('.choices'); } },
+  { id: 'entrando', path: '/auth/callback?code=abc', auth: false },
+  // — projetos —
+  { id: 'dashboard', path: '/app' },
+  { id: 'dashboard-vazio', path: '/app', flags: { noProjects: true } },
+  { id: 'projetos', path: '/app/projetos' },
+  { id: 'projetos-sem-resultado', path: '/app/projetos', act: async (p) => { await p.type('input[type=search]', 'zzz'); await sleep(1200); } , flags: { search: true } },
+  { id: 'novo-projeto', path: '/app/projetos/novo' },
+  { id: 'novo-projeto-erros', path: '/app/projetos/novo', act: async (p) => { await p.click('button[type=submit]'); await p.waitForSelector('.ff__error'); } },
+  // — quadro e módulos —
+  { id: 'projeto', path: `/app/projeto/${PID}` },
+  { id: 'modulo-ideacao', path: `/app/projeto/${PID}/canvas/ideacao` },
+  { id: 'modulo-erro-salvar', path: `/app/projeto/${PID}/canvas/ideario`, flags: { putFail: true }, act: async (p) => { await p.type('textarea', ' Mais um texto.'); await p.waitForSelector('.save-state--error', { timeout: 8000 }); } },
+  { id: 'modulo-ideario', path: `/app/projeto/${PID}/canvas/ideario` },
+  { id: 'modulo-swot', path: `/app/projeto/${PID}/canvas/swot`, act: async (p) => { const b = await p.$$('button'); for (const x of b) { const t = await x.evaluate((e) => e.textContent); if (t.trim() === 'Cruzar a matriz') { await x.click(); break; } } await p.waitForSelector('.demo-box'); } },
+  { id: 'modulo-inovacao', path: `/app/projeto/${PID}/canvas/inovacao` },
+  { id: 'modulo-gerenciais', path: `/app/projeto/${PID}/canvas/gerenciais` },
+  { id: 'modulo-kpi', path: `/app/projeto/${PID}/canvas/kpi` },
+  { id: 'modulo-canvas', path: `/app/projeto/${PID}/canvas/canvas`, act: async (p) => { const b = await p.$$('button'); for (const x of b) { const t = await x.evaluate((e) => e.textContent); if (t.includes('Gerar síntese')) { await x.click(); break; } } await p.waitForSelector('.demo-box'); } },
+  // — diagnóstico e pitch —
+  { id: 'diagnostico-vazio', path: '/app/projeto/proj-vazio/diagnostico' },
+  { id: 'diagnostico-inicial', path: `/app/projeto/${PID}/diagnostico` },
+  { id: 'diagnostico-resultado', path: `/app/projeto/${PID}/diagnostico`, act: async (p) => { await p.click('.btn--primary'); await p.waitForSelector('.ai-card'); } },
+  { id: 'diagnostico-erro', path: `/app/projeto/${PID}/diagnostico`, flags: { diagFail: true }, act: async (p) => { await p.click('.btn--primary'); await p.waitForSelector('.notice'); } },
+  { id: 'pitch-inicial', path: `/app/projeto/${PID}/pitch` },
+  { id: 'pitch-gerado', path: `/app/projeto/${PID}/pitch`, flags: { hasPitch: true } },
+  { id: 'apresentacao', path: `/app/projeto/${PID}/pitch/pitch-1/apresentar`, act: async (p) => { await p.keyboard.press('n'); await sleep(200); } },
+  { id: '404', path: '/app/nao-existe' },
 ];
 
-const SHOTS = [
-  { id: 'projeto', path: `/app/projeto/${PID}`, full: true },
-  { id: 'modulo-ideacao', path: `/app/projeto/${PID}/canvas/ideacao`, full: true },
-  { id: 'projeto-vazio', path: '/app/projeto/proj-vazio', full: true },
-  { id: 'projetos', path: '/app/projetos', full: true },
-  { id: 'dashboard-vazio', path: '/app', full: true, empty: true },
+// Capturas contra a API real (a conta de teste vem de --creds).
+const REAL_SHOTS = (pid, pitchId) => [
+  { id: 'real-dashboard', path: '/app' },
+  { id: 'real-projeto', path: `/app/projeto/${pid}` },
+  { id: 'real-modulo-ideacao', path: `/app/projeto/${pid}/canvas/ideacao` },
+  { id: 'real-diagnostico', path: `/app/projeto/${pid}/diagnostico`, act: async (p) => { await p.click('.btn--primary'); await p.waitForSelector('.ai-card, .notice', { timeout: 90000 }); } },
+  { id: 'real-pitch', path: `/app/projeto/${pid}/pitch` },
+  { id: 'real-apresentacao', path: `/app/projeto/${pid}/pitch/${pitchId}/apresentar` },
 ];
+
+async function newPage(browser, size, { auth = true, flags = {}, realLogin = false } = {}) {
+  const page = await browser.newPage();
+  await page.setViewport({ width: size.w, height: size.h, deviceScaleFactor: 1, isMobile: size.mobile, hasTouch: size.mobile });
+  page.on('pageerror', (e) => console.log('   ! pageerror:', e.message));
+  if (MODE === 'real') await realApi(page);
+  else await mockApi(page, flags);
+  if (auth && MODE === 'mock') {
+    await page.evaluateOnNewDocument((s) => localStorage.setItem('gcanvas-auth', JSON.stringify(s)), authState);
+  }
+  return page;
+}
+
+async function realLogin(page) {
+  await page.goto(`${BASE}/login`, { waitUntil: 'networkidle0' });
+  await page.type('input[type=email]', CREDS.email);
+  await page.type('input[type=password]', CREDS.senha);
+  await Promise.all([page.waitForFunction(() => location.pathname.startsWith('/app'), { timeout: 20000 }), page.click('button[type=submit]')]);
+}
 
 const browser = await puppeteer.launch({ headless: true });
+const failures = [];
 try {
-  for (const shot of SHOTS) {
+  const list = MODE === 'real' ? REAL_SHOTS(CREDS.pid, CREDS.pitchId) : SHOTS;
+  for (const shot of list) {
     if (ONLY && !ONLY.some((o) => shot.id.includes(o))) continue;
     for (const size of SIZES) {
-      const page = await browser.newPage();
-      await page.setViewport({ width: size.w, height: size.h, deviceScaleFactor: 1, isMobile: size.mobile, hasTouch: size.mobile });
-      await mockApi(page, { empty: shot.empty });
-      await page.evaluateOnNewDocument(() => {
-        localStorage.setItem(
-          'gcanvas-auth',
-          JSON.stringify({ state: { user: { id: 'u1', email: 'jo@exemplo.com', nome: 'Jó Silva', perfil: 'ESTUDANTE' }, accessToken: 'x', refreshToken: 'y' }, version: 0 }),
-        );
-      });
-      await page.goto(BASE + shot.path, { waitUntil: 'networkidle0' });
-      await page.evaluate(() => document.fonts.ready);
-      await new Promise((r) => setTimeout(r, 500));
-      const file = path.join(OUT, `${shot.id}-${size.w}.png`);
-      await page.screenshot({ path: file, fullPage: !!shot.full });
-      console.log('✓', path.relative(process.cwd(), file));
+      const page = await newPage(browser, size, { auth: shot.auth !== false, flags: shot.flags });
+      try {
+        if (MODE === 'real') await realLogin(page);
+        await page.goto(BASE + shot.path, { waitUntil: 'networkidle0', timeout: 60000 }).catch(() => {});
+        await page.evaluate(() => document.fonts.ready);
+        await sleep(600);
+        if (shot.act) await shot.act(page);
+        await page.evaluate(() => window.scrollTo(0, 0));
+        await sleep(500);
+        const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+        if (over > 0) { failures.push(`${shot.id}-${size.w}: estouro horizontal de ${over}px`); console.log(`   ! estouro horizontal de ${over}px`); }
+        if (AXE) {
+          await page.evaluate(AXE);
+          const r = await page.evaluate(() => window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] }));
+          console.log(`axe ${shot.id}-${size.w}: ${r.violations.length} violação(ões)`);
+          for (const v of r.violations) console.log(`   - [${v.impact}] ${v.id} (${v.nodes.length}): ${v.help} → ${v.nodes[0].target.join(' ')}`);
+          continue;
+        }
+        const file = path.join(OUT, `${shot.id}-${size.w}.png`);
+        await page.screenshot({ path: file, fullPage: shot.id !== 'apresentacao' });
+        console.log('✓', path.relative(process.cwd(), file));
+      } catch (e) {
+        failures.push(`${shot.id}-${size.w}: ${e.message}`);
+        console.log('✗', shot.id, size.w, e.message);
+      }
       await page.close();
     }
   }
 
-  // Estados do shell no celular: gaveta de navegação aberta e gaveta Aprofundar com campo em foco.
-  if (!ONLY || ONLY.includes('gaveta')) {
-    const page = await browser.newPage();
-    await page.setViewport({ width: 375, height: 812, isMobile: true, hasTouch: true });
-    await mockApi(page);
-    await page.evaluateOnNewDocument(() => {
-      localStorage.setItem('gcanvas-auth', JSON.stringify({ state: { user: { id: 'u1', email: 'jo@exemplo.com', nome: 'Jó Silva', perfil: 'ESTUDANTE' }, accessToken: 'x', refreshToken: 'y' }, version: 0 }));
-    });
+  // Gavetas no celular (navegação e Aprofundar).
+  if (MODE === 'mock' && (!ONLY || ONLY.includes('gaveta'))) {
+    const page = await newPage(browser, SIZES[0]);
     await page.goto(`${BASE}/app/projeto/${PID}/canvas/ideacao`, { waitUntil: 'networkidle0' });
     await page.click('button[aria-label="Abrir navegação"]');
-    await new Promise((r) => setTimeout(r, 600));
+    await sleep(600);
     await page.screenshot({ path: path.join(OUT, 'gaveta-navegacao-375.png') });
-    console.log('✓ gaveta-navegacao-375.png');
     await page.keyboard.press('Escape');
     await page.focus('textarea');
     await page.click('.module__ai-open');
-    await new Promise((r) => setTimeout(r, 600));
+    await sleep(600);
     await page.screenshot({ path: path.join(OUT, 'gaveta-aprofundar-375.png') });
-    console.log('✓ gaveta-aprofundar-375.png');
+    console.log('✓ gavetas');
     await page.close();
+  }
+
+  // Lateral: ocupa a altura toda e rola em navegador de verdade (viewport, não página inteira).
+  if (MODE === 'mock' && (!ONLY || ONLY.includes('lateral'))) {
+    for (const h of [900, 560]) {
+      const page = await newPage(browser, { w: 1440, h, mobile: false });
+      await page.goto(`${BASE}/app/projeto/${PID}/canvas/ideacao`, { waitUntil: 'networkidle0' });
+      await sleep(500);
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      await sleep(300);
+      const m = await page.evaluate(() => {
+        const nav = document.querySelector('.shell__nav').getBoundingClientRect();
+        const el = document.querySelector('.shell__nav');
+        return { pageScroll: Math.round(window.scrollY), pageHeight: document.documentElement.scrollHeight, viewport: window.innerHeight, navTop: Math.round(nav.top), navHeight: Math.round(nav.height), navScrolls: el.scrollHeight > el.clientHeight, navContent: el.scrollHeight };
+      });
+      console.log(`lateral h=${h}:`, JSON.stringify(m));
+      if (m.navTop !== 0 || m.navHeight !== m.viewport) failures.push(`lateral h=${h} não ocupa a altura toda`);
+      await page.screenshot({ path: path.join(OUT, `lateral-${h}-1440.png`) }); // viewport, após rolar até o fim
+      // Se a lateral rola por dentro, confere que o último item (Ajustes) é alcançável.
+      const reach = await page.evaluate(() => { const el = document.querySelector('.shell__nav'); el.scrollTop = el.scrollHeight; const last = [...el.querySelectorAll('a')].pop().getBoundingClientRect(); return { lastBottom: Math.round(last.bottom), viewport: window.innerHeight }; });
+      console.log(`  último link após rolar a lateral: bottom=${reach.lastBottom} (viewport ${reach.viewport})`);
+      if (reach.lastBottom > reach.viewport) failures.push(`lateral h=${h}: último link fora da tela`);
+      await page.close();
+    }
   }
 } finally {
   await browser.close();
+}
+if (failures.length) {
+  console.log('\nFALHAS:\n' + failures.join('\n'));
+  process.exitCode = 1;
 }

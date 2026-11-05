@@ -53,7 +53,11 @@ export function ProjectHome() {
 
   // Módulos concluídos nesta sessão: o quadro preenche a caixa deles uma vez.
   useEffect(() => {
-    if (loaded) setPlaying(consumeCompleted(projectId));
+    if (!loaded) return;
+    // consumeCompleted lê e limpa; no StrictMode (dev) o efeito roda duas vezes e a 2ª leitura vem vazia,
+    // então só atualiza quando há algo para tocar.
+    const done = consumeCompleted(projectId);
+    if (done.length > 0) setPlaying(done);
   }, [loaded, projectId]);
 
   if (store.loadError) {
@@ -108,9 +112,13 @@ export function ProjectHome() {
           <section className="next-step project-grid__next" aria-labelledby="proximo-passo">
             <h2 className="next-step__title" id="proximo-passo">Próximo passo</h2>
             <p className="next-step__text">
-              {next.started
-                ? `${next.item.name} é o primeiro módulo ainda incompleto na jornada.`
-                : 'Você ainda não preencheu nenhum módulo. A jornada começa pela ideia do projeto.'}
+              {next.item.kind === 'page'
+                ? 'Todos os módulos estão concluídos. Falta esta etapa da jornada.'
+                : next.item.pct
+                  ? `${next.item.name} é o primeiro módulo incompleto na ordem da jornada, com ${next.item.pct}% preenchido.`
+                  : next.started
+                    ? `${next.item.name} é o primeiro módulo ainda não iniciado na ordem da jornada.`
+                    : 'Você ainda não preencheu nenhum módulo. A jornada começa pela ideia do projeto.'}
             </p>
             <Link to={next.item.to(projectId)} className={buttonClass('primary')}>
               {nextLabel} <ArrowRight size={18} aria-hidden="true" />

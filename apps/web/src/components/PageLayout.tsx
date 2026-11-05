@@ -1,0 +1,25 @@
+import type { ReactNode } from 'react';
+
+interface PageLayoutProps {
+  /** Título da página (Syne 800). */
+  title: string;
+  lede?: ReactNode;
+  actions?: ReactNode;
+  children: ReactNode;
+}
+
+/** Cabeçalho padrão das páginas fora de módulo: título, uma frase de contexto e as ações. */
+export function PageLayout({ title, lede, actions, children }: PageLayoutProps) {
+  return (
+    <>
+      <div className="page-head">
+        <div className="page-head__text">
+          <h1>{title}</h1>
+          {lede && <p className="page-head__lede">{lede}</p>}
+        </div>
+        {actions && <div className="cluster">{actions}</div>}
+      </div>
+      {children}
+    </>
+  );
+}

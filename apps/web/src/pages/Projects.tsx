@@ -1,220 +1,138 @@
-import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Plus } from 'lucide-react';
 import { api } from '../lib/api';
 import { routes } from '../lib/routes';
-import { Plus, Search } from 'lucide-react';
-import { Card } from '../components/Card';
-import { Button } from '../components/Button';
-import { HexLoader } from '../components/HexLoader';
+import { ESTAGIOS, SETORES } from '../lib/labels';
+import { Button, buttonClass } from '../components/Button';
 import { EmptyState } from '../components/EmptyState';
-import { ProgressHex } from '../components/ProgressHex';
+import { FormField } from '../components/FormField';
+import { HexLoader } from '../components/HexLoader';
+import { Notice } from '../components/Notice';
+import { PageLayout } from '../components/PageLayout';
+import { ProjectCard, type ProjectSummary } from '../components/ProjectCard';
 
-interface ModuleData {
-  modulo: string;
-  pct_completo: number;
-}
-
-interface Project {
-  id: string;
-  nome: string;
-  setor: string;
-  estagio: string;
-  descricao?: string;
-  updated_at: string;
-  modules?: ModuleData[];
-}
-
+/** Todos os projetos, com busca, filtros por setor e estágio e ordenação. */
 export function Projects() {
-  const [projects, setProjects] = useState<Project[]>([]);
+  const [projects, setProjects] = useState<ProjectSummary[]>([]);
   const [loading, setLoading] = useState(true);
-  
-  // Filters state
+  const [failed, setFailed] = useState(false);
   const [search, setSearch] = useState('');
   const [setor, setSetor] = useState('');
   const [estagio, setEstagio] = useState('');
-  const [sort, setSort] = useState('recent'); // recent, maturidade, alfabetica
-
-  const navigate = useNavigate();
+  const [sort, setSort] = useState('recent');
+  const firstRun = useRef(true);
 
   const fetchProjects = () => {
     setLoading(true);
+    setFailed(false);
     const params = new URLSearchParams();
     if (search) params.append('search', search);
     if (setor) params.append('setor', setor);
     if (estagio) params.append('estagio', estagio);
     if (sort) params.append('sort', sort);
 
-    api.get(`/projects?${params.toString()}`)
-      .then(res => setProjects(res.data))
-      .catch(console.error)
+    api
+      .get(`/projects?${params.toString()}`)
+      .then((res) => setProjects(res.data))
+      .catch(() => setFailed(true))
       .finally(() => setLoading(false));
   };
 
-  // Fetch when filters change. 
-  // We debounce the search to avoid too many requests.
+  // A busca espera 300 ms depois da última tecla para não chamar a API a cada letra.
   useEffect(() => {
-    const timeoutId = setTimeout(() => {
-      fetchProjects();
-    }, 300);
-    return () => clearTimeout(timeoutId);
+    const t = setTimeout(fetchProjects, firstRun.current ? 0 : 300);
+    firstRun.current = false;
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [search, setor, estagio, sort]);
 
-  const calculateMaturity = (modules?: ModuleData[]) => {
-    if (!modules || modules.length === 0) return 0;
-    // Assuming 18 is the total number of modules (7 from canvas, 11 from PN)
-    const totalMaturity = modules.reduce((sum, m) => sum + (m.pct_completo || 0), 0);
-    return Math.round(totalMaturity / 18); 
+  const filtered = !!(search || setor || estagio);
+  const clear = () => {
+    setSearch('');
+    setSetor('');
+    setEstagio('');
   };
 
   return (
-    <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '32px' }}>
-        <div>
-          <div className="terminal-header">G-CANVAS :: PROJETOS</div>
-          <h2>Todos os Projetos</h2>
-        </div>
-        <Button variant="primary" onClick={() => navigate(routes.novoProjeto())} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <Plus size={14} /> NOVO PROJETO
-        </Button>
-      </div>
+    <PageLayout
+      title="Projetos"
+      actions={
+        <Link to={routes.novoProjeto()} className={buttonClass('primary')}>
+          <Plus size={18} aria-hidden="true" /> Criar projeto
+        </Link>
+      }
+    >
+      <form className="filters" role="search" aria-label="Filtrar projetos" onSubmit={(e) => e.preventDefault()}>
+        <FormField label="Buscar pelo nome">
+          {(a) => <input {...a} type="search" value={search} onChange={(e) => setSearch(e.target.value)} />}
+        </FormField>
+        <FormField label="Setor">
+          {(a) => (
+            <select {...a} value={setor} onChange={(e) => setSetor(e.target.value)}>
+              <option value="">Todos</option>
+              {SETORES.map((s) => <option key={s} value={s}>{s}</option>)}
+            </select>
+          )}
+        </FormField>
+        <FormField label="Estágio">
+          {(a) => (
+            <select {...a} value={estagio} onChange={(e) => setEstagio(e.target.value)}>
+              <option value="">Todos</option>
+              {ESTAGIOS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
+            </select>
+          )}
+        </FormField>
+        <FormField label="Ordenar por">
+          {(a) => (
+            <select {...a} value={sort} onChange={(e) => setSort(e.target.value)}>
+              <option value="recent">Mais recentes</option>
+              <option value="maturidade">Mais avançados</option>
+              <option value="alfabetica">Ordem alfabética</option>
+            </select>
+          )}
+        </FormField>
+      </form>
 
-      <div style={{ 
-        display: 'flex', 
-        gap: '16px', 
-        marginBottom: '32px',
-        flexWrap: 'wrap'
-      }}>
-        <div style={{ position: 'relative', flex: '1', minWidth: '250px' }}>
-          <Search size={16} style={{ position: 'absolute', left: '16px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-3)' }} />
-          <input
-            type="text"
-            placeholder="Buscar projetos..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            style={{
-              width: '100%',
-              background: 'var(--su)',
-              border: '1px solid var(--border-1)',
-              borderRadius: '0',
-              padding: '12px 16px 12px 40px',
-              color: 'var(--text-1)',
-              fontFamily: 'inherit',
-              outline: 'none'
-            }}
-          />
-        </div>
-
-        <select
-          value={setor}
-          onChange={(e) => setSetor(e.target.value)}
-          style={{
-            background: 'var(--su)',
-            border: '1px solid var(--border-1)',
-            color: 'var(--text-2)',
-            padding: '12px 16px',
-            fontFamily: 'inherit',
-            outline: 'none',
-            minWidth: '180px'
-          }}
-        >
-          <option value="">Todos os Setores</option>
-          <option value="SaaS">SaaS (Software as a Service)</option>
-          <option value="E-commerce">E-commerce / Varejo</option>
-          <option value="Healthtech">Healthtech</option>
-          <option value="Fintech">Fintech</option>
-          <option value="Edtech">Edtech</option>
-          <option value="Agtech">Agtech</option>
-          <option value="Hardware">Hardware / IoT</option>
-          <option value="Serviços">Serviços / Consultoria</option>
-          <option value="Outro">Outro</option>
-        </select>
-
-        <select
-          value={estagio}
-          onChange={(e) => setEstagio(e.target.value)}
-          style={{
-            background: 'var(--su)',
-            border: '1px solid var(--border-1)',
-            color: 'var(--text-2)',
-            padding: '12px 16px',
-            fontFamily: 'inherit',
-            outline: 'none',
-            minWidth: '180px'
-          }}
-        >
-          <option value="">Todos os Estágios</option>
-          <option value="Ideação">Ideação (Apenas uma ideia)</option>
-          <option value="MVP">MVP (Produto Mínimo Viável)</option>
-          <option value="Validação">Validação (Primeiros clientes)</option>
-          <option value="Tração">Tração (Crescimento constante)</option>
-          <option value="Escala">Escala (Expansão de mercado)</option>
-        </select>
-
-        <select
-          value={sort}
-          onChange={(e) => setSort(e.target.value)}
-          style={{
-            background: 'var(--su)',
-            border: '1px solid var(--border-1)',
-            color: 'var(--text-2)',
-            padding: '12px 16px',
-            fontFamily: 'inherit',
-            outline: 'none',
-            minWidth: '180px'
-          }}
-        >
-          <option value="recent">Mais recentes</option>
-          <option value="maturidade">Maturidade</option>
-          <option value="alfabetica">Ordem alfabética</option>
-        </select>
-      </div>
-
-      {loading ? (
-        <div style={{ display: 'flex', justifyContent: 'center', padding: '64px' }}>
-          <HexLoader size={48} />
-        </div>
-      ) : projects.length === 0 ? (
-        <EmptyState 
-          title="Nenhum projeto encontrado"
-          description={search || setor || estagio ? "Não encontramos projetos com os filtros selecionados." : "Que tal começar um agora e dar vida à sua ideia?"}
-          action={
-            <Button variant="primary" onClick={() => navigate(routes.novoProjeto())}>
-              CRIAR PROJETO
-            </Button>
-          }
-        />
-      ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '16px' }}>
-          {projects.map(project => {
-            const maturity = calculateMaturity(project.modules);
-            return (
-              <Link key={project.id} to={routes.canvasBase(project.id)} style={{ display: 'block', textDecoration: 'none' }}>
-                <Card style={{ position: 'relative' }}>
-                  <h3 style={{ marginBottom: '8px', color: 'var(--text-1)', paddingRight: '48px', fontSize: '18px' }}>
-                    {project.nome}
-                  </h3>
-                  <div style={{ fontSize: '11px', color: 'var(--text-3)', marginBottom: '16px', display: 'flex', gap: '8px' }}>
-                    <span>Setor: {project.setor || 'Não definido'}</span>
-                    <span>•</span>
-                    <span>Estágio: {project.estagio || 'Não definido'}</span>
-                  </div>
-                  <p style={{ fontSize: '12px', lineHeight: 1.5, color: 'var(--text-2)', marginBottom: '24px', flex: 1 }}>
-                    {project.descricao || 'Sem descrição.'}
-                  </p>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <p style={{ fontSize: '10px', color: 'var(--text-3)' }}>
-                      Atualizado em {new Date(project.updated_at).toLocaleDateString()}
-                    </p>
-                  </div>
-                  <div style={{ position: 'absolute', top: '16px', right: '16px' }}>
-                    <ProgressHex progress={maturity} size={40} />
-                  </div>
-                </Card>
-              </Link>
-            );
-          })}
-        </div>
+      {loading && (
+        <p role="status" className="muted">
+          <HexLoader size={20} label="Carregando projetos…" /> Carregando projetos…
+        </p>
       )}
-    </div>
+      {failed && (
+        <Notice title="Não foi possível carregar os projetos." action={<Button onClick={fetchProjects}>Tentar de novo</Button>}>
+          A conexão pode ter caído. Seus projetos continuam salvos.
+        </Notice>
+      )}
+      {!loading && !failed && projects.length === 0 && (
+        filtered ? (
+          <EmptyState
+            title="Nenhum projeto com esses filtros"
+            description="Nenhum dos seus projetos bate com a busca. Limpe os filtros para ver todos."
+            action={<Button onClick={clear}>Limpar filtros</Button>}
+          />
+        ) : (
+          <EmptyState
+            title="Nenhum projeto ainda"
+            description="Crie o primeiro e comece pelo quadro G-Canvas."
+            action={<Link to={routes.novoProjeto()} className={buttonClass('primary')}>Criar projeto</Link>}
+          />
+        )
+      )}
+      {!loading && projects.length > 0 && (
+        <>
+          <p className="muted results-line" role="status">
+            <span className="num">{projects.length}</span> {projects.length === 1 ? 'projeto' : 'projetos'}
+          </p>
+          <ul className="cards-grid">
+            {projects.map((p) => (
+              <li key={p.id}>
+                <ProjectCard project={p} />
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </PageLayout>
   );
 }

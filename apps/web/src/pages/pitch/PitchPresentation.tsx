@@ -1,119 +1,133 @@
 import { useEffect, useState, useCallback } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { Link, useParams, useNavigate } from 'react-router-dom';
+import { ArrowLeft, ArrowRight, LogOut, StickyNote } from 'lucide-react';
 import { api } from '../../lib/api';
+import { routes } from '../../lib/routes';
+import { Button, buttonClass } from '../../components/Button';
+import { HexLoader } from '../../components/HexLoader';
+import { Notice } from '../../components/Notice';
 
+interface Slide {
+  numero: number;
+  titulo: string;
+  bullets?: string[];
+  notas?: string;
+}
+
+/** Apresentação em tela cheia, papel e tinta. Setas e espaço avançam, N mostra as notas, Esc sai. */
 export function PitchPresentation() {
-  const { id, pitchId } = useParams<{ id: string, pitchId: string }>();
+  const { id, pitchId } = useParams<{ id: string; pitchId: string }>();
   const navigate = useNavigate();
-  
-  const [pitch, setPitch] = useState<any>(null);
-  const [currentSlideIndex, setCurrentSlideIndex] = useState(0);
+
+  const [slides, setSlides] = useState<Slide[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [index, setIndex] = useState(0);
   const [showNotes, setShowNotes] = useState(false);
 
   useEffect(() => {
-    // Fetch specific pitch
-    api.get(`/pitch/${pitchId}`).then(res => {
-      setPitch(res.data);
-    }).catch(err => {
-      console.error(err);
-      navigate(`/app/projeto/${id}/pitch`);
-    });
-  }, [pitchId, id, navigate]);
+    api
+      .get(`/pitch/${pitchId}`)
+      .then((res) => setSlides(res.data?.conteudo?.slides ?? []))
+      .catch(() => setFailed(true));
+  }, [pitchId]);
 
-  // Request fullscreen on mount, exit on unmount
+  // Tela cheia ao abrir; sai ao fechar.
   useEffect(() => {
-    const el = document.documentElement;
-    if (el.requestFullscreen) {
-      el.requestFullscreen().catch(() => {});
-    }
+    document.documentElement.requestFullscreen?.().catch(() => {});
     return () => {
-      if (document.fullscreenElement) {
-        document.exitFullscreen().catch(() => {});
-      }
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
     };
   }, []);
 
-  const handleKeyDown = useCallback((e: KeyboardEvent) => {
-    if (!pitch || !pitch.conteudo || !pitch.conteudo.slides) return;
-    
-    const slides = pitch.conteudo.slides;
-    
-    if (e.key === 'ArrowRight' || e.key === ' ') {
-      setCurrentSlideIndex(prev => Math.min(prev + 1, slides.length - 1));
-    } else if (e.key === 'ArrowLeft') {
-      setCurrentSlideIndex(prev => Math.max(prev - 1, 0));
-    } else if (e.key === 'n' || e.key === 'N') {
-      setShowNotes(prev => !prev);
-    } else if (e.key === 'Escape') {
-      navigate(`/app/projeto/${id}/pitch`);
-    }
-  }, [pitch, id, navigate]);
+  const exit = useCallback(() => navigate(routes.pitch(id!)), [navigate, id]);
 
   useEffect(() => {
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [handleKeyDown]);
+    if (!slides || slides.length === 0) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+        e.preventDefault();
+        setIndex((i) => Math.min(i + 1, slides.length - 1));
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        setIndex((i) => Math.max(i - 1, 0));
+      } else if (e.key === 'Home') setIndex(0);
+      else if (e.key === 'End') setIndex(slides.length - 1);
+      else if (e.key === 'n' || e.key === 'N') setShowNotes((s) => !s);
+      else if (e.key === 'Escape') exit();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [slides, exit]);
 
-  if (!pitch || !pitch.conteudo || !pitch.conteudo.slides) {
-    return <div style={{ height: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#000', color: '#fff' }}>Carregando...</div>;
+  if (failed) {
+    return (
+      <div className="app deck">
+        <div className="deck__stage">
+          <Notice title="Não foi possível abrir a apresentação." action={<Link to={routes.pitch(id!)} className={buttonClass('primary')}>Voltar ao pitch</Link>}>
+            A conexão pode ter caído, ou o pitch não existe mais.
+          </Notice>
+        </div>
+      </div>
+    );
+  }
+  if (!slides) {
+    return (
+      <div className="app deck">
+        <div className="deck__stage" role="status"><HexLoader size={40} label="Abrindo a apresentação…" /></div>
+      </div>
+    );
+  }
+  if (slides.length === 0) {
+    return (
+      <div className="app deck">
+        <div className="deck__stage">
+          <Notice kind="warn" title="Este pitch não tem slides." action={<Link to={routes.pitch(id!)} className={buttonClass('primary')}>Voltar ao pitch</Link>}>
+            Gere o pitch de novo na página Pitch.
+          </Notice>
+        </div>
+      </div>
+    );
   }
 
-  const slides = pitch.conteudo.slides;
-  const slide = slides[currentSlideIndex];
+  const slide = slides[index];
 
   return (
-    <div style={{ 
-      height: '100vh', 
-      width: '100vw', 
-      background: '#0a0a0a', 
-      color: '#ffffff', 
-      display: 'flex', 
-      flexDirection: 'column',
-      position: 'fixed',
-      top: 0,
-      left: 0,
-      zIndex: 9999
-    }}>
-      {/* Header */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', padding: '32px 64px' }}>
-        <div style={{ fontSize: '24px', fontWeight: 'bold', letterSpacing: '2px' }}>G-CANVAS</div>
-        <div style={{ fontSize: '14px', color: '#666' }}>
-          SLIDE {slide.numero} DE {slides.length}
-        </div>
+    <div className="app deck" role="region" aria-label="Apresentação do pitch">
+      <div className="deck__bar">
+        <span className="deck__brand">gcanvas.app</span>
+        <span aria-live="polite">
+          Slide <span className="num">{index + 1}</span> de <span className="num">{slides.length}</span>
+        </span>
       </div>
 
-      {/* Main Content */}
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '0 15%', maxWidth: '1400px', margin: '0 auto', width: '100%' }}>
-        <h1 style={{ fontSize: '64px', marginBottom: '64px', fontWeight: 300 }}>{slide.titulo}</h1>
-        
-        <ul style={{ listStyleType: 'none', padding: 0, margin: 0, fontSize: '32px', lineHeight: 1.6, color: '#ccc' }}>
-          {slide.bullets.map((b: string, i: number) => (
-            <li key={i} style={{ marginBottom: '24px', display: 'flex', alignItems: 'flex-start' }}>
-              <span style={{ color: '#E2FF00', marginRight: '24px' }}>—</span>
-              <span>{b}</span>
-            </li>
-          ))}
+      <div className="deck__stage">
+        <h1 className="deck__title">{slide.titulo}</h1>
+        <ul className="deck__bullets">
+          {(slide.bullets ?? []).map((b, i) => <li key={i}>{b}</li>)}
         </ul>
-      </div>
-
-      {/* Footer / Notes */}
-      <div style={{ padding: '32px 64px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
-        <div style={{ color: '#444', fontSize: '12px' }}>
-          Use as setas para navegar. Aperte 'N' para {showNotes ? 'ocultar' : 'mostrar'} notas. ESC para sair.
-        </div>
-        
         {showNotes && (
-          <div style={{ 
-            background: 'rgba(255,255,255,0.1)', 
-            padding: '24px', 
-            maxWidth: '500px',
-            borderLeft: '4px solid #E2FF00',
-            backdropFilter: 'blur(10px)'
-          }}>
-            <div style={{ fontSize: '12px', color: '#E2FF00', textTransform: 'uppercase', marginBottom: '8px' }}>Notas do Apresentador</div>
-            <div style={{ fontSize: '16px', lineHeight: 1.5 }}>{slide.notas}</div>
+          <div className="deck__notes" id="notas">
+            <p><strong>Notas de quem apresenta</strong></p>
+            <p>{slide.notas || 'Este slide não tem notas.'}</p>
           </div>
         )}
+      </div>
+
+      <div className="deck__controls">
+        <p className="deck__keys">Setas ou espaço mudam de slide. N mostra as notas. Esc sai.</p>
+        <div className="cluster">
+          <Button onClick={() => setIndex((i) => Math.max(i - 1, 0))} disabled={index === 0}>
+            <ArrowLeft size={18} aria-hidden="true" /> Slide anterior
+          </Button>
+          <Button variant="primary" onClick={() => setIndex((i) => Math.min(i + 1, slides.length - 1))} disabled={index === slides.length - 1}>
+            Próximo slide <ArrowRight size={18} aria-hidden="true" />
+          </Button>
+          <Button onClick={() => setShowNotes((s) => !s)} aria-pressed={showNotes} aria-controls={showNotes ? "notas" : undefined}>
+            <StickyNote size={18} aria-hidden="true" /> {showNotes ? 'Ocultar notas' : 'Mostrar notas'}
+          </Button>
+          <Button variant="ghost" onClick={exit}>
+            <LogOut size={18} aria-hidden="true" /> Sair da apresentação
+          </Button>
+        </div>
       </div>
     </div>
   );

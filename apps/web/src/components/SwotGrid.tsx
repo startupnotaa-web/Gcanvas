@@ -1,13 +1,6 @@
 import React from 'react';
 
+/** Campos da avaliação estratégica (FOFA) em duas colunas (uma no celular). */
 export function SwotGrid({ children }: { children: React.ReactNode }) {
-  return (
-    <div style={{
-      display: 'grid',
-      gridTemplateColumns: '1fr 1fr',
-      gap: '16px'
-    }}>
-      {children}
-    </div>
-  );
+  return <div className="grid-2">{children}</div>;
 }

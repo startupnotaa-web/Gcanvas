@@ -1,77 +1,47 @@
-import { useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import { ModuleLayout } from '../../components/ModuleLayout';
 import { Field } from '../../components/Field';
-import { useProjectStore } from '../../store/useProjectStore';
+import { useModule } from '../../lib/useModule';
 
 export function Ideario() {
   const { id } = useParams<{ id: string }>();
-  const store = useProjectStore();
-  const moduloId = 'ideario';
-
-  const storeProjectId = store.projectId;
-  const loadProject = store.loadProject;
-  const loadError = store.loadError;
-
-  useEffect(() => {
-    if (id && storeProjectId !== id && !loadError) {
-      loadProject(id);
-    }
-  }, [id, storeProjectId, loadProject, loadError]);
-
-  const campos = store.modules[moduloId]?.campos || {};
-
-  const handleUpdate = (field: string, value: string) => {
-    store.updateField(moduloId, field, value, 4);
-  };
-
-  const handleSocratic = (field: string) => {
-    alert(`Mock Socrática para o campo: ${field}`);
-  };
+  const { campos, set } = useModule('ideario', 4);
 
   return (
     <ModuleLayout
       projectId={id!}
-      moduleId={moduloId}
-      moduleName="Ideário Estratégico"
-      icon="◇"
-      color="#B08FFF"
+      moduleId="ideario"
+      moduleName="Ideário estratégico"
       framework="Golden Circle (Simon Sinek)"
-      bannerText="Comece pelo Porquê. A missão descreve o propósito de existir, não a atividade. A visão precisa ser específica o suficiente para saber se foi alcançada."
-      prevModule={{ id: 'ideacao', name: 'Ideação' }}
-      nextModule={{ id: 'swot', name: 'Avaliação Estratégica' }}
+      bannerText="Comece pelo porquê. A missão diz por que o projeto existe, não o que ele faz. A visão precisa ser específica o bastante para você saber se foi alcançada."
     >
       <Field
-        label="Missão"
-        hint="Por que a empresa existe? Uma frase que sobreviveria a uma mudança completa de produto."
+        label="Por que o seu projeto existe?"
+        hint="Uma frase que continuaria valendo mesmo se o produto mudasse por completo."
         rows={3}
         value={campos.missao || ''}
-        onChange={(val) => handleUpdate('missao', val)}
-        onSocraticAi={() => handleSocratic('missao')}
+        onChange={(v) => set('missao', v)}
       />
       <Field
-        label="Visão"
-        hint="Onde a empresa quer chegar e até quando? Precisa ser verificável."
+        label="Onde você quer chegar e até quando?"
+        hint="Escreva de um jeito que dê para conferir depois se aconteceu."
         rows={3}
         value={campos.visao || ''}
-        onChange={(val) => handleUpdate('visao', val)}
-        onSocraticAi={() => handleSocratic('visao')}
+        onChange={(v) => set('visao', v)}
       />
       <Field
-        label="Valores"
-        hint="Princípios que a empresa mantém mesmo quando custam dinheiro. Se não custa nada, não é valor."
+        label="Que princípios você mantém mesmo quando custam dinheiro?"
+        hint="Se manter o princípio não custa nada, ele ainda não é um valor."
         rows={3}
         value={campos.valores || ''}
-        onChange={(val) => handleUpdate('valores', val)}
-        onSocraticAi={() => handleSocratic('valores')}
+        onChange={(v) => set('valores', v)}
       />
       <Field
-        label="Metas Estratégicas"
-        hint="3 a 5 metas com número e prazo. Formato OKR quando possível."
+        label="Quais metas você quer atingir?"
+        hint="De 3 a 5 metas, cada uma com número e prazo."
         rows={3}
         value={campos.metas || ''}
-        onChange={(val) => handleUpdate('metas', val)}
-        onSocraticAi={() => handleSocratic('metas')}
+        onChange={(v) => set('metas', v)}
       />
     </ModuleLayout>
   );

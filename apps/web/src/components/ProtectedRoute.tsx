@@ -17,8 +17,8 @@ export function ProtectedRoute() {
 
   if (isHydrating) {
     return (
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh', background: 'var(--bg)' }}>
-        <HexLoader size={48} />
+      <div className="app auth auth__center">
+        <HexLoader size={40} label="Carregando sua sessão…" />
       </div>
     );
   }

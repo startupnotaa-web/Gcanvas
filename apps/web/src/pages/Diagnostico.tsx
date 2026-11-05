@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
+import { AlertTriangle, Check, Lightbulb, Sparkles } from 'lucide-react';
 import { useProjectStore } from '../store/useProjectStore';
-import { Button } from '../components/Button';
-import { Card } from '../components/Card';
+import { Button, buttonClass } from '../components/Button';
 import { HexLoader } from '../components/HexLoader';
 import { EmptyState } from '../components/EmptyState';
+import { Notice } from '../components/Notice';
+import { PageLayout } from '../components/PageLayout';
+import { useToast } from '../components/Toast';
 import { routes } from '../lib/routes';
 import { api } from '../lib/api';
 
@@ -14,185 +17,125 @@ interface DiagnosticoData {
   recomendacoes: string[];
 }
 
+type Phase = 'idle' | 'loading' | 'done' | 'error';
+
+/**
+ * Diagnóstico do projeto pela IA. A IA lê os módulos preenchidos e devolve alertas, pontos fortes e
+ * recomendações. O resultado NÃO é salvo no servidor: ao sair da página, é preciso gerar de novo.
+ * (Antes a página chamava a IA sozinha a cada visita e mostrava um gráfico de radar decorativo,
+ * sem dados por trás; o gráfico saiu.)
+ */
 export function Diagnostico() {
   const { id } = useParams<{ id: string }>();
-  const navigate = useNavigate();
   const store = useProjectStore();
-  
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const toast = useToast();
+  const [phase, setPhase] = useState<Phase>('idle');
   const [data, setData] = useState<DiagnosticoData | null>(null);
 
-  const storeProjectId = store.projectId;
-  const loadProject = store.loadProject;
-  const loadError = store.loadError;
-
+  const { projectId, loadProject, loadError } = store;
   useEffect(() => {
-    if (id && storeProjectId !== id && !loadError) {
-      loadProject(id);
-    }
-  }, [id, storeProjectId, loadProject, loadError]);
+    if (id && projectId !== id && !loadError) loadProject(id);
+  }, [id, projectId, loadProject, loadError]);
 
-  // Verificar se tem dados suficientes (pelo menos 1 campo preenchido em qualquer módulo)
-  const hasData = Object.values(store.modules).some(mod => mod.pct_completo > 0);
+  const filled = Object.values(store.modules).filter((m) => m.pct_completo > 0).length;
 
-  useEffect(() => {
-    if (store.projectId === id && hasData) {
-      setLoading(true);
-      setError(null);
-      api.post(`/projects/${id}/diagnostics`)
-        .then(res => {
-          setData(res.data);
-          setLoading(false);
-        })
-        .catch(err => {
-          console.error(err);
-          setError('Ocorreu um erro ao processar o diagnóstico. Tente novamente mais tarde.');
-          setLoading(false);
-        });
-    } else if (store.projectId === id && !hasData) {
-      setLoading(false);
+  const gerar = async () => {
+    setPhase('loading');
+    try {
+      const res = await api.post(`/projects/${id}/diagnostics`);
+      setData({
+        alertas: res.data.alertas ?? [],
+        pontosFortes: res.data.pontosFortes ?? [],
+        recomendacoes: res.data.recomendacoes ?? [],
+      });
+      setPhase('done');
+      toast.show({ kind: 'ok', text: 'Diagnóstico gerado.' });
+    } catch (err) {
+      console.error(err);
+      setPhase('error');
     }
-  }, [store.projectId, id, hasData]);
+  };
 
   if (loadError) {
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '64px', gap: '16px' }}>
-        <div className="text-error" style={{ fontSize: '18px', fontWeight: 'bold' }}>{loadError}</div>
-        <Button onClick={() => loadProject(id!)} variant="primary">
-          Tentar novamente
-        </Button>
-      </div>
+      <Notice title="Não foi possível carregar o projeto." action={<Button onClick={() => loadProject(id!)}>Tentar de novo</Button>}>
+        A conexão pode ter caído, ou o projeto não existe mais.
+      </Notice>
     );
   }
-
-  if (!store.projectId) {
+  if (projectId !== id) {
     return (
-      <div style={{ display: 'flex', justifyContent: 'center', padding: '64px' }}>
-        <HexLoader size={48} />
-      </div>
+      <p role="status" className="muted">
+        <HexLoader size={20} label="Carregando o projeto…" /> Carregando o projeto…
+      </p>
     );
   }
-
-  if (loading && hasData) {
-    return (
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '64px', gap: '24px', height: '60vh' }}>
-        <HexLoader size={64} />
-        <div style={{ color: 'var(--text-2)', fontFamily: 'Space Mono, monospace', fontSize: '14px' }}>
-          Analisando todas as dimensões do projeto através de IA...
-        </div>
-      </div>
-    );
-  }
-
-  if (!hasData) {
-    return (
-      <div style={{ height: '60vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <EmptyState 
-          title="Dados insuficientes"
-          description="Este projeto ainda não possui dados suficientes para um diagnóstico. Preencha pelo menos um módulo do G-Canvas para iniciar."
-          action={
-            <Button variant="primary" onClick={() => navigate(routes.canvas(id!, 'ideacao'))}>
-              Ir para Ideação
-            </Button>
-          }
-        />
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div style={{ height: '60vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <EmptyState 
-          title="Erro no Diagnóstico"
-          description={error}
-          action={
-            <Button variant="primary" onClick={() => window.location.reload()}>
-              Tentar Novamente
-            </Button>
-          }
-        />
-      </div>
-    );
-  }
-
-  if (!data) return null;
 
   return (
-    <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '32px' }}>
-        <div>
-          <div className="terminal-header">G-CANVAS :: DIAGNÓSTICO</div>
-          <h2>Visão Geral do Negócio</h2>
-        </div>
-        <Button variant="ghost" onClick={() => navigate(routes.canvasBase(id!))}>
-          Voltar ao Canvas
-        </Button>
-      </div>
+    <PageLayout
+      title="Diagnóstico"
+      lede="A IA lê os módulos que você preencheu e aponta riscos, pontos fortes e próximos passos."
+      actions={
+        phase === 'done' ? (
+          <Button onClick={gerar}>Gerar diagnóstico de novo</Button>
+        ) : undefined
+      }
+    >
+      {filled === 0 && (
+        <EmptyState
+          title="Ainda não há o que diagnosticar"
+          description="O diagnóstico lê os módulos preenchidos, e nenhum módulo deste projeto tem conteúdo. Comece pela Ideação."
+          action={<Link to={routes.canvas(id!, 'ideacao')} className={buttonClass('primary')}>Abrir Ideação</Link>}
+        />
+      )}
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px' }}>
-        {/* Gráfico Mockado - a IA não gera geometria do gráfico, apenas texto por enquanto */}
-        <Card style={{ gridColumn: '1 / -1', display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '48px 24px', background: 'var(--su)' }}>
-          <h3 style={{ marginBottom: '32px', color: 'var(--text-1)' }}>Maturidade por Dimensão</h3>
-          <div style={{ 
-            width: '300px', 
-            height: '300px', 
-            position: 'relative',
-            background: 'radial-gradient(circle, var(--border-1) 1px, transparent 1px)',
-            backgroundSize: '20px 20px',
-            border: '1px solid var(--border-2)',
-            borderRadius: '50%',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center'
-          }}>
-            {/* Hexágono Mock representando gráfico radar */}
-            <div style={{
-              width: '200px',
-              height: '200px',
-              background: 'var(--gradient-brand-subtle)',
-              clipPath: 'polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)',
-              opacity: 0.5,
-              border: '2px solid #00FFB2',
-            }} />
-            <div style={{ position: 'absolute', top: '-24px', color: 'var(--text-3)', fontSize: '11px' }}>Mercado</div>
-            <div style={{ position: 'absolute', bottom: '-24px', color: 'var(--text-3)', fontSize: '11px' }}>Produto</div>
-            <div style={{ position: 'absolute', left: '-32px', color: 'var(--text-3)', fontSize: '11px' }}>Time</div>
-            <div style={{ position: 'absolute', right: '-48px', color: 'var(--text-3)', fontSize: '11px' }}>Finanças</div>
+      {filled > 0 && phase === 'idle' && (
+        <div className="stack stack--sm">
+          <p>
+            Vamos analisar <span className="num">{filled}</span> {filled === 1 ? 'módulo preenchido' : 'módulos preenchidos'}.
+            Quanto mais respostas, melhor o diagnóstico.
+          </p>
+          <div>
+            <Button variant="primary" onClick={gerar}>
+              <Sparkles size={18} aria-hidden="true" /> Gerar diagnóstico
+            </Button>
           </div>
-        </Card>
+          <p className="muted">O diagnóstico não fica salvo: ao sair da página, gere de novo.</p>
+        </div>
+      )}
 
-        {/* Alertas */}
-        <Card style={{ borderColor: 'var(--border-2)' }}>
-          <h3 style={{ marginBottom: '16px', color: 'var(--text-1)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{ color: '#FF3366' }}>⚠️</span> Alertas de Risco
-          </h3>
-          <ul style={{ paddingLeft: '20px', margin: 0, color: 'var(--text-2)', fontSize: '14px', lineHeight: 1.6 }}>
-            {data.alertas.map((alerta, i) => <li key={i} style={{ marginBottom: '8px' }}>{alerta}</li>)}
-          </ul>
-        </Card>
+      {phase === 'loading' && (
+        <div className="stack stack--sm" role="status">
+          <p><HexLoader size={24} label="Gerando o diagnóstico…" /></p>
+          <p>Analisando <span className="num">{filled}</span> {filled === 1 ? 'módulo' : 'módulos'}. Pode levar até 30 segundos.</p>
+        </div>
+      )}
 
-        {/* Pontos Fortes */}
-        <Card style={{ borderColor: 'var(--border-2)' }}>
-          <h3 style={{ marginBottom: '16px', color: 'var(--text-1)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{ color: '#00FFB2' }}>✓</span> Pontos Fortes
-          </h3>
-          <ul style={{ paddingLeft: '20px', margin: 0, color: 'var(--text-2)', fontSize: '14px', lineHeight: 1.6 }}>
-            {data.pontosFortes.map((ponto, i) => <li key={i} style={{ marginBottom: '8px' }}>{ponto}</li>)}
-          </ul>
-        </Card>
+      {phase === 'error' && (
+        <Notice title="Não foi possível gerar o diagnóstico." action={<Button onClick={gerar}>Tentar de novo</Button>}>
+          O serviço de IA pode estar sobrecarregado ou a conexão caiu. Seus módulos continuam salvos; tente de novo em alguns instantes.
+        </Notice>
+      )}
 
-        {/* Recomendações */}
-        <Card style={{ gridColumn: '1 / -1', borderColor: 'var(--border-2)', background: 'var(--su)' }}>
-          <h3 style={{ marginBottom: '16px', color: 'var(--text-1)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{ color: '#00D1FF' }}>💡</span> Recomendações Estratégicas
-          </h3>
-          <ul style={{ paddingLeft: '20px', margin: 0, color: 'var(--text-2)', fontSize: '14px', lineHeight: 1.6 }}>
-            {data.recomendacoes.map((rec, i) => <li key={i} style={{ marginBottom: '8px' }}>{rec}</li>)}
-          </ul>
-        </Card>
-      </div>
-    </div>
+      {phase === 'done' && data && (
+        <div className="stack">
+          <p className="ai-caption">Gerado pela IA a partir dos seus módulos. Confira antes de usar: ela pode errar.</p>
+          <div className="result-grid">
+            <section className="ai-card" aria-labelledby="dg-alertas">
+              <h2 id="dg-alertas"><AlertTriangle size={20} aria-hidden="true" /> Alertas de risco</h2>
+              {data.alertas.length ? <ul>{data.alertas.map((a, i) => <li key={i}>{a}</li>)}</ul> : <p className="muted">A IA não apontou alertas.</p>}
+            </section>
+            <section className="ai-card" aria-labelledby="dg-fortes">
+              <h2 id="dg-fortes"><Check size={20} aria-hidden="true" /> Pontos fortes</h2>
+              {data.pontosFortes.length ? <ul>{data.pontosFortes.map((a, i) => <li key={i}>{a}</li>)}</ul> : <p className="muted">A IA não apontou pontos fortes.</p>}
+            </section>
+            <section className="ai-card result-grid__wide" aria-labelledby="dg-recs">
+              <h2 id="dg-recs"><Lightbulb size={20} aria-hidden="true" /> Recomendações</h2>
+              {data.recomendacoes.length ? <ul>{data.recomendacoes.map((a, i) => <li key={i}>{a}</li>)}</ul> : <p className="muted">A IA não fez recomendações.</p>}
+            </section>
+          </div>
+        </div>
+      )}
+    </PageLayout>
   );
 }

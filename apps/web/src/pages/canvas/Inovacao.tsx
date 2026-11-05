@@ -1,77 +1,46 @@
-import { useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import { ModuleLayout } from '../../components/ModuleLayout';
 import { Field } from '../../components/Field';
-import { useProjectStore } from '../../store/useProjectStore';
+import { useModule } from '../../lib/useModule';
 
 export function Inovacao() {
   const { id } = useParams<{ id: string }>();
-  const store = useProjectStore();
-  const moduloId = 'inovacao';
-
-  const storeProjectId = store.projectId;
-  const loadProject = store.loadProject;
-  const loadError = store.loadError;
-
-  useEffect(() => {
-    if (id && storeProjectId !== id && !loadError) {
-      loadProject(id);
-    }
-  }, [id, storeProjectId, loadProject, loadError]);
-
-  const campos = store.modules[moduloId]?.campos || {};
-
-  const handleUpdate = (field: string, value: string) => {
-    store.updateField(moduloId, field, value, 4);
-  };
-
-  const handleSocratic = (field: string) => {
-    alert(`Mock Socrática para o campo: ${field}`);
-  };
+  const { campos, set } = useModule('inovacao', 4);
 
   return (
     <ModuleLayout
       projectId={id!}
-      moduleId={moduloId}
-      moduleName="Gestão da Inovação"
-      icon="⟁"
-      color="#4DFFEA"
+      moduleId="inovacao"
+      moduleName="Gestão da inovação"
       framework="Manual de Oslo + Três Horizontes (McKinsey)"
-      bannerText="Oslo classifica a inovação em produto, processo, marketing ou organizacional. Os Horizontes separam o que sustenta o negócio hoje (H1), o que cresce (H2) e o que reinventa (H3)."
-      prevModule={{ id: 'swot', name: 'Avaliação Estratégica' }}
-      nextModule={{ id: 'gerenciais', name: 'Ações Gerenciais' }}
+      bannerText="O Manual de Oslo classifica a inovação em produto, processo, marketing ou organização. Os três horizontes separam o que sustenta o negócio hoje (H1), o que o faz crescer (H2) e o que o reinventa (H3)."
     >
       <Field
-        label="Tipos de Inovação"
-        hint="Sua inovação é de produto, processo, marketing ou organizacional? Incremental, adjacente ou disruptiva?"
-        rows={4}
+        label="Que tipo de inovação é a sua?"
+        hint="De produto, processo, marketing ou organização? E é incremental, adjacente ou disruptiva?"
         value={campos.tiposInovacao || ''}
-        onChange={(val) => handleUpdate('tiposInovacao', val)}
-        onSocraticAi={() => handleSocratic('tiposInovacao')}
+        onChange={(v) => set('tiposInovacao', v)}
       />
       <Field
-        label="H1 — Sustentar"
-        hint="O que mantém o negócio funcionando nos próximos 12 meses."
+        label="O que mantém o projeto funcionando nos próximos 12 meses?"
+        hint="Horizonte 1: sustentar."
         rows={3}
         value={campos.horizonte1 || ''}
-        onChange={(val) => handleUpdate('horizonte1', val)}
-        onSocraticAi={() => handleSocratic('horizonte1')}
+        onChange={(v) => set('horizonte1', v)}
       />
       <Field
-        label="H2 — Crescer"
-        hint="O que expande o negócio em 1 a 3 anos."
+        label="O que faz o projeto crescer entre 1 e 3 anos?"
+        hint="Horizonte 2: crescer."
         rows={3}
         value={campos.horizonte2 || ''}
-        onChange={(val) => handleUpdate('horizonte2', val)}
-        onSocraticAi={() => handleSocratic('horizonte2')}
+        onChange={(v) => set('horizonte2', v)}
       />
       <Field
-        label="H3 — Reinventar"
-        hint="Apostas de longo prazo com alto risco e alto retorno."
+        label="Que aposta de longo prazo você quer fazer, mesmo com risco alto?"
+        hint="Horizonte 3: reinventar."
         rows={3}
         value={campos.horizonte3 || ''}
-        onChange={(val) => handleUpdate('horizonte3', val)}
-        onSocraticAi={() => handleSocratic('horizonte3')}
+        onChange={(v) => set('horizonte3', v)}
       />
     </ModuleLayout>
   );

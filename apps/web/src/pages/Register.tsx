@@ -5,8 +5,21 @@ import { useAuthStore } from '../store/authStore';
 import { api } from '../lib/api';
 import { UserPerfil, registerSchema } from '@gcanvas/shared';
 import { GoogleButton } from '../components/GoogleButton';
-import { Logo } from '../components/Logo';
-import { Button } from '../components/Button';
+import { AuthShell } from '../components/AuthShell';
+import { Button, buttonClass } from '../components/Button';
+import { FormField } from '../components/FormField';
+import { Notice } from '../components/Notice';
+
+const PERFIL_LABEL: Record<UserPerfil, string> = {
+  [UserPerfil.ESTUDANTE]: 'Estudante',
+  [UserPerfil.EMPREENDEDOR]: 'Empreendedor',
+  [UserPerfil.UNIVERSIDADE]: 'Universidade',
+  [UserPerfil.ESCOLA]: 'Escola',
+  [UserPerfil.MENTOR]: 'Mentor',
+  [UserPerfil.INVESTIDOR]: 'Investidor',
+};
+
+type Errors = Partial<Record<'nome' | 'email' | 'senha', string>>;
 
 export function Register() {
   const [step, setStep] = useState(1);
@@ -14,131 +27,98 @@ export function Register() {
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
   const [perfil, setPerfil] = useState<UserPerfil>(UserPerfil.EMPREENDEDOR);
-  
+  const [errors, setErrors] = useState<Errors>({});
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  
   const setAuth = useAuthStore((state) => state.setAuth);
   const navigate = useNavigate();
 
-  const handleNext = () => {
-    if (step === 1) {
-      if (!nome || !email || !senha) {
-        setError('Preencha todos os campos.');
-        return;
-      }
-      if (senha.length < 6) {
-        setError('A senha deve ter pelo menos 6 caracteres.');
-        return;
-      }
-      setError('');
-      setStep(2);
-    }
+  const handleNext = (e: React.FormEvent) => {
+    e.preventDefault();
+    const next: Errors = {};
+    if (nome.trim().length < 2) next.nome = 'Escreva seu nome, com pelo menos 2 letras.';
+    if (!/^\S+@\S+\.\S+$/.test(email)) next.email = 'Escreva um e-mail completo, como nome@exemplo.com.';
+    if (senha.length < 6) next.senha = 'A senha precisa ter pelo menos 6 caracteres.';
+    setErrors(next);
+    if (Object.keys(next).length === 0) setStep(2);
   };
 
   const handleRegister = async () => {
     setError('');
     setLoading(true);
-
     try {
       const data = registerSchema.parse({ nome, email, senha, perfil });
       const response = await api.post('/auth/register', data);
-      
       setAuth(response.data.user, response.data.accessToken, response.data.refreshToken);
-      setStep(3); // Success Screen
+      setStep(3);
     } catch (err: any) {
-      if (err.issues) {
-        setError(err.issues[0].message);
-      } else {
-        setError(err.response?.data?.error?.message || 'Erro ao realizar cadastro');
-      }
+      if (err.issues) setError(err.issues[0].message);
+      else if (err.response) setError(`${err.response.data?.error?.message || 'O cadastro foi recusado.'} Volte e confira os dados.`);
+      else setError('Não foi possível criar a conta. A conexão caiu. Seus dados continuam aqui; tente de novo.');
     } finally {
       setLoading(false);
     }
   };
 
-  return (
-    <div className="app auth-container">
-      <div className="auth-box">
-        <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '40px' }}>
-          <Logo variant="full" size={32} color="var(--text-1)" />
+  if (step === 3) {
+    return (
+      <AuthShell title="Conta criada" lede="Crie o primeiro projeto e comece pelo quadro G-Canvas." center>
+        <div className="stack stack--sm">
+          <Button variant="primary" block onClick={() => navigate(routes.novoProjeto())}>Criar projeto</Button>
+          <Link to={routes.dashboard()} className={buttonClass('ghost', 'md', true)}>Ver meus projetos</Link>
         </div>
-        <div className="terminal-header">G-CANVAS :: REGISTRO [PASSO {step}/3]</div>
-        
-        {step === 1 && (
-          <>
-            <h2 style={{ marginBottom: '24px' }}>Dados Básicos</h2>
-            <GoogleButton />
-            
-            <div style={{ 
-              display: 'flex', 
-              alignItems: 'center', 
-              color: 'var(--text-3)', 
-              fontSize: '11px',
-              margin: '12px 0'
-            }}>
-              <div style={{ flex: 1, height: '1px', backgroundColor: 'rgba(255,255,255,0.1)' }} />
-              <span style={{ padding: '0 8px' }}>ou continue com e-mail</span>
-              <div style={{ flex: 1, height: '1px', backgroundColor: 'rgba(255,255,255,0.1)' }} />
-            </div>
+      </AuthShell>
+    );
+  }
 
-            <div className="form-group">
-              <label className="form-label">Nome Completo</label>
-              <input value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Seu nome" />
-            </div>
-            <div className="form-group">
-              <label className="form-label">E-mail</label>
-              <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="seu@email.com" />
-            </div>
-            <div className="form-group">
-              <label className="form-label">Senha</label>
-              <input type="password" value={senha} onChange={(e) => setSenha(e.target.value)} placeholder="••••••••" />
-            </div>
-            {error && <div className="error-text">{error}</div>}
-            <Button onClick={handleNext} variant="primary" style={{ width: '100%', marginTop: '12px' }}>
-              PROXIMO PASSO
-            </Button>
-            <div style={{ marginTop: '24px', textAlign: 'center', fontSize: '11px' }}>
-              Já possui conta? <Link to={routes.login()}>Faça Login</Link>
-            </div>
-          </>
-        )}
+  return (
+    <AuthShell title={step === 1 ? 'Criar conta' : 'Qual é o seu perfil?'}>
+      <p className="auth__steps">Passo <span className="num">{step}</span> de <span className="num">2</span></p>
 
-        {step === 2 && (
-          <>
-            <h2 style={{ marginBottom: '24px' }}>Qual é o seu perfil?</h2>
-            <div className="form-group" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
-              {Object.values(UserPerfil).map((p) => (
-                <Button
-                  key={p}
-                  type="button"
-                  variant={perfil === p ? 'primary' : 'default'}
-                  onClick={() => setPerfil(p)}
-                >
-                  {p}
-                </Button>
-              ))}
-            </div>
-            {error && <div className="error-text">{error}</div>}
-            <div style={{ display: 'flex', gap: '12px', marginTop: '24px' }}>
-              <Button onClick={() => setStep(1)} style={{ flex: 1 }}>VOLTAR</Button>
-              <Button onClick={handleRegister} variant="primary" style={{ flex: 1 }} disabled={loading}>
-                {loading ? 'AGUARDE...' : 'FINALIZAR'}
-              </Button>
-            </div>
-          </>
-        )}
+      {step === 1 && (
+        <>
+          <GoogleButton />
+          <p className="divider-text" aria-hidden="true">ou crie com e-mail</p>
+          <form className="form" onSubmit={handleNext} noValidate>
+            <FormField label="Nome completo" error={errors.nome}>
+              {(a) => <input {...a} autoComplete="name" value={nome} onChange={(e) => setNome(e.target.value)} />}
+            </FormField>
+            <FormField label="E-mail" error={errors.email}>
+              {(a) => <input {...a} type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />}
+            </FormField>
+            <FormField label="Senha" hint="Pelo menos 6 caracteres." error={errors.senha}>
+              {(a) => <input {...a} type="password" autoComplete="new-password" value={senha} onChange={(e) => setSenha(e.target.value)} />}
+            </FormField>
+            <Button type="submit" variant="primary" block>Continuar</Button>
+          </form>
+          <p className="auth__foot">
+            Já tem conta? <Link to={routes.login()}>Entrar</Link>
+          </p>
+        </>
+      )}
 
-        {step === 3 && (
-          <div style={{ textAlign: 'center' }}>
-            <h2 style={{ marginBottom: '16px', color: 'var(--text-1)' }}>Cadastro Concluído!</h2>
-            <p style={{ color: 'var(--text-3)', marginBottom: '32px' }}>Sua conta foi criada com sucesso.</p>
-            <Button onClick={() => navigate(routes.dashboard())} variant="primary" style={{ width: '100%' }}>
-              IR PARA O DASHBOARD
+      {step === 2 && (
+        <>
+          {error && <Notice title={error} />}
+          <fieldset className="choices choices--2">
+            <legend className="sr-only">Perfil</legend>
+            {Object.values(UserPerfil).map((p) => (
+              <label key={p} className="choice">
+                <input type="radio" name="perfil" value={p} checked={perfil === p} onChange={() => setPerfil(p)} />
+                <span className="choice__mark" aria-hidden="true" />
+                <span className="choice__body"><span className="choice__title">{PERFIL_LABEL[p]}</span></span>
+              </label>
+            ))}
+          </fieldset>
+          <p className="muted">Por enquanto, o perfil só identifica a sua conta: o painel é o mesmo para todos.</p>
+          <div className="form-actions">
+            <Button onClick={() => setStep(1)}>Voltar</Button>
+            <Button variant="primary" onClick={handleRegister} disabled={loading}>
+              {loading ? 'Criando conta…' : 'Criar conta'}
             </Button>
           </div>
-        )}
-      </div>
-    </div>
+        </>
+      )}
+    </AuthShell>
   );
 }
