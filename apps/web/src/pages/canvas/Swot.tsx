@@ -1,134 +1,117 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { ModuleLayout } from '../../components/ModuleLayout';
 import { Field } from '../../components/Field';
-import { useProjectStore } from '../../store/useProjectStore';
 import { SwotGrid } from '../../components/SwotGrid';
 import { Button } from '../../components/Button';
+import { Badge } from '../../components/Badge';
+import { Notice } from '../../components/Notice';
+import { useToast } from '../../components/Toast';
+import { useModule } from '../../lib/useModule';
 import { api } from '../../lib/api';
+
+interface Tows {
+  fo: string;
+  fa: string;
+  do: string;
+  da: string;
+}
+
+const TOWS_LABELS: [keyof Tows, string][] = [
+  ['fo', 'Forças + Oportunidades'],
+  ['fa', 'Forças + Ameaças'],
+  ['do', 'Fraquezas + Oportunidades'],
+  ['da', 'Fraquezas + Ameaças'],
+];
 
 export function Swot() {
   const { id } = useParams<{ id: string }>();
-  const store = useProjectStore();
-  const moduloId = 'swot';
-  const [tows, setTows] = useState<any>(null);
-  const [loadingTows, setLoadingTows] = useState(false);
+  const { campos, set } = useModule('swot', 4);
+  const toast = useToast();
+  const [tows, setTows] = useState<Tows | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [failed, setFailed] = useState(false);
 
-  const storeProjectId = store.projectId;
-  const loadProject = store.loadProject;
-  const loadError = store.loadError;
-
-  useEffect(() => {
-    if (id && storeProjectId !== id && !loadError) {
-      loadProject(id);
-    }
-  }, [id, storeProjectId, loadProject, loadError]);
-
-  const campos = store.modules[moduloId]?.campos || {};
-
-  const handleUpdate = (field: string, value: string) => {
-    store.updateField(moduloId, field, value, 4);
-  };
-
-  const handleSocratic = (field: string) => {
-    alert(`Mock Socrática para o campo: ${field}`);
-  };
-
-  const handleCruzar = async () => {
-    setLoadingTows(true);
+  const cruzar = async () => {
+    setLoading(true);
+    setFailed(false);
     try {
       const res = await api.post(`/projects/${id}/modules/swap/tows`, { campos });
       setTows(res.data.estrategias);
+      toast.show({ kind: 'info', text: 'Matriz cruzada (demonstração).' });
     } catch (e) {
       console.error(e);
-      alert('Erro ao cruzar matriz TOWS');
+      setFailed(true);
     } finally {
-      setLoadingTows(false);
+      setLoading(false);
     }
   };
 
   return (
     <ModuleLayout
       projectId={id!}
-      moduleId={moduloId}
-      moduleName="Avaliação Estratégica"
-      icon="⊕"
-      color="#FF4D6D"
+      moduleId="swot"
+      moduleName="Avaliação estratégica"
       framework="Análise FOFA → Matriz TOWS"
-      bannerText="A FOFA sozinha é inventário. O valor está no cruzamento: como usar forças para capturar oportunidades e como corrigir fraquezas antes que as ameaças as explorem."
-      prevModule={{ id: 'ideario', name: 'Ideário Estratégico' }}
-      nextModule={{ id: 'inovacao', name: 'Gestão da Inovação' }}
+      bannerText="A FOFA sozinha é só um inventário. O valor está no cruzamento: como usar as forças para aproveitar as oportunidades e como corrigir as fraquezas antes que as ameaças as explorem."
     >
       <SwotGrid>
         <Field
-          label="Forças (interno, positivo)"
-          hint="O que você faz melhor que os concorrentes? Pré-requisito de mercado não é força."
-          rows={4}
+          label="O que você faz melhor do que os concorrentes?"
+          hint="Força: algo seu, positivo. Exigência básica do mercado não é força."
           value={campos.forcas || ''}
-          onChange={(val) => handleUpdate('forcas', val)}
-          onSocraticAi={() => handleSocratic('forcas')}
+          onChange={(v) => set('forcas', v)}
         />
         <Field
-          label="Fraquezas (interno, negativo)"
-          hint="O que impede diretamente a entrega da oferta de valor?"
-          rows={4}
+          label="O que atrapalha você a entregar a sua oferta?"
+          hint="Fraqueza: algo seu, negativo."
           value={campos.fraquezas || ''}
-          onChange={(val) => handleUpdate('fraquezas', val)}
-          onSocraticAi={() => handleSocratic('fraquezas')}
+          onChange={(v) => set('fraquezas', v)}
         />
         <Field
-          label="Oportunidades (externo, positivo)"
-          hint="Mudanças no ambiente que você pode capturar."
-          rows={4}
+          label="Que mudança de fora você pode aproveitar?"
+          hint="Oportunidade: algo externo, positivo."
           value={campos.oportunidades || ''}
-          onChange={(val) => handleUpdate('oportunidades', val)}
-          onSocraticAi={() => handleSocratic('oportunidades')}
+          onChange={(v) => set('oportunidades', v)}
         />
         <Field
-          label="Ameaças (externo, negativo)"
-          hint="O que pode inviabilizar o negócio e não está sob seu controle."
-          rows={4}
+          label="O que de fora pode inviabilizar o projeto?"
+          hint="Ameaça: algo externo, negativo, que você não controla."
           value={campos.ameacas || ''}
-          onChange={(val) => handleUpdate('ameacas', val)}
-          onSocraticAi={() => handleSocratic('ameacas')}
+          onChange={(v) => set('ameacas', v)}
         />
       </SwotGrid>
 
-      <div style={{ marginTop: '32px', borderTop: '1px solid var(--border-1)', paddingTop: '24px' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-          <h3 style={{ margin: 0, color: '#FF4D6D' }}>Cruzamento TOWS</h3>
-          <Button className="primary" onClick={handleCruzar} disabled={loadingTows}>
-            {loadingTows ? 'Cruzando...' : '◈ Cruzar FOFA'}
-          </Button>
+      <section className="module__section" aria-labelledby="tows-title">
+        <div className="module__section-head">
+          <h2 id="tows-title">Cruzar a matriz FOFA</h2>
+          <div className="cluster">
+            <Button onClick={cruzar} disabled={loading}>{loading ? 'Cruzando a matriz…' : 'Cruzar a matriz'}</Button>
+            <Badge variant="demo" title="O texto devolvido é um exemplo fixo, igual para todos os projetos.">Demonstração</Badge>
+          </div>
         </div>
-
+        {failed && (
+          <Notice title="Não foi possível cruzar a matriz." action={<Button size="sm" onClick={cruzar}>Tentar de novo</Button>}>
+            A conexão pode ter caído. Suas respostas continuam salvas.
+          </Notice>
+        )}
         {tows && (
-          <div style={{ 
-            display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px',
-            backgroundColor: 'rgba(255, 77, 109, 0.05)',
-            padding: '16px',
-            border: '1px solid rgba(255, 77, 109, 0.2)',
-            clipPath: 'polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px)'
-          }}>
-            <div>
-              <strong style={{ display: 'block', fontSize: '10px', color: '#FF4D6D', marginBottom: '4px' }}>Estratégia FO (Forças + Oportunidades)</strong>
-              <div style={{ fontSize: '12px' }}>{tows.fo}</div>
+          <div className="demo-box">
+            <div className="demo-box__head">
+              <Badge variant="demo">Demonstração</Badge>
+              <p className="muted">Texto de exemplo, igual para todos os projetos. O cruzamento de verdade ainda não existe.</p>
             </div>
-            <div>
-              <strong style={{ display: 'block', fontSize: '10px', color: '#FF4D6D', marginBottom: '4px' }}>Estratégia FA (Forças + Ameaças)</strong>
-              <div style={{ fontSize: '12px' }}>{tows.fa}</div>
-            </div>
-            <div>
-              <strong style={{ display: 'block', fontSize: '10px', color: '#FF4D6D', marginBottom: '4px' }}>Estratégia DO (Fraquezas + Oportunidades)</strong>
-              <div style={{ fontSize: '12px' }}>{tows.do}</div>
-            </div>
-            <div>
-              <strong style={{ display: 'block', fontSize: '10px', color: '#FF4D6D', marginBottom: '4px' }}>Estratégia DA (Fraquezas + Ameaças)</strong>
-              <div style={{ fontSize: '12px' }}>{tows.da}</div>
+            <div className="grid-2">
+              {TOWS_LABELS.map(([k, label]) => (
+                <div key={k}>
+                  <h3>{label}</h3>
+                  <p>{tows[k]}</p>
+                </div>
+              ))}
             </div>
           </div>
         )}
-      </div>
+      </section>
     </ModuleLayout>
   );
 }

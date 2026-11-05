@@ -1,120 +1,95 @@
-import { useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import { ModuleLayout } from '../../components/ModuleLayout';
 import { Field } from '../../components/Field';
-import { useProjectStore } from '../../store/useProjectStore';
+import { Badge } from '../../components/Badge';
+import { useModule } from '../../lib/useModule';
+
+/**
+ * Primeiro número que aparece no texto, no formato brasileiro: "4.000" é quatro mil,
+ * "1.500,50" é mil e quinhentos e cinquenta centavos, "2,5" é dois e meio. 0 se não houver número.
+ */
+const firstNumber = (text: unknown) => {
+  if (typeof text !== 'string') return 0;
+  const m = text.match(/\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:,\d+)?/);
+  if (!m) return 0;
+  return parseFloat(m[0].replace(/\./g, '').replace(',', '.'));
+};
+
+const nf = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 });
+const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
 
 export function Kpis() {
   const { id } = useParams<{ id: string }>();
-  const store = useProjectStore();
-  const moduloId = 'kpi';
+  const { campos, set } = useModule('kpi', 4);
 
-  const storeProjectId = store.projectId;
-  const loadProject = store.loadProject;
-  const loadError = store.loadError;
+  const inv = firstNumber(campos.investimentos);
+  const fatur = firstNumber(campos.faturamento);
+  const lucro = firstNumber(campos.lucro);
+  const custos = firstNumber(campos.custos);
 
-  useEffect(() => {
-    if (id && storeProjectId !== id && !loadError) {
-      loadProject(id);
-    }
-  }, [id, storeProjectId, loadProject, loadError]);
+  // Se a resposta de margem tem "%", o número é a margem; senão, é o lucro em reais por mês.
+  const emPercentual = typeof campos.lucro === 'string' && campos.lucro.includes('%');
+  const razao = emPercentual ? lucro / 100 : fatur > 0 ? lucro / fatur : 0; // margem como fração
+  const lucroMensal = emPercentual ? fatur * razao : lucro;
 
-  const campos = store.modules[moduloId]?.campos || {};
-
-  const handleUpdate = (field: string, value: string) => {
-    store.updateField(moduloId, field, value, 4);
-  };
-
-  const handleSocratic = (field: string) => {
-    alert(`Mock Socrática para o campo: ${field}`);
-  };
-
-  const extractNumber = (text: string) => {
-    if (!text) return 0;
-    const match = text.match(/\d+(\.\d+)?/);
-    return match ? parseFloat(match[0]) : 0;
-  };
-
-  const inv = extractNumber(campos.investimentos);
-  const fatur = extractNumber(campos.faturamento);
-  const lucro = extractNumber(campos.lucro);
-  const custosFixos = extractNumber(campos.custos); // Simplificando
-
-  const margem = fatur > 0 ? ((lucro / fatur) * 100).toFixed(2) : '0.00';
-  const payback = lucro > 0 ? (inv / lucro).toFixed(1) : '∞';
-  const pe = lucro > 0 ? (custosFixos / (lucro / fatur)).toFixed(0) : '0';
-
+  // Estimativas a partir do PRIMEIRO número de cada campo de texto. Só aparecem quando dá para calcular.
+  const margem = razao > 0 ? `${nf.format(razao * 100)}%` : '—';
+  const payback = lucroMensal > 0 && inv > 0 ? `${nf.format(inv / lucroMensal)} meses` : '—';
+  const equilibrio = razao > 0 && custos > 0 ? brl.format(custos / razao) : '—';
   const showPanel = inv > 0 || fatur > 0 || lucro > 0;
 
   return (
     <ModuleLayout
       projectId={id!}
-      moduleId={moduloId}
-      moduleName="KPIs"
-      icon="▣"
-      color="#FFD166"
+      moduleId="kpi"
+      moduleName="Indicadores-chave"
       framework="Unit Economics + Ponto de Equilíbrio"
-      bannerText="Métrica de vaidade sobe sempre e não informa decisão. Métrica acionável muda de acordo com o que você faz. Prefira as segundas."
-      prevModule={{ id: 'gerenciais', name: 'Ações Gerenciais' }}
-      nextModule={{ id: 'canvas', name: 'Pitch do Modelo' }}
+      bannerText="Métrica de vaidade sobe sempre e não ajuda a decidir. Métrica acionável muda conforme o que você faz. Prefira as segundas."
     >
       <Field
-        label="Investimentos"
-        hint="Capital necessário e em que será aplicado. Cotações reais, não estimativas otimistas."
+        label="Quanto dinheiro você precisa para começar e em quê?"
+        hint="Use preços de cotação reais, não estimativas otimistas."
         rows={3}
         value={campos.investimentos || ''}
-        onChange={(val) => handleUpdate('investimentos', val)}
-        onSocraticAi={() => handleSocratic('investimentos')}
+        onChange={(v) => set('investimentos', v)}
       />
       <Field
-        label="Estrutura de Custos"
-        hint="Separe fixos de variáveis. Qual o custo por unidade entregue?"
+        label="Quais são os seus custos?"
+        hint="Separe os fixos dos variáveis e diga quanto custa cada unidade entregue."
         rows={3}
         value={campos.custos || ''}
-        onChange={(val) => handleUpdate('custos', val)}
-        onSocraticAi={() => handleSocratic('custos')}
+        onChange={(v) => set('custos', v)}
       />
       <Field
-        label="Faturamento Projetado"
-        hint="Projeção com a premissa explícita. De onde vem o número de vendas?"
+        label="Quanto você espera faturar por mês?"
+        hint="Explique de onde vem o número de vendas."
         rows={3}
         value={campos.faturamento || ''}
-        onChange={(val) => handleUpdate('faturamento', val)}
-        onSocraticAi={() => handleSocratic('faturamento')}
+        onChange={(v) => set('faturamento', v)}
       />
       <Field
-        label="Margem e Lucro"
-        hint="Margem de contribuição, ponto de equilíbrio e prazo de payback."
+        label="Que margem de lucro você espera?"
+        hint="Pode incluir o ponto de equilíbrio e em quanto tempo o investimento volta."
         rows={3}
         value={campos.lucro || ''}
-        onChange={(val) => handleUpdate('lucro', val)}
-        onSocraticAi={() => handleSocratic('lucro')}
+        onChange={(v) => set('lucro', v)}
       />
 
       {showPanel && (
-        <div style={{
-          marginTop: '32px',
-          padding: '24px',
-          backgroundColor: 'rgba(255, 209, 102, 0.05)',
-          border: '1px solid rgba(255, 209, 102, 0.2)',
-          clipPath: 'polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px)'
-        }}>
-          <h3 style={{ margin: '0 0 16px 0', color: '#FFD166' }}>Cálculos Automáticos</h3>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '16px' }}>
-            <div>
-              <div style={{ fontSize: '10px', textTransform: 'uppercase', color: 'var(--text-3)' }}>Margem de Contrib.</div>
-              <div style={{ fontSize: '24px', fontWeight: 'bold', color: '#FFD166' }}>{margem}%</div>
-            </div>
-            <div>
-              <div style={{ fontSize: '10px', textTransform: 'uppercase', color: 'var(--text-3)' }}>Ponto Equilíbrio (R$)</div>
-              <div style={{ fontSize: '24px', fontWeight: 'bold', color: '#FFD166' }}>{pe}</div>
-            </div>
-            <div>
-              <div style={{ fontSize: '10px', textTransform: 'uppercase', color: 'var(--text-3)' }}>Payback Estimado</div>
-              <div style={{ fontSize: '24px', fontWeight: 'bold', color: '#FFD166' }}>{payback} meses</div>
-            </div>
+        <section className="module__section" aria-labelledby="kpi-calc">
+          <div className="module__section-head">
+            <h2 id="kpi-calc">Estimativas a partir do que você escreveu</h2>
+            <Badge variant="info">Estimativa</Badge>
           </div>
-        </div>
+          <p className="muted">
+            O painel usa o primeiro número de cada resposta acima. Se uma resposta tem vários números, confira o cálculo à mão.
+          </p>
+          <div className="kpis">
+            <div className="kpi"><span className="kpi__label">Margem</span><span className="kpi__value">{margem}</span></div>
+            <div className="kpi"><span className="kpi__label">Ponto de equilíbrio</span><span className="kpi__value">{equilibrio}</span></div>
+            <div className="kpi"><span className="kpi__label">Prazo para recuperar o investimento</span><span className="kpi__value">{payback}</span></div>
+          </div>
+        </section>
       )}
     </ModuleLayout>
   );

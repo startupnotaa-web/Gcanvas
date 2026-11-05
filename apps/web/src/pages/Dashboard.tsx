@@ -1,87 +1,82 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
+import { Plus } from 'lucide-react';
 import { api } from '../lib/api';
 import { routes } from '../lib/routes';
-import { Plus } from 'lucide-react';
-import { Card } from '../components/Card';
-import { Button } from '../components/Button';
+import { useAuthStore } from '../store/authStore';
+import { buttonClass, Button } from '../components/Button';
 import { HexLoader } from '../components/HexLoader';
 import { EmptyState } from '../components/EmptyState';
-import { ProgressHex } from '../components/ProgressHex';
+import { Notice } from '../components/Notice';
+import { PageLayout } from '../components/PageLayout';
+import { ProjectCard, type ProjectSummary } from '../components/ProjectCard';
 
-interface Project {
-  id: string;
-  nome: string;
-  setor: string;
-  estagio: string;
-  descricao?: string;
-  updated_at: string;
-}
+const RECENT = 6;
 
+/** Início: os projetos mais recentes. A lista completa, com filtros, fica em Projetos. */
 export function Dashboard() {
-  const [projects, setProjects] = useState<Project[]>([]);
+  const [projects, setProjects] = useState<ProjectSummary[]>([]);
   const [loading, setLoading] = useState(true);
-  const navigate = useNavigate();
+  const [failed, setFailed] = useState(false);
+  const nome = useAuthStore((s) => s.user?.nome);
 
-  useEffect(() => {
-    api.get('/projects')
-      .then(res => setProjects(res.data))
-      .catch(console.error)
+  const load = () => {
+    setLoading(true);
+    setFailed(false);
+    api
+      .get('/projects')
+      .then((res) => setProjects(res.data))
+      .catch(() => setFailed(true))
       .finally(() => setLoading(false));
-  }, []);
+  };
+  useEffect(load, []);
 
-  if (loading) {
-    return (
-      <div style={{ display: 'flex', justifyContent: 'center', padding: '64px' }}>
-        <HexLoader size={48} />
-      </div>
-    );
-  }
+  const create = (
+    <Link to={routes.novoProjeto()} className={buttonClass('primary')}>
+      <Plus size={18} aria-hidden="true" /> Criar projeto
+    </Link>
+  );
 
   return (
-    <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '32px' }}>
-        <div>
-          <div className="terminal-header">G-CANVAS :: DASHBOARD</div>
-          <h2>Meus Projetos</h2>
-        </div>
-        <Button variant="primary" onClick={() => navigate(routes.novoProjeto())} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <Plus size={14} /> NOVO PROJETO
-        </Button>
-      </div>
-
-      {projects.length === 0 ? (
-        <EmptyState 
-          title="Nenhum projeto encontrado"
-          description="Que tal começar um agora e dar vida à sua ideia?"
-          action={
-            <Button variant="primary" onClick={() => navigate(routes.novoProjeto())}>
-              CRIAR PRIMEIRO PROJETO
-            </Button>
-          }
+    <PageLayout
+      title={nome ? `Olá, ${nome.split(' ')[0]}` : 'Seus projetos'}
+      lede="Continue de onde parou ou comece um projeto novo."
+      actions={projects.length > 0 ? create : undefined}
+    >
+      {loading && (
+        <p role="status" className="muted">
+          <HexLoader size={20} label="Carregando seus projetos…" /> Carregando seus projetos…
+        </p>
+      )}
+      {failed && (
+        <Notice title="Não foi possível carregar seus projetos." action={<Button onClick={load}>Tentar de novo</Button>}>
+          A conexão pode ter caído. Seus projetos continuam salvos.
+        </Notice>
+      )}
+      {!loading && !failed && projects.length === 0 && (
+        <EmptyState
+          title="Nenhum projeto ainda"
+          description="Crie o primeiro e comece pelo quadro G-Canvas."
+          action={create}
         />
-      ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '16px' }}>
-          {projects.map(project => (
-            <Link key={project.id} to={routes.canvasBase(project.id)} style={{ display: 'block', textDecoration: 'none' }}>
-              <Card style={{ position: 'relative' }}>
-                <h3 style={{ marginBottom: '8px', color: 'var(--text-1)', paddingRight: '48px' }}>{project.nome}</h3>
-                <p style={{ fontSize: '12px', lineHeight: 1.5, color: 'var(--text-2)', marginBottom: '24px', flex: 1 }}>
-                  {project.descricao || 'Sem descrição.'}
-                </p>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <p style={{ fontSize: '10px', color: 'var(--text-3)' }}>
-                    Atualizado em {new Date(project.updated_at).toLocaleDateString()}
-                  </p>
-                </div>
-                <div style={{ position: 'absolute', top: '16px', right: '16px' }}>
-                  <ProgressHex progress={0} size={40} />
-                </div>
-              </Card>
-            </Link>
-          ))}
+      )}
+      {!loading && projects.length > 0 && (
+        <div className="stack">
+          <h2>Projetos recentes</h2>
+          <ul className="cards-grid">
+            {projects.slice(0, RECENT).map((p) => (
+              <li key={p.id}>
+                <ProjectCard project={p} />
+              </li>
+            ))}
+          </ul>
+          {projects.length > RECENT && (
+            <p>
+              <Link to={routes.projetos()}>Ver todos os <span className="num">{projects.length}</span> projetos</Link>
+            </p>
+          )}
         </div>
       )}
-    </div>
+    </PageLayout>
   );
 }

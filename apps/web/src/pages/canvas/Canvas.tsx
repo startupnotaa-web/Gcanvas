@@ -1,109 +1,103 @@
-import { useEffect, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { Sparkles } from 'lucide-react';
 import { routes } from '../../lib/routes';
+import { findItem } from '../../lib/journey';
 import { ModuleLayout } from '../../components/ModuleLayout';
 import { useProjectStore } from '../../store/useProjectStore';
-import { Button } from '../../components/Button';
+import { Button, buttonClass } from '../../components/Button';
+import { Badge, StatusBadge, statusFromPct } from '../../components/Badge';
+import { Notice } from '../../components/Notice';
+import { ProgressBar } from '../../components/ProgressHex';
+import { useToast } from '../../components/Toast';
 import { api } from '../../lib/api';
-import { Card } from '../../components/Card';
-import { ProgressHex } from '../../components/ProgressHex';
+
+const SUMMARY = ['ideacao', 'ideario', 'swot', 'inovacao', 'gerenciais', 'kpi'];
+
+/** Primeiro campo preenchido do módulo, cortado em 80 caracteres. */
+function excerpt(campos?: Record<string, unknown>) {
+  const first = campos && Object.values(campos).find((v) => typeof v === 'string' && v.trim());
+  if (typeof first !== 'string') return 'Nada preenchido ainda.';
+  return first.length > 80 ? `${first.slice(0, 80)}…` : first;
+}
 
 export function Canvas() {
   const { id } = useParams<{ id: string }>();
-  const navigate = useNavigate();
-  const store = useProjectStore();
-  const moduloId = 'canvas';
+  const modules = useProjectStore((s) => s.modules);
+  const toast = useToast();
   const [sintese, setSintese] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-
-  const storeProjectId = store.projectId;
-  const loadProject = store.loadProject;
-  const loadError = store.loadError;
-
-  useEffect(() => {
-    if (id && storeProjectId !== id && !loadError) {
-      loadProject(id);
-    }
-  }, [id, storeProjectId, loadProject, loadError]);
+  const [failed, setFailed] = useState(false);
 
   const handleSintese = async () => {
     setLoading(true);
+    setFailed(false);
     try {
-      const res = await api.post(`/projects/${id}/modules/canvas/sintese`, { modules: store.modules });
+      const res = await api.post(`/projects/${id}/modules/canvas/sintese`, { modules });
       setSintese(res.data.sintese);
+      toast.show({ kind: 'info', text: 'Síntese gerada (demonstração).' });
     } catch (e) {
       console.error(e);
-      alert('Erro ao gerar síntese');
+      setFailed(true);
     } finally {
       setLoading(false);
     }
   };
 
-  const getModuleSummary = (key: string, name: string) => {
-    const mod = store.modules[key];
-    const pct = mod?.pct_completo || 0;
-    
-    // Pegar o primeiro campo não vazio como trecho
-    const firstKey = mod?.campos ? Object.keys(mod.campos).find(k => mod.campos[k]) : null;
-    const trecho = firstKey ? mod.campos[firstKey].substring(0, 50) + '...' : 'Sem dados preenchidos';
-
-    return (
-      <Card key={key} style={{ 
-        display: 'flex', flexDirection: 'column', gap: '8px', 
-        borderColor: pct < 100 ? 'var(--border-2)' : 'var(--border-1)',
-        cursor: 'pointer'
-      }} onClick={() => navigate(routes.canvas(id!, key))}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <h4 style={{ margin: 0, fontSize: '14px', color: pct < 100 ? 'var(--text-2)' : 'inherit' }}>{name}</h4>
-          <ProgressHex progress={pct} color={pct < 100 ? 'var(--text-2)' : 'var(--text-1)'} size={32} />
-        </div>
-        <div style={{ fontSize: '11px', color: 'var(--text-3)' }}>
-          {trecho}
-        </div>
-        {pct < 100 && (
-          <div style={{ fontSize: '10px', color: 'var(--text-2)', textTransform: 'uppercase', marginTop: 'auto' }}>
-            Incompleto — Clique para preencher
-          </div>
-        )}
-      </Card>
-    );
-  };
-
   return (
     <ModuleLayout
       projectId={id!}
-      moduleId={moduloId}
-      moduleName="Pitch do Modelo"
-      icon="◉"
-      color="#00FFB2"
+      moduleId="canvas"
+      moduleName="Descrição do negócio"
       framework="Síntese integrada"
-      bannerText="Este módulo não tem campos livres. Ele consolida os 6 anteriores em uma visão única e testa a coerência do conjunto."
-      prevModule={{ id: 'kpi', name: 'KPIs' }}
+      bannerText="Este módulo não tem campos para preencher. Ele reúne os seis módulos anteriores numa visão só, para você conferir se as respostas combinam entre si."
     >
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '16px', marginBottom: '32px' }}>
-        {getModuleSummary('ideacao', 'Ideação')}
-        {getModuleSummary('ideario', 'Ideário Estratégico')}
-        {getModuleSummary('swot', 'Avaliação Estratégica')}
-        {getModuleSummary('inovacao', 'Gestão da Inovação')}
-        {getModuleSummary('gerenciais', 'Ações Gerenciais')}
-        {getModuleSummary('kpi', 'KPIs')}
-      </div>
+      <ul className="summary-grid" aria-label="Resumo dos módulos">
+        {SUMMARY.map((key) => {
+          const item = findItem(key)!;
+          const mod = modules[key];
+          const pct = mod?.pct_completo || 0;
+          return (
+            <li key={key}>
+              <Link to={routes.canvas(id!, key)} className="summary-card">
+                <span className="summary-card__head">
+                  {item.name}
+                  <StatusBadge status={statusFromPct(pct)} />
+                </span>
+                <span className="summary-card__text">{excerpt(mod?.campos)}</span>
+                <ProgressBar value={pct} label={`${item.name}: ${pct}%`} />
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
 
-      <div style={{ display: 'flex', gap: '16px', marginBottom: '24px' }}>
-        <Button className="primary" onClick={handleSintese} disabled={loading}>
-          {loading ? 'Gerando...' : '◈ Gerar Síntese'}
-        </Button>
-        <Button className="ghost" onClick={() => navigate(routes.diagnostico(id!))}>
-          ⚡ Rodar Diagnóstico
-        </Button>
-      </div>
-
-      {sintese && (
-        <Card style={{ backgroundColor: 'var(--su)', borderColor: 'var(--border-1)' }} className="border-brand">
-          <h3 style={{ margin: '0 0 16px 0', color: 'var(--text-1)' }}>Pitch do Modelo de Negócio</h3>
-          <p style={{ lineHeight: '1.6', fontSize: '14px' }}>{sintese}</p>
-        </Card>
-      )}
+      <section className="module__section" aria-labelledby="sintese-title">
+        <div className="module__section-head">
+          <h2 id="sintese-title">Síntese do modelo de negócio</h2>
+          <div className="cluster">
+            <Button onClick={handleSintese} disabled={loading}>
+              <Sparkles size={16} aria-hidden="true" /> {loading ? 'Gerando síntese…' : 'Gerar síntese'}
+            </Button>
+            <Badge variant="demo" title="O texto devolvido é um exemplo fixo, igual para todos os projetos.">Demonstração</Badge>
+            <Link to={routes.diagnostico(id!)} className={buttonClass('ghost')}>Gerar diagnóstico</Link>
+          </div>
+        </div>
+        {failed && (
+          <Notice title="Não foi possível gerar a síntese." action={<Button size="sm" onClick={handleSintese}>Tentar de novo</Button>}>
+            A conexão pode ter caído. Seus módulos continuam salvos.
+          </Notice>
+        )}
+        {sintese && (
+          <div className="demo-box">
+            <div className="demo-box__head">
+              <Badge variant="demo">Demonstração</Badge>
+              <p className="muted">Texto de exemplo, igual para todos os projetos. A síntese de verdade ainda não existe.</p>
+            </div>
+            <p>{sintese}</p>
+          </div>
+        )}
+      </section>
     </ModuleLayout>
   );
 }
