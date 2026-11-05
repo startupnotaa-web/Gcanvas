@@ -1,74 +1,77 @@
+import { useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { useProjectStore } from '../../store/useProjectStore';
 import { ModuleLayout } from '../../components/ModuleLayout';
-import { GutMatrix } from '../../components/GutMatrix';
-import { api } from '../../lib/api';
 import { Field } from '../../components/Field';
+import { GutMatrix } from '../../components/GutMatrix';
+import { ConfirmDialog } from '../../components/ConfirmDialog';
+import { useToast } from '../../components/Toast';
+import { useModule } from '../../lib/useModule';
+import { api } from '../../lib/api';
 
 export function Riscos() {
   const { id } = useParams<{ id: string }>();
-  const { modules, updateField } = useProjectStore();
+  const { campos, set } = useModule('pn_risco', 3);
+  const toast = useToast();
+  const [asking, setAsking] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const partes = [campos.riscos_gut, campos.mitigacao, campos.contingencia].filter((v) => typeof v === 'string' && v.trim()).length;
 
-  const moduloId = 'pn_risco';
-  const data = modules[moduloId]?.campos || {};
-
-  const handleFieldChange = (field: string, value: string) => {
-    updateField(moduloId, field, value, 5);
-  };
-
-  const handleSocratic = async (field: string) => {
-    const res = await api.post(`/projects/${id}/modules/socratic`, { modulo: moduloId, field });
-    handleFieldChange(field, data[field] ? `${data[field]}\n\n${res.data.suggestion}` : res.data.suggestion);
-  };
-
-  const handleAutoIdentify = async () => {
-    const res = await api.post(`/projects/${id}/modules/pn_risco/identify`);
-    
-    let existingRisks = [];
+  // O backend devolve 3 riscos FIXOS (iguais para todos os projetos): demonstração, só entram depois de confirmar.
+  const adicionarExemplos = async () => {
+    setBusy(true);
     try {
-      if (data['riscos_gut']) existingRisks = JSON.parse(data['riscos_gut']);
-    } catch(e) {}
-
-    // Adds unique IDs to identified risks
-    const newRisks = res.data.riscos.map((r: any) => ({
-      ...r,
-      id: Math.random().toString(36).substring(7)
-    }));
-
-    handleFieldChange('riscos_gut', JSON.stringify([...existingRisks, ...newRisks]));
+      const res = await api.post(`/projects/${id}/modules/pn_risco/identify`);
+      let existentes: unknown[] = [];
+      try {
+        if (campos.riscos_gut) existentes = JSON.parse(campos.riscos_gut);
+      } catch {
+        existentes = [];
+      }
+      const novos = res.data.riscos.map((r: object) => ({ ...r, id: Math.random().toString(36).substring(7) }));
+      set('riscos_gut', JSON.stringify([...existentes, ...novos]));
+      toast.show({ kind: 'info', text: `${novos.length} riscos de exemplo adicionados à matriz.` });
+      setAsking(false);
+    } catch {
+      toast.show({ kind: 'error', text: 'Não foi possível adicionar os riscos de exemplo. A conexão caiu; tente de novo.' });
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
     <ModuleLayout
       projectId={id!}
-      moduleId={moduloId}
-      moduleName="Análise de Riscos"
-      icon="⑪"
-      color="#FF0055"
+      moduleId="pn_risco"
+      moduleName="Análise de riscos"
       framework="Matriz GUT"
-      bannerText="A gestão de riscos é o que separa um plano realista de uma ilusão otimista. Mapeie o que pode dar errado e priorize pela Gravidade, Urgência e Tendência (Matriz GUT)."
+      bannerText="Um plano realista olha para o que pode dar errado. Liste os riscos e priorize pela gravidade, urgência e tendência de piorar (matriz GUT)."
       basePath="pn"
-      prevModule={{ id: 'pn_financeiro', name: 'Financeiro' }}
+      progressText={<><span className="num">{partes}</span> de <span className="num">3</span> partes preenchidas</>}
     >
-      <GutMatrix
-        value={data['riscos_gut'] || ''}
-        onChange={(val) => handleFieldChange('riscos_gut', val)}
-        onAutoIdentify={handleAutoIdentify}
-      />
+      <GutMatrix value={campos.riscos_gut || ''} onChange={(v) => set('riscos_gut', v === '[]' ? '' : v)} onAutoIdentify={() => setAsking(true)} />
 
       <Field
-        label="Planos de Mitigação (Prevenção)"
-        hint="Quais são as ações para evitar que os principais riscos da matriz acima aconteçam?"
-        value={data['mitigacao'] || ''}
-        onChange={(val) => handleFieldChange('mitigacao', val)}
-        onSocraticAi={() => handleSocratic('mitigacao')}
+        label="O que você vai fazer para evitar os principais riscos?"
+        hint="São os planos de prevenção para os riscos mais altos da matriz."
+        value={campos.mitigacao || ''}
+        onChange={(v) => set('mitigacao', v)}
       />
       <Field
-        label="Planos de Contingência (Plano B)"
-        hint="Se o risco se concretizar, qual é a ação imediata para reduzir o dano?"
-        value={data['contingencia'] || ''}
-        onChange={(val) => handleFieldChange('contingencia', val)}
-        onSocraticAi={() => handleSocratic('contingencia')}
+        label="Se um risco acontecer, qual é o plano B?"
+        hint="Descreva a ação imediata para reduzir o dano."
+        value={campos.contingencia || ''}
+        onChange={(v) => set('contingencia', v)}
+      />
+
+      <ConfirmDialog
+        open={asking}
+        title="Adicionar 3 riscos de exemplo?"
+        text="É uma demonstração: os riscos são os mesmos para todos os projetos e entram na sua matriz. Você pode removê-los depois."
+        confirmLabel="Adicionar riscos de exemplo"
+        cancelLabel="Cancelar"
+        busy={busy}
+        onConfirm={adicionarExemplos}
+        onCancel={() => setAsking(false)}
       />
     </ModuleLayout>
   );

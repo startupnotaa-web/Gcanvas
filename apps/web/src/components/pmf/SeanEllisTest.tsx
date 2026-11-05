@@ -1,5 +1,7 @@
+import { CheckCircle2, AlertTriangle } from 'lucide-react';
 import { NumberField } from '../NumberField';
 import { ProgressHex } from '../ProgressHex';
+import { Notice } from '../Notice';
 
 export interface SeanEllisData {
   muito: number;
@@ -12,53 +14,38 @@ interface Props {
   onChange: (data: SeanEllisData) => void;
 }
 
+const REFERENCIA = 40;
+const AMOSTRA_MINIMA = 40;
+
+/** Teste de Sean Ellis: % de quem ficaria "muito desapontado" se o produto sumisse. Referência do teste: 40%. */
 export function SeanEllisTest({ data, onChange }: Props) {
   const total = data.muito + data.pouco + data.nada;
   const score = total > 0 ? (data.muito / total) * 100 : 0;
-  
-  let color = 'var(--text-3)';
-  if (score > 0) {
-    if (score >= 40) color = '#00FFB2';
-    else color = '#FF4D6D';
-  } else {
-    color = '#ff4a4a';
-  }
-
-  const handleChange = (field: keyof SeanEllisData) => (val: number) => {
-    onChange({ ...data, [field]: val });
-  };
+  const set = (field: keyof SeanEllisData) => (val: number) => onChange({ ...data, [field]: val });
 
   return (
-    <div style={{ display: 'flex', gap: '24px', alignItems: 'center' }}>
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '16px' }}>
-        <NumberField 
-          label="Muito Desapontado" 
-          hint="Responderam que ficariam muito desapontados se não pudessem mais usar"
-          value={data.muito} 
-          onChange={handleChange('muito')} 
-        />
-        <NumberField 
-          label="Um Pouco Desapontado" 
-          value={data.pouco} 
-          onChange={handleChange('pouco')} 
-        />
-        <NumberField 
-          label="Nada Desapontado" 
-          value={data.nada} 
-          onChange={handleChange('nada')} 
-        />
-        {total > 0 && total < 40 && (
-          <div style={{ fontSize: '11px', color: '#f5a623', marginTop: '-8px' }}>
-            ⚠️ Amostra pequena ({total} respostas). O ideal são pelo menos 40 respostas de usuários ativos.
-          </div>
-        )}
+    <div className="pmf-block">
+      <div className="pmf-block__inputs">
+        <NumberField label="Quantas pessoas ficariam muito desapontadas?" hint="Se não pudessem mais usar o produto." value={data.muito} onChange={set('muito')} />
+        <NumberField label="Quantas ficariam um pouco desapontadas?" value={data.pouco} onChange={set('pouco')} />
+        <NumberField label="Quantas não ficariam desapontadas?" value={data.nada} onChange={set('nada')} />
       </div>
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '24px', background: 'var(--su)', clipPath: 'polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px)' }}>
-        <ProgressHex progress={score} size={80} color={color} />
-        <div style={{ marginTop: '16px', fontSize: '12px', textAlign: 'center', color: 'var(--text-1)' }}>
-          Sean Ellis Score<br/>
-          <strong style={{ color: 'var(--text-2)' }}>Alvo: &gt; 40%</strong>
-        </div>
+      <div className="pmf-block__result">
+        <ProgressHex progress={score} size={96} />
+        <p className="pmf-block__caption">
+          {total === 0 ? (
+            'Preencha as respostas para ver o resultado.'
+          ) : score >= REFERENCIA ? (
+            <><CheckCircle2 size={16} aria-hidden="true" /> <span className="num">{Math.round(score)}%</span> disseram “muito desapontado”: na referência de {REFERENCIA}% ou acima.</>
+          ) : (
+            <><AlertTriangle size={16} aria-hidden="true" /> <span className="num">{Math.round(score)}%</span> disseram “muito desapontado”: abaixo da referência de {REFERENCIA}%.</>
+          )}
+        </p>
+        {total > 0 && total < AMOSTRA_MINIMA && (
+          <Notice kind="warn" title={`Amostra pequena: ${total} respostas.`}>
+            O ideal são pelo menos {AMOSTRA_MINIMA} respostas de pessoas que usam o produto.
+          </Notice>
+        )}
       </div>
     </div>
   );

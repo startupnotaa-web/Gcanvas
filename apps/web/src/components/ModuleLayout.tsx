@@ -30,6 +30,8 @@ interface ModuleLayoutProps {
   /** Ação de IA do módulo como um todo (hoje é demonstração em todos os módulos que a usam). */
   onSocraticGlobal?: () => void;
   globalActionLabel?: string;
+  /** Substitui "x de N campos preenchidos" quando o total do módulo não é o número de campos desenhados (ex.: PMF tem 3 blocos). */
+  progressText?: React.ReactNode;
   /** Legado: anterior/próximo vêm da jornada. Só valem se o módulo não estiver nela. */
   prevModule?: { id: string; name: string };
   nextModule?: { id: string; name: string };
@@ -57,6 +59,7 @@ export function ModuleLayout({
   bannerText,
   onSocraticGlobal,
   globalActionLabel = 'Gerar com IA',
+  progressText,
   prevModule,
   nextModule,
   basePath = 'canvas',
@@ -184,7 +187,9 @@ export function ModuleLayout({
             </div>
             <div className="module__progress">
               <p>
-                {total > 0 ? (
+                {progressText ? (
+                  progressText
+                ) : total > 0 ? (
                   <>
                     <span className="num">{filled}</span> de <span className="num">{total}</span> campos preenchidos
                   </>

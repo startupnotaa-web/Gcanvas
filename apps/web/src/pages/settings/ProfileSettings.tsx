@@ -1,114 +1,95 @@
 import { useState, useEffect } from 'react';
 import { api } from '../../lib/api';
+import { useAuthStore } from '../../store/authStore';
 import { Button } from '../../components/Button';
+import { FormField } from '../../components/FormField';
 import { HexLoader } from '../../components/HexLoader';
+import { Notice } from '../../components/Notice';
+import { useToast } from '../../components/Toast';
 
+const PERFIL: Record<string, string> = {
+  ESTUDANTE: 'Estudante', EMPREENDEDOR: 'Empreendedor', UNIVERSIDADE: 'Universidade',
+  ESCOLA: 'Escola', MENTOR: 'Mentor', INVESTIDOR: 'Investidor',
+};
+
+/**
+ * Perfil. Nome, e-mail e perfil vêm da sessão e sempre aparecem. Telefone e cargo dependem de
+ * GET/PUT /settings, que hoje respondem 500 na produção (a rota não valida o login); enquanto for
+ * assim, a tela diz isso em vez de mostrar um formulário que parece salvar.
+ */
 export function ProfileSettings() {
+  const user = useAuthStore((s) => s.user);
+  const toast = useToast();
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [formData, setFormData] = useState({
-    nome: '',
-    telefone: '',
-    cargo: '',
-    avatar_url: ''
-  });
+  const [form, setForm] = useState({ nome: '', telefone: '', cargo: '', avatar_url: '' });
 
-  useEffect(() => {
-    const fetchProfile = async () => {
-      try {
-        const { data } = await api.get('/settings');
-        setFormData({
-          nome: data.nome || '',
-          telefone: data.telefone || '',
-          cargo: data.cargo || '',
-          avatar_url: data.avatar_url || ''
-        });
-      } catch (err) {
-        console.error(err);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchProfile();
-  }, []);
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setFormData(prev => ({ ...prev, [e.target.name]: e.target.value }));
-  };
-
-  const handleSave = async () => {
-    setSaving(true);
+  const load = async () => {
+    setLoading(true);
+    setFailed(false);
     try {
-      await api.put('/settings/perfil', formData);
-      // alert or toast success
+      const { data } = await api.get('/settings');
+      setForm({ nome: data.nome || '', telefone: data.telefone || '', cargo: data.cargo || '', avatar_url: data.avatar_url || '' });
     } catch (err) {
       console.error(err);
+      setFailed(true);
+    } finally {
+      setLoading(false);
+    }
+  };
+  useEffect(() => {
+    void load();
+  }, []);
+
+  const handleSave = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
+    try {
+      await api.put('/settings/perfil', form);
+      toast.show({ kind: 'ok', text: 'Perfil salvo.' });
+    } catch (err) {
+      console.error(err);
+      toast.show({ kind: 'error', text: 'Não foi possível salvar o perfil. O servidor recusou o pedido; tente de novo mais tarde.' });
     } finally {
       setSaving(false);
     }
   };
 
-  if (loading) return <HexLoader />;
+  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '24px', maxWidth: '600px' }}>
-      <div>
-        <h2 style={{ fontSize: '20px', fontWeight: 500, color: 'var(--text-1)', marginBottom: '8px' }}>Perfil Pessoal</h2>
-        <p style={{ fontSize: '14px', color: 'var(--text-3)' }}>Gerencie suas informações pessoais e de contato.</p>
-      </div>
+    <div className="stack">
+      <section className="stack stack--sm" aria-labelledby="conta-titulo">
+        <h2 id="conta-titulo">Sua conta</h2>
+        <dl className="dl">
+          <div className="dl-row"><dt>Nome</dt><dd>{user?.nome}</dd></div>
+          <div className="dl-row"><dt>E-mail</dt><dd>{user?.email}</dd></div>
+          <div className="dl-row"><dt>Perfil</dt><dd>{user ? PERFIL[user.perfil] ?? user.perfil : ''}</dd></div>
+        </dl>
+      </section>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-          <label style={{ fontSize: '12px', fontWeight: 500, color: 'var(--text-2)', textTransform: 'uppercase' }}>Nome Completo</label>
-          <input 
-            type="text" 
-            name="nome"
-            value={formData.nome}
-            onChange={handleChange}
-            style={{ 
-              background: 'var(--bg)', border: '1px solid var(--border-1)', 
-              padding: '12px 16px', borderRadius: '8px', color: 'var(--text-1)', outline: 'none' 
-            }} 
-          />
-        </div>
-        
-        <div style={{ display: 'flex', gap: '16px' }}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', flex: 1 }}>
-            <label style={{ fontSize: '12px', fontWeight: 500, color: 'var(--text-2)', textTransform: 'uppercase' }}>Telefone</label>
-            <input 
-              type="text" 
-              name="telefone"
-              value={formData.telefone}
-              onChange={handleChange}
-              placeholder="(00) 00000-0000"
-              style={{ 
-                background: 'var(--bg)', border: '1px solid var(--border-1)', 
-                padding: '12px 16px', borderRadius: '8px', color: 'var(--text-1)', outline: 'none' 
-              }} 
-            />
-          </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', flex: 1 }}>
-            <label style={{ fontSize: '12px', fontWeight: 500, color: 'var(--text-2)', textTransform: 'uppercase' }}>Cargo / Ocupação</label>
-            <input 
-              type="text" 
-              name="cargo"
-              value={formData.cargo}
-              onChange={handleChange}
-              placeholder="Ex: CEO, Founder, Desenvolvedor"
-              style={{ 
-                background: 'var(--bg)', border: '1px solid var(--border-1)', 
-                padding: '12px 16px', borderRadius: '8px', color: 'var(--text-1)', outline: 'none' 
-              }} 
-            />
-          </div>
-        </div>
-      </div>
-
-      <div style={{ marginTop: '24px', display: 'flex', justifyContent: 'flex-end' }}>
-        <Button onClick={handleSave} disabled={saving} variant="primary">
-          {saving ? 'Salvando...' : 'Salvar Alterações'}
-        </Button>
-      </div>
+      <section className="stack stack--sm" aria-labelledby="contato-titulo">
+        <h2 id="contato-titulo">Dados de contato</h2>
+        {loading && (
+          <p role="status" className="muted"><HexLoader size={20} label="Carregando o perfil…" /> Carregando o perfil…</p>
+        )}
+        {failed && (
+          <Notice title="Não foi possível carregar os dados de contato." action={<Button onClick={load}>Tentar de novo</Button>}>
+            O servidor recusou o pedido. Seu nome, e-mail e perfil acima continuam corretos.
+          </Notice>
+        )}
+        {!loading && !failed && (
+          <form className="form form-card" onSubmit={handleSave}>
+            <FormField label="Nome completo">{(a) => <input {...a} name="nome" value={form.nome} onChange={set('nome')} autoComplete="name" />}</FormField>
+            <FormField label="Telefone" hint="Com DDD.">{(a) => <input {...a} name="telefone" value={form.telefone} onChange={set('telefone')} autoComplete="tel" />}</FormField>
+            <FormField label="Qual é o seu cargo ou ocupação?">{(a) => <input {...a} name="cargo" value={form.cargo} onChange={set('cargo')} autoComplete="organization-title" />}</FormField>
+            <div className="form-actions">
+              <Button type="submit" variant="primary" disabled={saving}>{saving ? 'Salvando perfil…' : 'Salvar perfil'}</Button>
+            </div>
+          </form>
+        )}
+      </section>
     </div>
   );
 }

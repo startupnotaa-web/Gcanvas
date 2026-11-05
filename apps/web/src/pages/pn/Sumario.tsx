@@ -1,78 +1,85 @@
+import { useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { useProjectStore } from '../../store/useProjectStore';
 import { ModuleLayout } from '../../components/ModuleLayout';
 import { Field } from '../../components/Field';
+import { ConfirmDialog } from '../../components/ConfirmDialog';
+import { useToast } from '../../components/Toast';
+import { useModule } from '../../lib/useModule';
 import { api } from '../../lib/api';
 
 export function Sumario() {
   const { id } = useParams<{ id: string }>();
-  const { modules, updateField } = useProjectStore();
+  const { campos, set } = useModule('pn_sumario', 5);
+  const toast = useToast();
+  const [asking, setAsking] = useState(false);
+  const [busy, setBusy] = useState(false);
 
-  const moduloId = 'pn_sumario';
-  const data = modules[moduloId]?.campos || {};
-
-  const handleFieldChange = (field: string, value: string) => {
-    updateField(moduloId, field, value, 5);
-  };
-
-  const handleSocratic = async (field: string) => {
-    const res = await api.post(`/projects/${id}/modules/socratic`, { modulo: moduloId, field });
-    handleFieldChange(field, data[field] ? `${data[field]}\n\n${res.data.suggestion}` : res.data.suggestion);
-  };
-
-  const handleGenerateSummary = async () => {
-    const res = await api.post(`/projects/${id}/modules/pn_sumario/generate`);
-    handleFieldChange('resumo', data['resumo'] ? `${data['resumo']}\n\n${res.data.sumario}` : res.data.sumario);
+  // O backend devolve um texto FIXO (igual para todos os projetos): é demonstração, e só entra depois de confirmar.
+  const inserirExemplo = async () => {
+    setBusy(true);
+    try {
+      const res = await api.post(`/projects/${id}/modules/pn_sumario/generate`);
+      set('resumo', campos.resumo ? `${campos.resumo}\n\n${res.data.sumario}` : res.data.sumario);
+      toast.show({ kind: 'info', text: 'Texto de exemplo inserido no resumo.' });
+      setAsking(false);
+    } catch {
+      toast.show({ kind: 'error', text: 'Não foi possível inserir o texto de exemplo. A conexão caiu; tente de novo.' });
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
     <ModuleLayout
       projectId={id!}
-      moduleId={moduloId}
-      moduleName="Sumário Executivo"
-      icon="①"
-      color="#00FFB2"
-      framework="Estrutura Sintética"
-      bannerText="O Sumário Executivo é o cartão de visitas do seu negócio. Ele deve ser escrito por último, resumindo os principais pontos de todos os outros módulos de forma clara e atrativa para investidores."
+      moduleId="pn_sumario"
+      moduleName="Sumário executivo"
+      framework="Estrutura sintética"
+      bannerText="O sumário executivo é o cartão de visitas do plano. Escreva por último, resumindo os outros módulos de forma clara para quem investe."
       basePath="pn"
-      onSocraticGlobal={handleGenerateSummary}
-      nextModule={{ id: 'pn_empresa', name: 'Empresa' }}
+      onSocraticGlobal={() => setAsking(true)}
+      globalActionLabel="Inserir texto de exemplo"
     >
       <Field
-        label="Resumo do Negócio"
-        hint="O que a empresa faz? Qual a sua proposta de valor única?"
-        value={data['resumo'] || ''}
-        onChange={(val) => handleFieldChange('resumo', val)}
-        onSocraticAi={() => handleSocratic('resumo')}
+        label="O que o seu negócio faz?"
+        hint="Diga em poucas frases qual é a sua proposta de valor."
         rows={6}
+        value={campos.resumo || ''}
+        onChange={(v) => set('resumo', v)}
       />
       <Field
-        label="Missão e Visão"
-        hint="Por que a empresa existe e onde quer chegar?"
-        value={data['missao'] || ''}
-        onChange={(val) => handleFieldChange('missao', val)}
-        onSocraticAi={() => handleSocratic('missao')}
+        label="Por que o negócio existe?"
+        hint="Inclua aonde você quer chegar."
+        value={campos.missao || ''}
+        onChange={(v) => set('missao', v)}
       />
       <Field
-        label="Oportunidade e Mercado"
-        hint="Qual problema está resolvendo e o tamanho do mercado?"
-        value={data['oportunidade'] || ''}
-        onChange={(val) => handleFieldChange('oportunidade', val)}
-        onSocraticAi={() => handleSocratic('oportunidade')}
+        label="Que problema você resolve?"
+        hint="Diga também o tamanho do mercado."
+        value={campos.oportunidade || ''}
+        onChange={(v) => set('oportunidade', v)}
       />
       <Field
-        label="Vantagem Competitiva"
-        hint="O que torna a sua solução melhor que as alternativas?"
-        value={data['vantagem'] || ''}
-        onChange={(val) => handleFieldChange('vantagem', val)}
-        onSocraticAi={() => handleSocratic('vantagem')}
+        label="O que torna a sua solução melhor que as alternativas?"
+        value={campos.vantagem || ''}
+        onChange={(v) => set('vantagem', v)}
       />
       <Field
-        label="Necessidade de Capital"
-        hint="Se estiver buscando investimento, de quanto precisa e para quê?"
-        value={data['capital'] || ''}
-        onChange={(val) => handleFieldChange('capital', val)}
-        onSocraticAi={() => handleSocratic('capital')}
+        label="Quanto dinheiro você precisa e para quê?"
+        hint="Se não busca investimento, escreva isso."
+        value={campos.capital || ''}
+        onChange={(v) => set('capital', v)}
+      />
+
+      <ConfirmDialog
+        open={asking}
+        title="Inserir um texto de exemplo no resumo?"
+        text="É uma demonstração: o texto é igual para todos os projetos e será acrescentado ao campo “O que o seu negócio faz?”. Você pode apagá-lo depois."
+        confirmLabel="Inserir texto de exemplo"
+        cancelLabel="Cancelar"
+        busy={busy}
+        onConfirm={inserirExemplo}
+        onCancel={() => setAsking(false)}
       />
     </ModuleLayout>
   );

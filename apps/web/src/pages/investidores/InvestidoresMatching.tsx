@@ -1,9 +1,14 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useId } from 'react';
 import { useParams } from 'react-router-dom';
+import { ExternalLink, ChevronDown, ChevronUp, CheckCircle2 } from 'lucide-react';
 import { api } from '../../lib/api';
-import { ModuleLayout } from '../../components/ModuleLayout';
+import { Badge } from '../../components/Badge';
+import { Button } from '../../components/Button';
+import { EmptyState } from '../../components/EmptyState';
+import { FormField } from '../../components/FormField';
 import { HexLoader } from '../../components/HexLoader';
-import { ExternalLink, CheckCircle2, XCircle, ChevronDown, ChevronUp, Search, Filter } from 'lucide-react';
+import { Notice } from '../../components/Notice';
+import { PageLayout } from '../../components/PageLayout';
 
 interface Investor {
   nome: string;
@@ -17,290 +22,147 @@ interface Investor {
   portfolioDestaque: string[];
   site: string;
   score: number;
-  matches: {
-    estagio: boolean;
-    setor: boolean;
-    ticket: boolean;
-    regiao: boolean;
-  };
+  matches: { estagio: boolean; setor: boolean; ticket: boolean; regiao: boolean };
 }
 
+const brl = (v: number) => {
+  if (!v) return 'varia';
+  if (v >= 1_000_000) return `R$ ${(v / 1_000_000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} mi`;
+  return `R$ ${Math.round(v / 1000).toLocaleString('pt-BR')} mil`;
+};
+const urlSegura = (u?: string) => (u && /^https?:\/\//i.test(u) ? u : undefined);
+
+function Row({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="dl-row">
+      <dt>{label}</dt>
+      <dd>{children}</dd>
+    </div>
+  );
+}
+
+function InvestorCard({ inv }: { inv: Investor }) {
+  const [open, setOpen] = useState(false);
+  const panelId = useId();
+  const site = urlSegura(inv.site);
+  return (
+    <li className="card card--plain investor">
+      <button type="button" className="investor__head" aria-expanded={open} aria-controls={panelId} onClick={() => setOpen((o) => !o)}>
+        <span className="person">
+          <span className="person__initial" aria-hidden="true">{inv.nome.charAt(0)}</span>
+          <span className="person__text">
+            <strong className="investor__name">{inv.nome}</strong>
+            <span className="cluster"><Badge>{inv.tipo}</Badge>{inv.matches.setor && <Badge variant="ok">Atua no seu setor</Badge>}</span>
+          </span>
+        </span>
+        {open ? <ChevronUp size={20} aria-hidden="true" /> : <ChevronDown size={20} aria-hidden="true" />}
+        <span className="sr-only">{open ? 'Recolher detalhes' : 'Ver detalhes'}</span>
+      </button>
+      {open && (
+        <div id={panelId} className="investor__body">
+          <dl className="dl">
+            <Row label="Estágios">{inv.estagios.join(', ')}</Row>
+            <Row label="Setores">{inv.setoresFoco.join(', ')}</Row>
+            <Row label="Cheque">{brl(inv.ticketMin)} a {brl(inv.ticketMax)}</Row>
+            <Row label="Regiões">{inv.regiaoFoco.join(', ')}</Row>
+            <Row label="O que procura">{inv.criterios.join(' · ')}</Row>
+            <Row label="Portfólio">{inv.portfolioDestaque.join(', ')}</Row>
+          </dl>
+          {site && (
+            <a href={site} target="_blank" rel="noopener noreferrer" className="investor__site">
+              Visitar o site <ExternalLink size={14} aria-hidden="true" /><span className="sr-only"> (abre em outra aba)</span>
+            </a>
+          )}
+        </div>
+      )}
+    </li>
+  );
+}
+
+/**
+ * Lista de investidores. É uma lista FIXA de {n} fundos, aceleradoras e órgãos de fomento mantida pelo
+ * G-Canvas (não é atualizada). O backend calcula uma pontuação, mas o critério de estágio nunca bate
+ * ("Ideacao" × "Ideação") e o de valor buscado lê um campo que o painel não grava; por isso a tela
+ * NÃO mostra a pontuação nem esses dois indicadores, só o que é confiável: o setor.
+ */
 export function InvestidoresMatching() {
   const { id } = useParams<{ id: string }>();
   const [investors, setInvestors] = useState<Investor[]>([]);
   const [loading, setLoading] = useState(true);
-  const [expanded, setExpanded] = useState<string | null>(null);
-  
-  const [filterType, setFilterType] = useState<string>('todos');
-  const [searchTerm, setSearchTerm] = useState('');
+  const [failed, setFailed] = useState(false);
+  const [tipo, setTipo] = useState('todos');
+  const [busca, setBusca] = useState('');
 
-  useEffect(() => {
-    loadMatching();
-  }, [id]);
-
-  const loadMatching = async () => {
+  const load = async () => {
     try {
       setLoading(true);
+      setFailed(false);
       const { data } = await api.get(`projects/${id}/investor-matching`);
       setInvestors(data);
     } catch (err) {
       console.error(err);
-      alert('Erro ao carregar lista de investidores');
+      setFailed(true);
     } finally {
       setLoading(false);
     }
   };
+  useEffect(() => {
+    void load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id]);
 
-  const formatCurrency = (val: number) => {
-    if (val === 0) return 'Indefinido/Varia';
-    if (val >= 1000000) return `R$ ${(val / 1000000).toFixed(1)}M`;
-    return `R$ ${(val / 1000).toFixed(0)}k`;
-  };
-
-  const getScoreColor = (score: number) => {
-    if (score >= 80) return 'var(--success)';
-    if (score >= 50) return 'var(--warning)';
-    return 'var(--danger)';
-  };
-
-  const filteredInvestors = investors.filter(inv => {
-    if (filterType !== 'todos' && inv.tipo !== filterType) return false;
-    if (searchTerm && !inv.nome.toLowerCase().includes(searchTerm.toLowerCase())) return false;
-    return true;
-  });
+  const tipos = [...new Set(investors.map((i) => i.tipo))];
+  const lista = investors.filter((i) => (tipo === 'todos' || i.tipo === tipo) && (!busca || i.nome.toLowerCase().includes(busca.toLowerCase())));
 
   return (
-    <ModuleLayout
-      projectId={id!}
-      moduleId="investidores"
-      moduleName="Matching de Investidores"
-      icon="🎯"
-      color="var(--brand-3)"
-      framework="Fundos e investidores mais alinhados com o seu projeto"
-      bannerText="Veja os fundos e investidores mais alinhados com o seu projeto, baseados no estágio, setor e ticket médio."
-    >
-      {loading ? (
-        <div style={{ padding: '60px 0', display: 'flex', justifyContent: 'center' }}>
-          <HexLoader />
-        </div>
-      ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-          
-          <div style={{ display: 'flex', gap: '16px', background: 'var(--bg-2)', padding: '16px', borderRadius: '12px', flexWrap: 'wrap' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flex: 1, minWidth: '250px' }}>
-              <Search size={16} color="var(--text-3)" />
-              <input 
-                type="text" 
-                placeholder="Buscar por nome..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                style={{
-                  background: 'transparent',
-                  border: 'none',
-                  outline: 'none',
-                  color: 'var(--text-1)',
-                  width: '100%',
-                  fontSize: '14px'
-                }}
+    <PageLayout title="Investidores" lede="Fundos, aceleradoras e órgãos de fomento que atuam em estágios e setores parecidos com os do seu projeto.">
+      <div className="stack">
+        <Notice kind="info" title={`Lista fixa de ${investors.length || 11} investidores, mantida pelo G-Canvas.`}>
+          Ela não é atualizada e o alinhamento com o seu projeto é uma estimativa simples, só pelo setor. Confira os critérios no site de cada um antes de procurar.
+        </Notice>
+
+        {loading && (
+          <p role="status" className="muted">
+            <HexLoader size={20} label="Carregando investidores…" /> Carregando investidores…
+          </p>
+        )}
+        {failed && (
+          <Notice title="Não foi possível carregar os investidores." action={<Button onClick={load}>Tentar de novo</Button>}>
+            A conexão pode ter caído.
+          </Notice>
+        )}
+
+        {!loading && !failed && (
+          <>
+            <form className="filters filters--2" role="search" aria-label="Filtrar investidores" onSubmit={(e) => e.preventDefault()}>
+              <FormField label="Buscar pelo nome">{(a) => <input {...a} type="search" value={busca} onChange={(e) => setBusca(e.target.value)} />}</FormField>
+              <FormField label="Tipo">
+                {(a) => (
+                  <select {...a} value={tipo} onChange={(e) => setTipo(e.target.value)}>
+                    <option value="todos">Todos</option>
+                    {tipos.map((t) => <option key={t} value={t}>{t}</option>)}
+                  </select>
+                )}
+              </FormField>
+            </form>
+
+            {lista.length === 0 ? (
+              <EmptyState
+                title="Nenhum investidor com esses filtros"
+                description="Nenhum item da lista bate com a busca. Limpe os filtros para ver todos."
+                action={<Button onClick={() => { setBusca(''); setTipo('todos'); }}>Limpar filtros</Button>}
               />
-            </div>
-            
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Filter size={16} color="var(--text-3)" />
-              <select
-                value={filterType}
-                onChange={(e) => setFilterType(e.target.value)}
-                style={{
-                  background: 'var(--bg-3)',
-                  border: '1px solid var(--border-1)',
-                  color: 'var(--text-1)',
-                  padding: '8px 12px',
-                  borderRadius: '6px',
-                  outline: 'none'
-                }}
-              >
-                <option value="todos">Todos os tipos</option>
-                <option value="VC">Venture Capital (VC)</option>
-                <option value="Aceleradora">Aceleradora</option>
-                <option value="Governo/Fomento">Governo/Fomento</option>
-              </select>
-            </div>
-          </div>
-
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-            {filteredInvestors.length === 0 ? (
-              <div style={{ padding: '40px', textAlign: 'center', color: 'var(--text-3)', background: 'var(--bg-2)', borderRadius: '12px' }}>
-                Nenhum investidor encontrado para os filtros atuais.
-              </div>
             ) : (
-              filteredInvestors.map(inv => {
-                const isExpanded = expanded === inv.nome;
-                return (
-                  <div key={inv.nome} style={{
-                    background: 'var(--bg-2)',
-                    borderRadius: '12px',
-                    border: '1px solid var(--border-1)',
-                    overflow: 'hidden'
-                  }}>
-                    <div 
-                      onClick={() => setExpanded(isExpanded ? null : inv.nome)}
-                      style={{
-                        padding: '20px',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        cursor: 'pointer',
-                        transition: 'background 0.2s',
-                        userSelect: 'none'
-                      }}
-                      onMouseEnter={(e) => (e.currentTarget.style.background = 'var(--bg-3)')}
-                      onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
-                    >
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-                        <div style={{ 
-                          width: '48px', 
-                          height: '48px', 
-                          borderRadius: '50%', 
-                          background: 'var(--bg-3)', 
-                          display: 'flex', 
-                          alignItems: 'center', 
-                          justifyContent: 'center',
-                          color: 'var(--text-2)',
-                          fontWeight: 'bold',
-                          fontSize: '20px',
-                          border: `2px solid ${getScoreColor(inv.score)}`
-                        }}>
-                          {inv.nome.charAt(0)}
-                        </div>
-                        <div>
-                          <h3 style={{ margin: '0 0 4px 0', fontSize: '18px', color: 'var(--text-1)' }}>
-                            {inv.nome}
-                          </h3>
-                          <div style={{ display: 'flex', gap: '8px', fontSize: '12px', color: 'var(--text-3)' }}>
-                            <span style={{ padding: '2px 8px', background: 'var(--bg-1)', borderRadius: '4px' }}>
-                              {inv.tipo}
-                            </span>
-                            <span style={{ padding: '2px 8px', background: 'var(--bg-1)', borderRadius: '4px' }}>
-                              Score: {inv.score}%
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-                      
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '16px', color: 'var(--text-3)' }}>
-                        <div style={{ textAlign: 'right', display: 'flex', gap: '4px' }}>
-                          <MatchIndicator active={inv.matches.estagio} label="Estágio" />
-                          <MatchIndicator active={inv.matches.setor} label="Setor" />
-                          <MatchIndicator active={inv.matches.ticket} label="Ticket" />
-                        </div>
-                        {isExpanded ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
-                      </div>
-                    </div>
-                    
-                    {isExpanded && (
-                      <div style={{
-                        padding: '20px',
-                        borderTop: '1px solid var(--border-1)',
-                        background: 'var(--bg-1)',
-                        display: 'grid',
-                        gridTemplateColumns: '1fr 1fr',
-                        gap: '24px'
-                      }}>
-                        
-                        <div>
-                          <h4 style={{ fontSize: '12px', textTransform: 'uppercase', color: 'var(--text-3)', marginBottom: '12px' }}>Foco de Investimento</h4>
-                          
-                          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', fontSize: '14px' }}>
-                            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                              <span style={{ color: 'var(--text-2)' }}>Estágios:</span>
-                              <span style={{ color: 'var(--text-1)', textAlign: 'right' }}>{inv.estagios.join(', ')}</span>
-                            </div>
-                            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                              <span style={{ color: 'var(--text-2)' }}>Setores:</span>
-                              <span style={{ color: 'var(--text-1)', textAlign: 'right' }}>{inv.setoresFoco.join(', ')}</span>
-                            </div>
-                            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                              <span style={{ color: 'var(--text-2)' }}>Ticket Médio:</span>
-                              <span style={{ color: 'var(--text-1)' }}>{formatCurrency(inv.ticketMin)} - {formatCurrency(inv.ticketMax)}</span>
-                            </div>
-                            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                              <span style={{ color: 'var(--text-2)' }}>Regiões:</span>
-                              <span style={{ color: 'var(--text-1)', textAlign: 'right' }}>{inv.regiaoFoco.join(', ')}</span>
-                            </div>
-                          </div>
-                        </div>
-
-                        <div>
-                          <h4 style={{ fontSize: '12px', textTransform: 'uppercase', color: 'var(--text-3)', marginBottom: '12px' }}>Perfil & Critérios</h4>
-                          
-                          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', fontSize: '14px' }}>
-                            <div>
-                              <span style={{ color: 'var(--text-2)', display: 'block', marginBottom: '4px' }}>Critérios Chave:</span>
-                              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-                                {inv.criterios.map(c => (
-                                  <span key={c} style={{ fontSize: '12px', padding: '4px 8px', background: 'var(--bg-2)', border: '1px solid var(--border-1)', borderRadius: '4px', color: 'var(--text-1)' }}>
-                                    {c}
-                                  </span>
-                                ))}
-                              </div>
-                            </div>
-                            
-                            <div>
-                              <span style={{ color: 'var(--text-2)', display: 'block', marginBottom: '4px' }}>Portfólio Destaque:</span>
-                              <span style={{ color: 'var(--text-1)' }}>{inv.portfolioDestaque.join(', ')}</span>
-                            </div>
-
-                            <div style={{ marginTop: '8px' }}>
-                              <a 
-                                href={inv.site} 
-                                target="_blank" 
-                                rel="noopener noreferrer"
-                                style={{
-                                  display: 'inline-flex',
-                                  alignItems: 'center',
-                                  gap: '8px',
-                                  color: 'var(--primary)',
-                                  textDecoration: 'none',
-                                  fontWeight: 500
-                                }}
-                              >
-                                Visitar Site <ExternalLink size={14} />
-                              </a>
-                            </div>
-                          </div>
-                        </div>
-
-                      </div>
-                    )}
-                  </div>
-                )
-              })
+              <>
+                <p className="muted" role="status"><CheckCircle2 size={14} aria-hidden="true" /> <span className="num">{lista.length}</span> {lista.length === 1 ? 'investidor' : 'investidores'}</p>
+                <ul className="stack stack--sm list-plain">
+                  {lista.map((inv) => <InvestorCard key={inv.nome} inv={inv} />)}
+                </ul>
+              </>
             )}
-          </div>
-        </div>
-      )}
-    </ModuleLayout>
-  );
-}
-
-function MatchIndicator({ active, label }: { active: boolean; label: string }) {
-  return (
-    <div 
-      title={`${label}: ${active ? 'Match' : 'Não alinhado'}`}
-      style={{ 
-        display: 'flex', 
-        alignItems: 'center', 
-        gap: '4px', 
-        fontSize: '11px',
-        padding: '2px 6px',
-        background: active ? 'rgba(46, 213, 115, 0.1)' : 'var(--bg-1)',
-        color: active ? 'var(--success)' : 'var(--text-3)',
-        borderRadius: '12px',
-        border: `1px solid ${active ? 'rgba(46, 213, 115, 0.2)' : 'var(--border-1)'}`
-      }}
-    >
-      {active ? <CheckCircle2 size={12} /> : <XCircle size={12} />}
-      {label}
-    </div>
+          </>
+        )}
+      </div>
+    </PageLayout>
   );
 }

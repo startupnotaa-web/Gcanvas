@@ -66,13 +66,14 @@ export const JOURNEY: JourneyStepDef[] = [
     name: 'Validação',
     items: [
       { id: 'diagnostico', name: 'Diagnóstico', kind: 'page', to: routes.diagnostico },
-      { id: 'validacao', name: 'Ajuste ao mercado (PMF)', kind: 'page', to: routes.validacao },
+      // O PMF guarda progresso no backend (módulo "pmf"); o diagnóstico é feito na hora e não guarda.
+      { id: 'pmf', name: 'Ajuste ao mercado', kind: 'module', to: routes.validacao },
     ],
   },
   { id: 'pitch', number: 5, name: 'Pitch', items: [{ id: 'pitch', name: 'Pitch', kind: 'page', to: routes.pitch }] },
 ];
 
-/** Total de módulos com progresso salvo (7 do quadro + 11 do plano de negócios). */
+/** Total de módulos com progresso salvo (7 do quadro + 11 do plano de negócios + PMF). */
 export const TOTAL_MODULES = JOURNEY.flatMap((s) => s.items).filter((i) => i.kind === 'module').length;
 
 /** Ferramentas fora da sequência. */

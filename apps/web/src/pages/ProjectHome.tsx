@@ -153,7 +153,7 @@ export function ProjectHome() {
             </section>
           ))}
           <p className="muted">
-            O painel guarda o progresso dos módulos e dos pitches. O diagnóstico e o teste de ajuste ao mercado são feitos na hora e não ficam salvos como etapa.
+            O painel guarda o progresso dos módulos e dos pitches. O diagnóstico é feito na hora e não fica salvo.
           </p>
         </div>
       </div>
