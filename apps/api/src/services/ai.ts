@@ -2,6 +2,7 @@ import { GoogleGenAI, Type, Schema } from '@google/genai';
 import { logger } from '../lib/logger';
 import { withFallback, LlmInvalidOutputError } from '../lib/llm';
 import { montarPrompt, type PedidoAprofundar } from '../lib/aprofundar';
+import { montarPromptMentor, type PedidoMentor } from '../lib/mentor';
 
 if (!process.env.GEMINI_API_KEY) {
   throw new Error('GEMINI_API_KEY não configurada em apps/api/.env');
@@ -273,6 +274,30 @@ export async function aprofundarCampo(pedido: PedidoAprofundar): Promise<{ pergu
     return { pergunta: r.pergunta.trim(), motivo: typeof r.motivo === 'string' ? r.motivo.trim() : '' };
   } catch (err) {
     logger.error({ op: 'aprofundarCampo', reason: (err as Error)?.message?.slice(0, 200) }, 'ia: falhou');
+    throw err;
+  }
+}
+
+/** Mentor: resposta em texto livre (sem JSON), com o mesmo timeout, retry e fallback. */
+export async function conversarComMentor(pedido: PedidoMentor): Promise<string> {
+  try {
+    const { value, model } = await withFallback(
+      async (model, signal) => {
+        const response = await ai.models.generateContent({
+          model,
+          contents: montarPromptMentor(pedido),
+          config: { abortSignal: signal },
+        });
+        const text = response.text?.trim();
+        if (!text) throw new LlmInvalidOutputError('Resposta vazia');
+        return text;
+      },
+      { models: MODELS, label: 'mentor', log: (msg, meta) => logger.warn(meta, msg) },
+    );
+    logger.info({ op: 'mentor', model }, 'ia: resposta gerada');
+    return value;
+  } catch (err) {
+    logger.error({ op: 'mentor', reason: (err as Error)?.message?.slice(0, 200) }, 'ia: falhou');
     throw err;
   }
 }
