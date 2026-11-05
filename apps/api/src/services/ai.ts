@@ -1,11 +1,53 @@
 import { GoogleGenAI, Type, Schema } from '@google/genai';
+import { logger } from '../lib/logger';
+import { withFallback, LlmInvalidOutputError } from '../lib/llm';
 
 if (!process.env.GEMINI_API_KEY) {
   throw new Error('GEMINI_API_KEY não configurada em apps/api/.env');
 }
 
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
-const model = 'gemini-3.5-flash';
+
+// Modelo principal e reserva mais leve. Trocáveis por variável de ambiente, sem novo deploy de código.
+const MODELS = [
+  process.env.GEMINI_MODEL || 'gemini-3.5-flash',
+  process.env.GEMINI_FALLBACK_MODEL || 'gemini-3.5-flash-lite',
+].filter((m, i, all) => m && all.indexOf(m) === i);
+
+/**
+ * Chama o Gemini pedindo JSON no esquema dado, com timeout, retry e fallback (lib/llm.ts).
+ * Os logs trazem operação, modelo e motivo; nunca o prompt nem dados do projeto.
+ */
+async function generateJson(label: string, prompt: string, schema: Schema, extra: Record<string, unknown> = {}) {
+  const { value, model } = await withFallback(
+    async (model, signal) => {
+      const response = await ai.models.generateContent({
+        model,
+        contents: prompt,
+        config: {
+          responseMimeType: 'application/json',
+          responseSchema: schema,
+          abortSignal: signal,
+          ...extra,
+        },
+      });
+      const text = response.text;
+      if (!text) throw new LlmInvalidOutputError('Resposta vazia');
+      try {
+        return JSON.parse(text);
+      } catch {
+        throw new LlmInvalidOutputError('Resposta não é JSON válido');
+      }
+    },
+    {
+      models: MODELS,
+      label,
+      log: (msg, meta) => logger.warn(meta, msg),
+    },
+  );
+  logger.info({ op: label, model }, 'ia: resposta gerada');
+  return value;
+}
 
 export async function runDiagnostics(projectData: any) {
   try {
@@ -37,18 +79,9 @@ Dados do Projeto:
 ${JSON.stringify(projectData, null, 2)}
 `;
 
-    const response = await ai.models.generateContent({
-      model,
-      contents: prompt,
-      config: {
-        responseMimeType: 'application/json',
-        responseSchema: schema,
-      }
-    });
-
-    return JSON.parse(response.text || '{}');
+    return await generateJson('runDiagnostics', prompt, schema);
   } catch (err) {
-    console.error('[AI ERROR] runDiagnostics:', err);
+    logger.error({ op: 'runDiagnostics', reason: (err as Error)?.message?.slice(0, 200) }, 'ia: falhou');
     throw err;
   }
 }
@@ -78,18 +111,9 @@ Contexto do Projeto:
 ${JSON.stringify(projectData, null, 2)}
 `;
 
-    const response = await ai.models.generateContent({
-      model,
-      contents: prompt,
-      config: {
-        responseMimeType: 'application/json',
-        responseSchema: schema,
-      }
-    });
-
-    return JSON.parse(response.text || '{}');
+    return await generateJson('evaluatePmf', prompt, schema);
   } catch (err) {
-    console.error('[AI ERROR] evaluatePmf:', err);
+    logger.error({ op: 'evaluatePmf', reason: (err as Error)?.message?.slice(0, 200) }, 'ia: falhou');
     throw err;
   }
 }
@@ -138,18 +162,9 @@ Dados do Projeto:
 ${JSON.stringify(projectData, null, 2)}
 `;
 
-    const response = await ai.models.generateContent({
-      model,
-      contents: prompt,
-      config: {
-        responseMimeType: 'application/json',
-        responseSchema: schema,
-      }
-    });
-
-    return JSON.parse(response.text || '{}');
+    return await generateJson('generatePitch', prompt, schema);
   } catch (err) {
-    console.error('[AI ERROR] generatePitch:', err);
+    logger.error({ op: 'generatePitch', reason: (err as Error)?.message?.slice(0, 200) }, 'ia: falhou');
     throw err;
   }
 }
@@ -234,19 +249,9 @@ Dados do Projeto:
 ${JSON.stringify(projectData, null, 2)}
 `;
 
-    const response = await ai.models.generateContent({
-      model,
-      contents: prompt,
-      config: {
-        responseMimeType: 'application/json',
-        responseSchema: schema,
-        tools: [{ googleSearch: {} }],
-      }
-    });
-
-    return JSON.parse(response.text || '{}');
+    return await generateJson('runMarketResearch', prompt, schema, { tools: [{ googleSearch: {} }] });
   } catch (err) {
-    console.error('[AI ERROR] runMarketResearch:', err);
+    logger.error({ op: 'runMarketResearch', reason: (err as Error)?.message?.slice(0, 200) }, 'ia: falhou');
     throw err;
   }
 }
