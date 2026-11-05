@@ -48,7 +48,7 @@ export function Login() {
   };
 
   return (
-    <div className="auth-container">
+    <div className="app auth-container">
       <div className="auth-box">
         <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '40px' }}>
           <Logo variant="full" size={32} color="var(--text-1)" />

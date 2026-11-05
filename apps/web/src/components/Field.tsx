@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Button } from './Button';
+import { useEffect, useId } from 'react';
+import { useModuleFocus } from './moduleFocus';
 
 interface FieldProps {
   label: string;
@@ -7,61 +7,54 @@ interface FieldProps {
   rows?: number;
   value: string;
   onChange: (val: string) => void;
+  /** Mantido por compatibilidade: a pergunta da IA ainda não existe (ver painel Aprofundar). */
   onSocraticAi?: () => void;
   placeholder?: string;
 }
 
-export function Field({
-  label,
-  hint,
-  rows = 3,
-  value,
-  onChange,
-  onSocraticAi,
-  placeholder
-}: FieldProps) {
-  const [isFocused, setIsFocused] = useState(false);
+/**
+ * Campo de texto longo: uma pergunta por campo. O rótulo é a pergunta (sempre visível,
+ * ligado ao campo por htmlFor), a dica explica como responder. Avisa o painel Aprofundar
+ * qual campo está em foco. Linha de leitura limitada a 72 caracteres.
+ */
+export function Field({ label, hint, rows = 4, value, onChange, placeholder }: FieldProps) {
+  const id = useId();
+  const focus = useModuleFocus();
+  const filled = value.trim().length > 0;
+
+  useEffect(() => {
+    focus?.registerField(id, { label, filled });
+    return () => focus?.unregisterField(id);
+  }, [focus, id, label, filled]);
 
   return (
-    <div className="form-group" style={{ position: 'relative', marginBottom: '24px' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '6px' }}>
-        <div>
-          <label className="form-label" style={{ marginBottom: hint ? '2px' : '6px' }}>{label}</label>
-          {hint && <div style={{ fontSize: '10px', color: 'var(--text-3)', marginBottom: '6px', maxWidth: '80%' }}>{hint}</div>}
-        </div>
-        {onSocraticAi && (
-          <Button 
-            variant="ghost" 
-            style={{ padding: '4px 8px', fontSize: '9px', display: 'flex', alignItems: 'center', gap: '4px', borderColor: 'var(--border-2)', color: 'var(--gold)' }}
-            onClick={onSocraticAi}
-          >
-            ◈ IA
-          </Button>
-        )}
+    <div className="field">
+      <div className="field__head">
+        <label className="field__label" htmlFor={id}>
+          {label}
+        </label>
       </div>
-      <div style={{ position: 'relative' }}>
+      {hint && (
+        <p className="field__hint" id={`${id}-hint`}>
+          {hint}
+        </p>
+      )}
+      <div className="field__control">
         <textarea
+          id={id}
           value={value}
-          onChange={(e) => onChange(e.target.value)}
-          onFocus={() => setIsFocused(true)}
-          onBlur={() => setIsFocused(false)}
           rows={rows}
           placeholder={placeholder}
-          style={{
-            width: '100%',
-            resize: 'vertical',
-            borderColor: isFocused ? 'var(--border-3)' : 'var(--border-1)',
-          }}
+          aria-describedby={hint ? `${id}-hint` : undefined}
+          onChange={(e) => onChange(e.target.value)}
+          onFocus={() => focus?.focusField({ id, label, hint })}
         />
-        <div style={{
-          position: 'absolute',
-          bottom: '8px',
-          right: '8px',
-          fontSize: '10px',
-          color: 'var(--text-3)'
-        }}>
-          {value.length} car.
-        </div>
+      </div>
+      <div className="field__meta" aria-hidden="true">
+        <span />
+        <span>
+          <span className="num">{value.length}</span> caracteres
+        </span>
       </div>
     </div>
   );

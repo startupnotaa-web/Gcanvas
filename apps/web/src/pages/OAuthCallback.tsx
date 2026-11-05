@@ -50,7 +50,7 @@ export function OAuthCallback() {
   }, [location, navigate, setAuth]);
 
   return (
-    <div className="auth-container" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+    <div className="app auth-container" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
       <div className="terminal-header" style={{ marginBottom: 20 }}>G-CANVAS :: AUTH</div>
       <div style={{ color: 'var(--text-1)' }}>PROCESSANDO...</div>
     </div>

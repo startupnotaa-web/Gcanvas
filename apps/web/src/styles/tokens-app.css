@@ -1,0 +1,115 @@
+/*
+ * G-Canvas — tokens do painel autenticado ("mesa de trabalho")
+ * Documentação: docs/design-system.md, seção "Painel".
+ *
+ * Herda tudo de tokens-light.css (papel, tinta, gradiente, chanfros, foco) e
+ * acrescenta o que só o painel precisa: estados, escala de espaçamento em
+ * múltiplos de 4, tipografia de leitura (IBM Plex Sans) e medidas de layout.
+ */
+@import './tokens-light.css';
+
+:root {
+  /* ── Estados ───────────────────────────────────── */
+  /* Tons escuros o bastante para 4,5:1 sobre --paper, --paper-2 e --paper-3
+     (medido: 4,89 a 7,63). Nunca usar sozinhos: sempre com ícone ou texto. */
+  --ok:    #1B6B3A;
+  --warn:  #8A5100;
+  --error: #B3261E;
+  --info:  #1F4E8C;
+  /* Fundos translúcidos para avisos; o texto do estado mantém ≥ 5,1:1 sobre eles. */
+  --ok-bg:    #E3EBDD;
+  --warn-bg:  #F3E7CC;
+  --error-bg: #F4DFDA;
+  --info-bg:  #DEE6EF;
+
+  /* ── Espaçamento (múltiplos de 4) ──────────────── */
+  /* --space-4/8/12... já existem em px (landing). A escala do painel usa --sp-N = N × 4px. */
+  --sp-1: 4px;  --sp-2: 8px;  --sp-3: 12px; --sp-4: 16px;
+  --sp-5: 20px; --sp-6: 24px; --sp-7: 28px; --sp-8: 32px;
+  --sp-9: 36px; --sp-10: 40px; --sp-11: 44px; --sp-12: 48px;
+
+  /* ── Tipografia do painel ──────────────────────── */
+  /* Syne 800 só em título de página e nome do projeto. Texto, campos e navegação em Plex Sans.
+     Plex Mono só para números (KPIs, valores financeiros, datas, contagens). */
+  --font-sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-num: 'IBM Plex Mono', ui-monospace, monospace;
+  --app-fs-page: 28px;               /* 32px a partir de 768px */
+  --app-fs-section: 20px;
+  --app-fs-body: 16px;
+  --app-fs-small: 14px;
+  --app-lh-body: 1.6;
+  --app-measure: 72ch;               /* linha de leitura máxima nos campos de texto longo */
+
+  /* ── Layout do painel ──────────────────────────── */
+  --nav-w: 264px;
+  --topbar-h: 56px;
+  --panel-w: 320px;                  /* painel Aprofundar */
+  --target-min: 44px;                /* alvo mínimo de toque e clique */
+
+  /* ── Camadas ───────────────────────────────────── */
+  --z-topbar: 40;
+  --z-drawer: 80;
+  --z-dialog: 90;
+  --z-toast: 100;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --app-fs-page: 32px;
+  }
+}
+
+/* ── Variáveis antigas → tokens claros ─────────────────────────────
+ * O painel foi escrito para o tema escuro com nomes que não existem mais.
+ * Mapear aqui tira o painel do escuro sem reescrever 43 páginas de uma vez.
+ * Regra: código novo usa SÓ os tokens acima; estes aliases saem na Fase 4,
+ * quando scripts/check-painel.mjs não achar mais uso.
+ */
+:root {
+  /* superfícies */
+  --black: var(--ink);
+  --white: var(--paper);
+  --bg: var(--paper);
+  --su: var(--paper-2);
+  --su2: var(--paper-2);
+  --su3: var(--paper-3);
+  /* texto */
+  --text-1: var(--ink);
+  --text-2: var(--ink-2);
+  --text-3: var(--ink-3);
+  --text-4: var(--ink-3);
+  --text-main: var(--ink);
+  --text-muted: var(--ink-2);
+  /* bordas */
+  --border-1: var(--rule);
+  --border-2: var(--rule);
+  --border-3: var(--ink-3);
+  /* marca */
+  --brand-1: #ED1E5A;
+  --brand-2: #C4267E;
+  --brand-3: #9B2AA0;
+  --gradient-brand-h: var(--gradient-brand-ink);
+  --gradient-brand-subtle: var(--paper-2);
+  --gold-dim: rgba(251, 182, 20, 0.28);
+  /* semânticas */
+  --success: var(--ok);
+  --warning: var(--warn);
+  --danger: var(--error);
+
+  /* variáveis usadas no código mas nunca definidas */
+  --bg-1: var(--paper);
+  --bg-2: var(--paper-2);
+  --bg-3: var(--paper-3);
+  --surface: var(--paper-2);
+  --surface-1: var(--paper-2);
+  --surface-2: var(--paper-3);
+  --surface-light: var(--paper-2);
+  --border: var(--rule);
+  --bo: var(--rule);
+  --text-light: var(--ink-3);
+  --primary: var(--brand-accent);
+  --ac: var(--brand-accent);
+  --ac2: var(--ink);
+  --brand-grad-start: #D6194F;
+  --brand-grad-end: #9B2AA0;
+}

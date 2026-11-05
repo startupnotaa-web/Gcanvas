@@ -26,7 +26,8 @@ export function Ideacao() {
   };
 
   const handleSocratic = (field: string) => {
-    alert(`Mock Socrática para o campo: ${field}`);
+    // O painel Aprofundar ainda não tem IA (em breve); nada é chamado daqui.
+    void field;
   };
 
   return (
@@ -37,20 +38,20 @@ export function Ideacao() {
       icon="✦"
       color="#FFD166"
       framework="Value Proposition Design (Osterwalder)"
-      bannerText="A oferta de valor não é o que você vende — é a dor que você alivia ou o ganho que você cria. Descreva pela ótica do cliente, nunca pela do produto."
+      bannerText="A oferta de valor não é o que você vende: é a dor que você alivia ou o ganho que você cria. Descreva pelo olhar do cliente, não do produto."
       nextModule={{ id: 'ideario', name: 'Ideário Estratégico' }}
     >
       <Field
-        label="Cenários e Tendências"
-        hint="Que mudanças de mercado, comportamento ou tecnologia abriram esta janela? Cite dados ou observações concretas, não intuições."
+        label="O que mudou no mundo que abre espaço para o seu projeto?"
+        hint="Pode ser uma mudança no mercado, no comportamento das pessoas ou na tecnologia. Cite o que você viu ou leu, não só o que acha."
         rows={4}
         value={campos.cenarios || ''}
         onChange={(val) => handleUpdate('cenarios', val)}
         onSocraticAi={() => handleSocratic('cenarios')}
       />
       <Field
-        label="Oferta de Valor"
-        hint="Qual dor específica você alivia e qual ganho você cria? Se o cliente explicasse em 10 segundos, o que ele diria?"
+        label="Que dor você alivia ou que ganho você cria para o cliente?"
+        hint="Escreva do ponto de vista do cliente. Se ele explicasse em 10 segundos, o que diria?"
         rows={4}
         value={campos.ofertaValor || ''}
         onChange={(val) => handleUpdate('ofertaValor', val)}

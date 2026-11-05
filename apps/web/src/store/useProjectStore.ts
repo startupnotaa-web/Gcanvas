@@ -12,6 +12,10 @@ interface ProjectState {
   modules: Record<string, ModuleData>;
   saveStatus: 'idle' | 'saving' | 'saved' | 'error';
   loadError: string | null;
+  /** Por que o último salvamento falhou: sem conexão (rede) ou recusado pelo servidor. */
+  saveErrorKind: 'network' | 'server' | null;
+  /** Repete o último salvamento que falhou. O texto digitado continua no campo. */
+  retrySave: () => Promise<void>;
   setProjectId: (id: string) => void;
   loadProject: (id: string, attempt?: number) => Promise<void>;
   updateField: (modulo: string, field: string, value: any, totalFields: number) => void;
@@ -19,6 +23,28 @@ interface ProjectState {
 
 // Map of debounce timers
 const debounceTimers: Record<string, ReturnType<typeof setTimeout>> = {};
+
+// Último salvamento que falhou, para "Tentar de novo".
+let failedSave: { projectId: string; modulo: string; data: ModuleData } | null = null;
+
+async function putModule(
+  set: (partial: Partial<ProjectState> | ((s: ProjectState) => Partial<ProjectState> | ProjectState)) => void,
+  projectId: string,
+  modulo: string,
+  data: ModuleData,
+) {
+  try {
+    await api.put(`/projects/${projectId}/modules/${modulo}`, data);
+    failedSave = null;
+    set({ saveStatus: 'saved', saveErrorKind: null });
+    // Clear saved status after a while
+    setTimeout(() => set((state) => (state.saveStatus === 'saved' ? { saveStatus: 'idle' } : state)), 2000);
+  } catch (error: any) {
+    console.error('Failed to autosave', error);
+    failedSave = { projectId, modulo, data };
+    set({ saveStatus: 'error', saveErrorKind: error?.response ? 'server' : 'network' });
+  }
+}
 
 // Abort controller para chamadas de loadProject
 let currentAbortController: AbortController | null = null;
@@ -29,8 +55,16 @@ export const useProjectStore = create<ProjectState>((set, get) => ({
   modules: {},
   saveStatus: 'idle',
   loadError: null,
+  saveErrorKind: null,
 
-  setProjectId: (id: string) => set({ projectId: id, projectName: null, modules: {}, saveStatus: 'idle', loadError: null }),
+  retrySave: async () => {
+    if (!failedSave) return;
+    const { projectId, modulo, data } = failedSave;
+    set({ saveStatus: 'saving', saveErrorKind: null });
+    await putModule(set, projectId, modulo, data);
+  },
+
+  setProjectId: (id: string) => set({ projectId: id, projectName: null, modules: {}, saveStatus: 'idle', loadError: null, saveErrorKind: null }),
 
   loadProject: async (id: string, attempt = 1) => {
     try {
@@ -104,17 +138,8 @@ export const useProjectStore = create<ProjectState>((set, get) => ({
       clearTimeout(debounceTimers[modulo]);
     }
 
-    debounceTimers[modulo] = setTimeout(async () => {
-      try {
-        await api.put(`/projects/${projectId}/modules/${modulo}`, newModuleData);
-        set({ saveStatus: 'saved' });
-        // Clear saved status after a while
-        setTimeout(() => set((state) => (state.saveStatus === 'saved' ? { saveStatus: 'idle' } : state)), 2000);
-      } catch (error) {
-        console.error('Failed to autosave', error);
-        set({ saveStatus: 'error' });
-        // We could implement rollback here, but for now we'll just indicate error
-      }
+    debounceTimers[modulo] = setTimeout(() => {
+      void putModule(set, projectId, modulo, newModuleData);
     }, 800);
   }
 }));

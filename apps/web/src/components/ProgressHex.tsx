@@ -1,29 +1,48 @@
+import { useId } from 'react';
 
-export function ProgressHex({ progress, size = 64, color = 'var(--text-1)' }: { progress: number, size?: number, color?: string }) {
-  const fillHeight = 90 * (progress / 100);
-  const yFill = 95 - fillHeight;
+const HEX = '50,5 95,27.5 95,72.5 50,95 5,72.5 5,27.5';
 
+/**
+ * Hexágono que se enche de baixo para cima. Preenchimento em gradiente (barra de progresso);
+ * o número é Plex Mono. A 100% vira o selo de módulo concluído.
+ */
+export function ProgressHex({ progress, size = 64 }: { progress: number; size?: number; color?: string }) {
+  const uid = useId().replace(/:/g, '');
+  const pct = Math.max(0, Math.min(100, Math.round(progress)));
+  const fillHeight = 90 * (pct / 100);
+  const done = pct >= 100;
   return (
-    <svg width={size} height={size} viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <svg width={size} height={size} viewBox="0 0 100 100" fill="none" role="img" aria-label={`${pct}% preenchido`}>
       <defs>
-        <clipPath id={`hex-clip-${progress}`}>
-          <polygon points="50,5 95,27.5 95,72.5 50,95 5,72.5 5,27.5" />
+        <clipPath id={`hx-${uid}`}>
+          <polygon points={HEX} />
         </clipPath>
+        <linearGradient id={`hg-${uid}`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#D6194F" />
+          <stop offset="0.5" stopColor="#C4267E" />
+          <stop offset="1" stopColor="#9B2AA0" />
+        </linearGradient>
       </defs>
-      
-      {/* Background outline */}
-      <polygon points="50,5 95,27.5 95,72.5 50,95 5,72.5 5,27.5" stroke="var(--border-1)" strokeWidth="2" fill="var(--su)" />
-      
-      {/* Fill */}
-      <rect x="0" y={yFill} width="100" height={fillHeight} fill={color} opacity="0.15" clipPath={`url(#hex-clip-${progress})`} />
-      
-      {/* Active outline over the fill */}
-      <polygon points="50,5 95,27.5 95,72.5 50,95 5,72.5 5,27.5" stroke={color} strokeWidth="1" fill="none" />
-      
-      {/* Text in the middle */}
-      <text x="50" y="55" fill="var(--text-1)" fontSize="20" fontFamily="var(--font-mono)" textAnchor="middle" fontWeight="bold">
-        {Math.round(progress)}%
-      </text>
+      <polygon points={HEX} fill="var(--paper)" />
+      <rect x="0" y={95 - fillHeight} width="100" height={fillHeight} fill={`url(#hg-${uid})`} clipPath={`url(#hx-${uid})`} />
+      <polygon points={HEX} stroke="var(--ink)" strokeWidth="3" fill="none" />
+      {done ? (
+        <path d="M32 52l13 13 24-26" stroke="#fff" strokeWidth="8" strokeLinecap="square" fill="none" />
+      ) : (
+        <text x="50" y="58" textAnchor="middle" fontSize="24" fontWeight="500" fontFamily="var(--font-num)" fill="var(--ink)" paintOrder="stroke" stroke="var(--paper)" strokeWidth="5">
+          {pct}
+        </text>
+      )}
     </svg>
+  );
+}
+
+/** Barra de progresso preenchida em gradiente (uso permitido do gradiente: preenchimento sem texto). */
+export function ProgressBar({ value, label }: { value: number; label: string }) {
+  const pct = Math.max(0, Math.min(100, Math.round(value)));
+  return (
+    <div className="progress" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
+      <div className="progress__fill" style={{ width: `${pct}%` }} />
+    </div>
   );
 }

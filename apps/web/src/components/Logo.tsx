@@ -37,10 +37,10 @@ export function Logo({ size = 32, variant = 'full', color = 'currentColor', clas
       className={className}
       style={{
         fontFamily: 'var(--font-display)',
-        fontWeight: 700,
+        fontWeight: 800,
         fontSize: size * 0.8,
-        letterSpacing: '-1px',
-        color,
+        letterSpacing: '-0.04em',
+        color: color === 'gradient' ? 'var(--ink)' : color,
         lineHeight: 1
       }}
     >

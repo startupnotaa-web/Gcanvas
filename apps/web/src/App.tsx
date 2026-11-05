@@ -15,6 +15,7 @@ const NotFound = named(() => import('./components/NotFound'), 'NotFound');
 const Login = named(() => import('./pages/Login'), 'Login');
 const Register = named(() => import('./pages/Register'), 'Register');
 const Dashboard = named(() => import('./pages/Dashboard'), 'Dashboard');
+const ProjectHome = named(() => import('./pages/ProjectHome'), 'ProjectHome');
 const NewProject = named(() => import('./pages/NewProject'), 'NewProject');
 const OAuthCallback = named(() => import('./pages/OAuthCallback'), 'OAuthCallback');
 const CanvasRouter = named(() => import('./pages/CanvasRouter'), 'CanvasRouter');
@@ -59,7 +60,7 @@ function App() {
             <Route path="/app/projetos/novo" element={<NewProject />} />
             
             {/* Telas Contextuais */}
-            <Route path="/app/projeto/:id" element={<Navigate to="canvas" replace />} />
+            <Route path="/app/projeto/:id" element={<ProjectHome />} />
             <Route path="/app/projeto/:id/equipe" element={<ProjectTeam />} />
             <Route path="/app/projeto/:id/diagnostico" element={<Diagnostico />} />
             <Route path="/app/projeto/:id/mercado" element={<PesquisaMercado />} />

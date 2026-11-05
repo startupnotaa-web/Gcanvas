@@ -6,7 +6,7 @@ export function NotFound() {
   const navigate = useNavigate();
 
   return (
-    <div style={{
+    <div className="app" style={{
       display: 'flex',
       flexDirection: 'column',
       alignItems: 'center',

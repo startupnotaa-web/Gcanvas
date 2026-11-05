@@ -1,69 +1,47 @@
 import { useEffect } from 'react';
-import { Button } from './Button';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { routes } from '../lib/routes';
+import { buttonClass } from './Button';
+import type { JourneyItem } from '../lib/journey';
 
 interface ModuleNavProps {
   projectId: string;
-  prevModule?: { id: string; name: string };
-  nextModule?: { id: string; name: string };
-  onOpenTrail: () => void;
-  basePath?: string;
+  prev?: JourneyItem;
+  next?: JourneyItem;
 }
 
-export function ModuleNav({ projectId, prevModule, nextModule, onOpenTrail, basePath = 'canvas' }: ModuleNavProps) {
+/** Rodapé do módulo: "Anterior" e "Salvar e continuar". O salvamento é automático; o botão leva ao próximo passo da jornada. */
+export function ModuleNav({ projectId, prev, next }: ModuleNavProps) {
   const navigate = useNavigate();
 
-  const getRoute = (moduleId: string) => basePath === 'pn' ? routes.pn(projectId, moduleId) : routes.canvas(projectId, moduleId);
-
+  // Atalho de teclado: Alt + ← / →
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.altKey && e.key === 'ArrowLeft' && prevModule) {
-        navigate(getRoute(prevModule.id));
-      }
-      if (e.altKey && e.key === 'ArrowRight' && nextModule) {
-        navigate(getRoute(nextModule.id));
-      }
+    const onKey = (e: KeyboardEvent) => {
+      if (!e.altKey) return;
+      if (e.key === 'ArrowLeft' && prev) navigate(prev.to(projectId));
+      if (e.key === 'ArrowRight' && next) navigate(next.to(projectId));
     };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [projectId, prevModule, nextModule, navigate, basePath]);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [projectId, prev, next, navigate]);
 
   return (
-    <div style={{
-      display: 'flex',
-      justifyContent: 'space-between',
-      alignItems: 'center',
-      marginTop: '32px',
-      paddingTop: '24px',
-      borderTop: '1px solid var(--border-1)'
-    }}>
-      <div>
-        {prevModule && (
-          <Button 
-            variant="ghost" 
-            onClick={() => navigate(getRoute(prevModule.id))}
-          >
-            ← {prevModule.name}
-          </Button>
-        )}
-      </div>
-
-      <Button variant="primary" onClick={onOpenTrail}>
-        ◈ Trilha
-      </Button>
-
-      <div>
-        {nextModule && (
-          <Button 
-            variant="ghost" 
-            onClick={() => navigate(getRoute(nextModule.id))}
-          >
-            {nextModule.name} →
-          </Button>
-        )}
-      </div>
-    </div>
+    <nav className="module__foot" aria-label="Passos do módulo">
+      {prev ? (
+        <Link to={prev.to(projectId)} className={buttonClass('secondary')} aria-label={`Anterior: ${prev.name}`}>
+          <ArrowLeft size={18} aria-hidden="true" /> Anterior
+        </Link>
+      ) : (
+        <Link to={routes.projeto(projectId)} className={buttonClass('secondary')}>
+          <ArrowLeft size={18} aria-hidden="true" /> Voltar ao quadro
+        </Link>
+      )}
+      {next && (
+        <Link to={next.to(projectId)} className={buttonClass('primary')} aria-label={`Salvar e continuar para ${next.name}`}>
+          Salvar e continuar <ArrowRight size={18} aria-hidden="true" />
+        </Link>
+      )}
+    </nav>
   );
 }
