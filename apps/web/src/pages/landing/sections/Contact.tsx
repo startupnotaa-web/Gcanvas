@@ -15,9 +15,9 @@ export function Contact() {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
     const v = (k: string) => String(f.get(k) ?? '').trim();
-    const subject = `G-Canvas para ${v('instituicao')}`;
+    const subject = `gcanvas para ${v('instituicao')}`;
     const body = [
-      'Olá! Quero levar o G-Canvas para a minha instituição.',
+      'Olá! Quero levar o gcanvas para a minha instituição.',
       '',
       `Nome: ${v('nome')}`,
       `Instituição: ${v('instituicao')}`,
@@ -33,7 +33,7 @@ export function Contact() {
     <section className="gl-section gl-section--paper2 gl-section--center" id="contato" aria-labelledby="contato-title">
       <div className="gl-container">
         <h2 id="contato-title" className="gl-h2">
-          Leve o <span className="gl-nowrap">G-Canvas</span> para a sua instituição
+          Leve o gcanvas para a sua instituição
         </h2>
         <p className="gl-lede">
           Preencha os dados abaixo. Ao enviar, abrimos o seu aplicativo de e-mail com a mensagem pronta

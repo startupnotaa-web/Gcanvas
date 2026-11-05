@@ -13,7 +13,7 @@ export function PitchSlideScreen({ className = '' }: { className?: string }) {
       aria-label={`Slide ${s.numero} de ${s.total} no modo apresentação: ${s.titulo}.`}
     >
       <div className="sc-present__top">
-        <span>G-CANVAS</span>
+        <span>gcanvas</span>
         <span>
           Slide {s.numero} de {s.total}
         </span>

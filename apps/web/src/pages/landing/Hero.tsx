@@ -6,15 +6,15 @@ export function Hero() {
     <section className="gl-hero" aria-labelledby="hero-title">
       <div className="gl-container gl-hero__grid">
         <div className="gl-hero__copy">
-          <p className="gl-label">Metodologia G-Canvas · para universidades e incubadoras</p>
+          <p className="gl-label">Para universidades e incubadoras</p>
 
           <h1 id="hero-title" className="gl-display">
             Da ideia ao <span className="gl-grad">pitch</span>.
           </h1>
 
           <p className="gl-lead">
-            Seus alunos estruturam, validam e apresentam projetos de negócio com uma metodologia
-            acadêmica, trilhas de aprendizado e diagnóstico por IA.
+            Seus alunos estruturam, validam e apresentam projetos de negócio num passo a passo
+            guiado, com trilhas de aprendizado e IA que pergunta em vez de responder.
           </p>
 
           <div className="gl-actions">
@@ -25,11 +25,6 @@ export function Hero() {
               Ver como funciona
             </a>
           </div>
-
-          <p className="gl-author">
-            Metodologia criada por <span className="gl-mark">Jó Santos da Silva</span>, Mestre em
-            Administração.
-          </p>
         </div>
 
         <figure className="gl-hero__board">

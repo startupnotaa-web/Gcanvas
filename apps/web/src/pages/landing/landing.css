@@ -164,14 +164,6 @@ html:has(.gl) { scroll-padding-top: 72px; }
 }
 .gl-lead { max-width: 46ch; margin-top: var(--space-24); color: var(--ink-2); }
 .gl-actions { display: flex; flex-wrap: wrap; gap: var(--space-16); margin-top: var(--space-32); }
-.gl-author {
-  max-width: 46ch;
-  margin-top: var(--space-32);
-  padding-top: var(--space-16);
-  border-top: 1px solid var(--rule);
-  font-size: 14px;
-  color: var(--ink-2);
-}
 .gl-mark {
   color: var(--ink);
   font-weight: 500;
@@ -193,7 +185,7 @@ html:has(.gl) { scroll-padding-top: 72px; }
   .gl-hero__grid { grid-template-columns: minmax(0, 1fr) 560px; gap: var(--space-48); }
 }
 
-/* ═══ Quadro G-Canvas ═══════════════════════════════
+/* ═══ Quadro do projeto ═══════════════════════════════
  * Estados: data-mode = idle (esperando entrar na tela) · playing · static.
  * Linha do tempo (ms): contornos 120–1250 · faixas 1000–2000 ·
  * digitação 1600–3000 (boardData.ts) · selo 3000–3500.
@@ -276,9 +268,9 @@ html:has(.gl) { scroll-padding-top: 72px; }
   transform: scale(0.92);
 }
 .gb-seal span {
-  font: 800 1.55cqw / 1.15 var(--font-display);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  /* A marca é sempre "gcanvas", minúsculo e junto. */
+  font: 800 1.7cqw / 1.15 var(--font-display);
+  letter-spacing: 0;
 }
 
 /* Sequência (uma vez, sem loop) */

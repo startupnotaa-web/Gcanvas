@@ -1,7 +1,7 @@
 import { PROJECT_NAME, type ModuleScreenData } from './exampleData';
 import { ScreenFrame } from './ScreenFrame';
 
-/** Módulo do G-Canvas ou do plano de negócios: título, framework, campos com dica e pergunta de aprofundamento. */
+/** Módulo de modelagem ou do plano de negócios: título, framework, campos com dica e pergunta de aprofundamento. */
 export function ModuleScreen({ data, className }: { data: ModuleScreenData; className?: string }) {
   return (
     <ScreenFrame

@@ -31,12 +31,12 @@ function boxPath({ x, y, w, h }: Box, c = BOX_CHAMFER) {
 const typedKeys = Object.keys(exampleProject.typed) as TypedKey[];
 
 const ARIA_LABEL =
-  'Quadro G-Canvas sendo preenchido com um projeto exemplo, a Cozinha Coletiva: ' +
+  'Quadro do projeto sendo preenchido com um projeto exemplo, a Cozinha Coletiva: ' +
   'a ideia, uma força, a missão e o faturamento mensal são escritos nas caixas, ' +
   'e ao final aparece o selo "Pronto para o pitch".';
 
 /**
- * O quadro G-Canvas do livro, em HTML/CSS + SVG, que se monta uma única vez.
+ * O quadro do projeto, em HTML/CSS + SVG, que se monta uma única vez.
  * Sequência (~3,5 s): contornos → faixas pretas → digitação → selo.
  * Com prefers-reduced-motion o quadro nasce preenchido e estático.
  */
@@ -204,7 +204,7 @@ export function GCanvasBoard() {
           ['--i' as string]: strips.length,
         }}
       >
-        <span>G-Canvas</span>
+        <span>gcanvas</span>
       </div>
 
       {/* 4. Selo hexagonal */}
