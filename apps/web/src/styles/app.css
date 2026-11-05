@@ -605,6 +605,14 @@
 .module__main { min-width: 0; }
 .module__aside { position: sticky; top: calc(var(--topbar-h) + var(--sp-6)); }
 .module__head { margin-bottom: var(--sp-6); display: flex; flex-direction: column; gap: var(--sp-3); }
+/* Cabeçalho do módulo aberto (e das páginas de etapa) na cor da etapa. */
+.module__head[data-stage],
+.page-head[data-stage] { background: var(--stage); border-top: var(--stage-edge-w) solid var(--stage-edge); padding: var(--sp-5) var(--sp-4); }
+.page-head[data-stage] { align-items: center; }
+@media (min-width: 768px) {
+  .module__head[data-stage],
+  .page-head[data-stage] { padding: var(--sp-6); }
+}
 .module__crumb { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-2); color: var(--ink-2); font-size: var(--app-fs-small); }
 .module__titlerow { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--sp-4); }
 .module__tools { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
@@ -677,8 +685,9 @@
 .board__frame--live { stroke: var(--ink-3); stroke-dasharray: none; }
 .board__frame--done { stroke: var(--ink); stroke-dasharray: none; }
 .board__strip { fill: var(--ink); }
-.board__box { fill: var(--paper); stroke: var(--ink-3); stroke-width: 1; vector-effect: non-scaling-stroke; }
-.board__fill { fill: var(--paper-3); transform-box: fill-box; transform-origin: bottom; transform: scaleY(var(--fill, 0)); }
+.board__edge { stroke: var(--stage-edge); stroke-width: var(--stage-edge-w); vector-effect: non-scaling-stroke; }
+.board__box { fill: var(--stage, var(--paper)); stroke: var(--ink-3); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.board__fill { fill: color-mix(in srgb, var(--ink) 11%, var(--stage, var(--paper-3))); transform-box: fill-box; transform-origin: bottom; transform: scaleY(var(--fill, 0)); }
 .board__fill--play { animation: boxFill var(--dur-slow) var(--ease-out) both; animation-delay: calc(var(--i, 0) * var(--stagger)); }
 .board__frame-link {
   position: absolute;
@@ -736,6 +745,9 @@
   border-radius: 2px;
 }
 :where(.app) a.module-row:hover { background: var(--paper-2); text-decoration: none; }
+/* Cartão de módulo na cor da etapa: tom no fundo, filete de 3px no topo. */
+.module-row[data-stage] { background: var(--stage); border-top: var(--stage-edge-w) solid var(--stage-edge); }
+:where(.app) a.module-row[data-stage]:hover { background: color-mix(in srgb, var(--ink) 6%, var(--stage)); }
 .module-row__text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .module-row__name { font-weight: 600; }
 .module-row__meta { font-size: var(--app-fs-small); color: var(--ink-2); }

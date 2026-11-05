@@ -154,7 +154,7 @@ export function ModuleLayout({
     <ModuleFocusContext.Provider value={actions}>
       <div className="module">
         <div className="module__main">
-          <header className="module__head">
+          <header className="module__head" data-stage={step?.number}>
             {step && (
               <p className="module__crumb">
                 <Link to={routes.projeto(projectId)}>Quadro do projeto</Link>

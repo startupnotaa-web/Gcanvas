@@ -9,6 +9,7 @@ import { Notice } from '../components/Notice';
 import { PageLayout } from '../components/PageLayout';
 import { useToast } from '../components/Toast';
 import { routes } from '../lib/routes';
+import { stepOf } from '../lib/journey';
 import { api } from '../lib/api';
 
 interface DiagnosticoData {
@@ -74,6 +75,7 @@ export function Diagnostico() {
   return (
     <PageLayout
       title="Diagnóstico"
+      stage={stepOf('diagnostico')?.number}
       lede="A IA lê os módulos que você preencheu e aponta riscos, pontos fortes e próximos passos."
       actions={
         phase === 'done' ? (

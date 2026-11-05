@@ -52,7 +52,7 @@ export function AppNav({ projectId, onNavigate }: AppNavProps) {
         {steps.map((step) => {
           const active = step.items.some((i) => here(i.to(projectId)));
           return (
-            <li key={step.id}>
+            <li key={step.id} data-stage={step.number}>
               <Link
                 to={entryOf(step, projectId)}
                 className="nav__item"
