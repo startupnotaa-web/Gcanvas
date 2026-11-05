@@ -41,7 +41,7 @@ export function AppNav({ projectId, onNavigate }: AppNavProps) {
             onClick={onNavigate}
           >
             <LayoutGrid size={20} aria-hidden="true" />
-            <span className="nav__label">Quadro G-Canvas</span>
+            <span className="nav__label">Quadro do projeto</span>
           </Link>
         </li>
       </ul>

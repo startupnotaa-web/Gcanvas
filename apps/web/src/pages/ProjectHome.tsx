@@ -36,7 +36,7 @@ function ItemRow({ item, projectId }: { item: ItemProgress; projectId: string })
   );
 }
 
-/** Página inicial do projeto: o quadro G-Canvas, o próximo passo e as etapas seguintes. */
+/** Página inicial do projeto: o quadro do projeto, o próximo passo e as etapas seguintes. */
 export function ProjectHome() {
   const { id } = useParams<{ id: string }>();
   const projectId = id!;
@@ -102,7 +102,7 @@ export function ProjectHome() {
         <div className="page-head__text">
           <h1>{store.projectName}</h1>
           <p className="page-head__lede">
-            Este é o quadro G-Canvas do projeto. Cada caixa é um módulo: clique para abrir e preencher.
+            Este é o quadro do projeto. Cada caixa é um módulo: clique para abrir e preencher.
           </p>
         </div>
       </div>

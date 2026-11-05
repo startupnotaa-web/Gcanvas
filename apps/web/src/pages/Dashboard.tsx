@@ -56,7 +56,7 @@ export function Dashboard() {
       {!loading && !failed && projects.length === 0 && (
         <EmptyState
           title="Nenhum projeto ainda"
-          description="Crie o primeiro e comece pelo quadro G-Canvas."
+          description="Crie o primeiro e comece pelo quadro do projeto."
           action={create}
         />
       )}

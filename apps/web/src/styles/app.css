@@ -1,5 +1,5 @@
 /*
- * G-Canvas — estilos do painel autenticado.
+ * gcanvas — estilos do painel autenticado.
  * Tokens: tokens-app.css. Regras: docs/design-system.md, seção "Painel".
  *
  * Isolamento: os estilos de elemento (h1, a, input...) vivem sob :where(.app)

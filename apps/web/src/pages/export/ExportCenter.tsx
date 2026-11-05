@@ -73,7 +73,7 @@ export function ExportCenter() {
           </li>
           <li className="card stack stack--sm">
             <File size={28} aria-hidden="true" />
-            <h2>Quadro G-Canvas (PDF) <Badge variant="soon">em breve</Badge></h2>
+            <h2>Quadro do projeto (PDF) <Badge variant="soon">em breve</Badge></h2>
             <p className="muted">O quadro do projeto em formato A4, para imprimir. Ainda não está disponível.</p>
             <div><Button disabled><Download size={18} aria-hidden="true" /> PDF em breve</Button></div>
           </li>

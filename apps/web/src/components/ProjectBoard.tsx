@@ -38,7 +38,7 @@ interface ProjectBoardProps {
 }
 
 /**
- * O quadro G-Canvas do livro como página inicial do projeto. Geometria de pages/landing/boardData.ts,
+ * O quadro do projeto como página inicial. Geometria de pages/landing/boardData.ts,
  * sem a animação de montagem. Cada moldura é um módulo: mostra o estado e abre o módulo ao clicar.
  * Estado pela forma: tracejada = vazio · traço contínuo = em andamento · traço escuro + selo = concluído.
  * Em telas estreitas vira uma lista (as caixas ficariam pequenas demais para ler e tocar).
@@ -48,7 +48,7 @@ export function ProjectBoard({ projectId, progress, playing }: ProjectBoardProps
 
   return (
     <div className="board-wrap">
-      <nav className="board" aria-label="Quadro G-Canvas: módulos">
+      <nav className="board" aria-label="Quadro do projeto: módulos">
         <svg className="board__svg" viewBox={`0 0 ${BOARD_W} ${BOARD_H}`} preserveAspectRatio="none" aria-hidden="true" focusable="false">
           <defs>
             {boxes.map((b) => (
@@ -144,7 +144,7 @@ export function ProjectBoard({ projectId, progress, playing }: ProjectBoardProps
         })}
       </nav>
 
-      <ul className="board-list" aria-label="Módulos do quadro G-Canvas">
+      <ul className="board-list" aria-label="Módulos do quadro do projeto">
         {moduleIds.map((id) => {
           const item = findItem(id)!;
           const value = progress[id] ?? 0;

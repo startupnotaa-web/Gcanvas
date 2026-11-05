@@ -14,7 +14,7 @@ export function AuthShell({ title, lede, center, children }: AuthShellProps) {
   return (
     <div className="app auth">
       <main className={`auth__box ${center ? 'auth__center' : ''}`}>
-        <Link to="/" className="auth__brand" aria-label="G-Canvas, voltar ao início">
+        <Link to="/" className="auth__brand" aria-label="gcanvas, voltar ao início">
           <Logo variant="full" size={26} color="gradient" />
         </Link>
         <div className="stack stack--sm">

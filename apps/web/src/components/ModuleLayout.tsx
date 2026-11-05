@@ -157,7 +157,7 @@ export function ModuleLayout({
           <header className="module__head">
             {step && (
               <p className="module__crumb">
-                <Link to={routes.projeto(projectId)}>Quadro G-Canvas</Link>
+                <Link to={routes.projeto(projectId)}>Quadro do projeto</Link>
                 <span aria-hidden="true">/</span>
                 <span>
                   Etapa <span className="num">{step.number}</span> de <span className="num">5</span>: {step.name}

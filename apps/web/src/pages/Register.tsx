@@ -62,7 +62,7 @@ export function Register() {
 
   if (step === 3) {
     return (
-      <AuthShell title="Conta criada" lede="Crie o primeiro projeto e comece pelo quadro G-Canvas." center>
+      <AuthShell title="Conta criada" lede="Crie o primeiro projeto e comece pelo quadro do projeto." center>
         <div className="stack stack--sm">
           <Button variant="primary" block onClick={() => navigate(routes.novoProjeto())}>Criar projeto</Button>
           <Link to={routes.dashboard()} className={buttonClass('ghost', 'md', true)}>Ver meus projetos</Link>

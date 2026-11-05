@@ -81,7 +81,7 @@ function InvestorCard({ inv }: { inv: Investor }) {
 
 /**
  * Lista de investidores. É uma lista FIXA de {n} fundos, aceleradoras e órgãos de fomento mantida pelo
- * G-Canvas (não é atualizada). O backend calcula uma pontuação, mas o critério de estágio nunca bate
+ * gcanvas (não é atualizada). O backend calcula uma pontuação, mas o critério de estágio nunca bate
  * ("Ideacao" × "Ideação") e o de valor buscado lê um campo que o painel não grava; por isso a tela
  * NÃO mostra a pontuação nem esses dois indicadores, só o que é confiável: o setor.
  */
@@ -117,7 +117,7 @@ export function InvestidoresMatching() {
   return (
     <PageLayout title="Investidores" lede="Fundos, aceleradoras e órgãos de fomento que atuam em estágios e setores parecidos com os do seu projeto.">
       <div className="stack">
-        <Notice kind="info" title={`Lista fixa de ${investors.length || 11} investidores, mantida pelo G-Canvas.`}>
+        <Notice kind="info" title={`Lista fixa de ${investors.length || 11} investidores, mantida pelo gcanvas.`}>
           Ela não é atualizada e o alinhamento com o seu projeto é uma estimativa simples, só pelo setor. Confira os critérios no site de cada um antes de procurar.
         </Notice>
 
