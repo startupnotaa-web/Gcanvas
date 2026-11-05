@@ -20,6 +20,19 @@ const prefersReducedMotion = () =>
   typeof window.matchMedia === 'function' &&
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+/** Moldura do quadro → cor do bloco (mesmos nomes do painel, styles/board-tints.css). */
+const FRAME_TINT: Record<string, string> = {
+  ideacao: 'ideacao',
+  descricao: 'canvas',
+  ideario: 'ideario',
+  avaliacao: 'swot',
+  inovacao: 'inovacao',
+  acoes: 'gerenciais',
+  kpi: 'kpi',
+};
+const tintOfBox = (b: Box) =>
+  FRAME_TINT[frames.find((f) => b.x >= f.x && b.x + b.w <= f.x + f.w && b.y >= f.y && b.y + b.h <= f.y + f.h)?.id ?? ''];
+
 const pctX = (v: number) => `${(v / BOARD_W) * 100}%`;
 const pctY = (v: number) => `${(v / BOARD_H) * 100}%`;
 
@@ -130,6 +143,15 @@ export function GCanvasBoard() {
         aria-hidden="true"
         focusable="false"
       >
+        {boxes.map((b) => (
+          <path
+            key={`f-${b.id}`}
+            className="gb-fill"
+            data-tint={tintOfBox(b)}
+            d={boxPath(b)}
+            style={{ ['--d' as string]: `${Math.round(120 + (b.x / BOARD_W) * 520)}ms` }}
+          />
+        ))}
         {boxes.map((b) => (
           <path
             key={b.id}

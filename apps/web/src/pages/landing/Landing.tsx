@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Logo } from '../../components/Logo';
 import { routes } from '../../lib/routes';
 import '../../styles/tokens-light.css';
+import '../../styles/board-tints.css';
 import './landing.css';
 import './sections.css';
 import { Hero } from './Hero';
