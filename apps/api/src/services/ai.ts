@@ -1,6 +1,7 @@
 import { GoogleGenAI, Type, Schema } from '@google/genai';
 import { logger } from '../lib/logger';
 import { withFallback, LlmInvalidOutputError } from '../lib/llm';
+import { montarPrompt, type PedidoAprofundar } from '../lib/aprofundar';
 
 if (!process.env.GEMINI_API_KEY) {
   throw new Error('GEMINI_API_KEY não configurada em apps/api/.env');
@@ -252,6 +253,26 @@ ${JSON.stringify(projectData, null, 2)}
     return await generateJson('runMarketResearch', prompt, schema, { tools: [{ googleSearch: {} }] });
   } catch (err) {
     logger.error({ op: 'runMarketResearch', reason: (err as Error)?.message?.slice(0, 200) }, 'ia: falhou');
+    throw err;
+  }
+}
+
+/** Aprofundar: uma pergunta socrática sobre o campo em foco. */
+export async function aprofundarCampo(pedido: PedidoAprofundar): Promise<{ pergunta: string; motivo: string }> {
+  try {
+    const schema: Schema = {
+      type: Type.OBJECT,
+      properties: {
+        pergunta: { type: Type.STRING, description: 'Uma única pergunta, até 25 palavras.' },
+        motivo: { type: Type.STRING, description: 'Por que essa pergunta ajuda, em uma frase.' },
+      },
+      required: ['pergunta', 'motivo'],
+    };
+    const r = await generateJson('aprofundarCampo', montarPrompt(pedido), schema);
+    if (typeof r?.pergunta !== 'string' || !r.pergunta.trim()) throw new LlmInvalidOutputError('Sem pergunta');
+    return { pergunta: r.pergunta.trim(), motivo: typeof r.motivo === 'string' ? r.motivo.trim() : '' };
+  } catch (err) {
+    logger.error({ op: 'aprofundarCampo', reason: (err as Error)?.message?.slice(0, 200) }, 'ia: falhou');
     throw err;
   }
 }
