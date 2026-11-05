@@ -5,6 +5,8 @@ export interface FocusedField {
   id: string;
   label: string;
   hint?: string;
+  /** Texto atual do campo, para a pergunta da IA. Atualizado a cada tecla. */
+  value: string;
 }
 
 export interface FieldInfo {

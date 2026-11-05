@@ -967,3 +967,8 @@
   .deck__keys { display: none; }
 }
 .choices--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+/* Aprofundar: a pergunta da IA. Âmbar só como sublinhado, nunca como cor de texto. */
+.aprofundar__resposta { display: grid; gap: var(--sp-2); padding-top: var(--sp-3); border-top: 1px solid var(--rule); }
+.aprofundar__pergunta { font-size: var(--app-fs-body); font-weight: 600; line-height: 1.5; text-decoration: underline; text-decoration-color: var(--gold); text-decoration-thickness: 3px; text-underline-offset: 4px; }
+.aprofundar__nota { font-size: var(--app-fs-small); color: var(--ink-3); }
