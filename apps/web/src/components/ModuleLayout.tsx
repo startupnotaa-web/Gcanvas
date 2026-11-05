@@ -216,12 +216,12 @@ export function ModuleLayout({
         </div>
 
         <aside className="module__aside" aria-label="Aprofundar">
-          <AprofundarPanel focused={focused} />
+          <AprofundarPanel projectId={projectId} moduleId={moduleId} focused={focused} />
         </aside>
       </div>
 
       <Drawer open={aiOpen} onClose={() => setAiOpen(false)} title="Aprofundar" ai>
-        <AprofundarPanel focused={focused} inDrawer />
+        <AprofundarPanel projectId={projectId} moduleId={moduleId} focused={focused} inDrawer />
       </Drawer>
       <TrailPanel moduloId={moduleId} isOpen={trailOpen} onClose={() => setTrailOpen(false)} />
       <CommentsDrawer

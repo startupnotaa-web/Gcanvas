@@ -73,7 +73,7 @@ export function NumberField({ label, hint, value, onChange, prefix, suffix, disa
           onChange={(e) => setDisplayValue(e.target.value)}
           onFocus={() => {
             setIsFocused(true);
-            focus?.focusField({ id, label, hint });
+            focus?.focusField({ id, label, hint, value: displayValue });
           }}
           onBlur={handleBlur}
         />

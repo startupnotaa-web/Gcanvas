@@ -7,7 +7,7 @@ interface FieldProps {
   rows?: number;
   value: string;
   onChange: (val: string) => void;
-  /** Mantido por compatibilidade: a pergunta da IA ainda não existe (ver painel Aprofundar). */
+  /** Mantido por compatibilidade com as telas antigas; o painel Aprofundar não usa mais. */
   onSocraticAi?: () => void;
   placeholder?: string;
 }
@@ -46,8 +46,11 @@ export function Field({ label, hint, rows = 4, value, onChange, placeholder }: F
           rows={rows}
           placeholder={placeholder}
           aria-describedby={hint ? `${id}-hint` : undefined}
-          onChange={(e) => onChange(e.target.value)}
-          onFocus={() => focus?.focusField({ id, label, hint })}
+          onChange={(e) => {
+            onChange(e.target.value);
+            focus?.focusField({ id, label, hint, value: e.target.value });
+          }}
+          onFocus={() => focus?.focusField({ id, label, hint, value })}
         />
       </div>
       <div className="field__meta" aria-hidden="true">
