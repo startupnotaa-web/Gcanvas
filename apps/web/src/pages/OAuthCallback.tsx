@@ -11,8 +11,7 @@ export function OAuthCallback() {
 
   useEffect(() => {
     const params = new URLSearchParams(location.search);
-    const token = params.get('token');
-    const refreshToken = params.get('refreshToken');
+    const code = params.get('code');
     const error = params.get('error');
 
     if (error) {
@@ -20,20 +19,21 @@ export function OAuthCallback() {
       return;
     }
 
-    if (!token) {
+    if (!code) {
       navigate('/login?error=oauth_failed_no_token_received');
       return;
     }
 
     const loadProfile = async () => {
       try {
-        console.log('Loading profile with token', token.substring(0, 10) + '...');
+        // Troca o código de uso único pelos tokens (eles nunca passam pela URL).
+        const exchange = await api.post('/auth/oauth/exchange', { code });
+        const { accessToken, refreshToken } = exchange.data;
         const response = await api.get('/auth/me', {
-          headers: { Authorization: `Bearer ${token}` }
+          headers: { Authorization: `Bearer ${accessToken}` }
         });
         const user = response.data;
-        console.log('Profile loaded', user);
-        setAuth(user, token, refreshToken || '');
+        setAuth(user, accessToken, refreshToken || '');
         
         if (false) {
           navigate('/onboarding'); // Replace with actual onboarding route if exists
@@ -41,11 +41,7 @@ export function OAuthCallback() {
           navigate(routes.dashboard());
         }
       } catch (e: any) {
-        console.error('Error loading profile in OAuthCallback:', e);
-        if (e.response) {
-          console.error('Response data:', e.response.data);
-          console.error('Response status:', e.response.status);
-        }
+        console.error('Error in OAuthCallback:', e?.response?.status);
         navigate('/login?error=oauth_failed_profile_load');
       }
     };

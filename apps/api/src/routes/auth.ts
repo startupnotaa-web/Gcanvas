@@ -1,6 +1,7 @@
 import { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { prisma } from '../lib/prisma';
 import bcrypt from 'bcryptjs';
+import { randomBytes } from 'crypto';
 import { redis } from '../lib/redis';
 import { loginSchema, registerSchema, refreshSchema } from '@gcanvas/shared';
 
@@ -108,6 +109,19 @@ export async function authRoutes(app: FastifyInstance) {
     return { success: true };
   });
 
+  // Troca o código de uso único (emitido no callback do OAuth) pelos tokens.
+  app.post('/oauth/exchange', async (request, reply) => {
+    const { code } = (request.body ?? {}) as { code?: string };
+    if (!code || !/^[a-f0-9]{64}$/.test(code)) {
+      return reply.status(400).send({ error: { code: 'INVALID_CODE', message: 'Código inválido' } });
+    }
+    const raw = await redis.getdel(`oauthcode:${code}`);
+    if (!raw) {
+      return reply.status(401).send({ error: { code: 'CODE_EXPIRED', message: 'Código expirado ou já utilizado' } });
+    }
+    return reply.send(JSON.parse(raw));
+  });
+
   app.get('/oauth/google/callback', async (request, reply) => {
     try {
       const { token } = await (app as any).googleOAuth2.getAccessTokenFromAuthorizationCodeFlow(request);
@@ -168,7 +182,12 @@ export async function authRoutes(app: FastifyInstance) {
 
       await redis.set(`refresh:${user.id}`, refreshToken, 'EX', 7 * 24 * 60 * 60);
 
-      const redirectUrl = `${process.env.FRONTEND_URL || 'http://localhost:5173'}/auth/callback?token=${accessToken}&refreshToken=${refreshToken}`;
+      // Os tokens não vão na URL (ficariam no histórico e em logs). Guardamos num
+      // código de uso único, válido por 60 s, e o frontend troca o código pelos tokens.
+      const code = randomBytes(32).toString('hex');
+      await redis.set(`oauthcode:${code}`, JSON.stringify({ accessToken, refreshToken }), 'EX', 60);
+
+      const redirectUrl = `${process.env.FRONTEND_URL || 'http://localhost:5173'}/auth/callback?code=${code}`;
       return reply.redirect(redirectUrl);
     } catch (err: any) {
       console.error('OAuth Callback Error:', err);
