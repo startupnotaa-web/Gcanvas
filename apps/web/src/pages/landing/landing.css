@@ -214,6 +214,7 @@ html:has(.gl) { scroll-padding-top: 72px; }
 }
 @container (max-width: 480px) { .gb-stroke { stroke-width: 2.6; } }
 
+.gb-fill { fill: var(--stage, transparent); stroke: none; opacity: 0; }
 .gb-box { position: absolute; padding: 0.9cqw 1cqw; overflow: hidden; line-height: 1.28; opacity: 0; }
 .gb-label { display: block; font-weight: 600; font-size: 1.3cqw; }
 .gb-typed {
@@ -268,15 +269,20 @@ html:has(.gl) { scroll-padding-top: 72px; }
   transform: scale(0.92);
 }
 .gb-seal span {
-  /* A marca é sempre "gcanvas", minúsculo e junto. */
-  font: 800 1.7cqw / 1.15 var(--font-display);
-  letter-spacing: 0;
+  font: 800 1.55cqw / 1.15 var(--font-display);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
+/* Etiqueta da marca no canto do quadro: sempre "gcanvas", minúsculo e junto. */
+.gb-strip--badge span { text-transform: none; letter-spacing: 0; font-size: 1.3cqw; }
 
 /* Sequência (uma vez, sem loop) */
 .gb[data-mode='playing'] .gb-frame { animation: gb-fade 420ms var(--ease-out) forwards; }
 .gb[data-mode='playing'] .gb-stroke {
   animation: gb-draw var(--dur-slow) var(--ease-out) var(--d, 0ms) forwards;
+}
+.gb[data-mode='playing'] .gb-fill {
+  animation: gb-fade 320ms var(--ease-out) calc(var(--d, 0ms) + 380ms) forwards;
 }
 .gb[data-mode='playing'] .gb-box {
   animation: gb-fade 320ms var(--ease-out) calc(var(--d, 0ms) + 380ms) forwards;
@@ -297,6 +303,7 @@ html:has(.gl) { scroll-padding-top: 72px; }
 /* Reduzir movimento: quadro já preenchido, estático */
 .gb[data-mode='static'] .gb-frame,
 .gb[data-mode='static'] .gb-box,
+.gb[data-mode='static'] .gb-fill,
 .gb[data-mode='static'] .gb-strip,
 .gb[data-mode='static'] .gb-seal { opacity: 1; transform: none; }
 .gb[data-mode='static'] .gb-stroke { stroke-dashoffset: 0; }

@@ -7,6 +7,7 @@
  * múltiplos de 4, tipografia de leitura (IBM Plex Sans) e medidas de layout.
  */
 @import './tokens-light.css';
+@import './board-tints.css';
 
 :root {
   /* ── Estados ───────────────────────────────────── */
@@ -79,18 +80,6 @@
 [data-stage='4'] { --stage: var(--stage-4); --stage-edge: var(--stage-4-edge); }
 [data-stage='5'] { --stage: var(--stage-5); --stage-edge: var(--stage-5-edge); }
 
-/* Cor por bloco do quadro do projeto: cada um dos 7 módulos de Ideação e Modelagem tem o seu tom,
-   para o quadro não ficar de uma cor só. Vem depois de data-stage, então ganha quando os dois
-   estão no mesmo elemento (ex.: cabeçalho do módulo aberto). Texto segue em --ink (> 14:1);
-   o "edge" é só filete de 3px (contraste de elemento gráfico ≥ 3:1 sobre o tom). Nada de amarelo:
-   o âmbar é da IA. */
-[data-tint='ideacao']    { --stage: #F6E6EA; --stage-edge: #C8174A; }  /* rosé */
-[data-tint='canvas']     { --stage: #F6EADF; --stage-edge: #A8502A; }  /* pêssego */
-[data-tint='ideario']    { --stage: #EEE7F5; --stage-edge: #7A3FA8; }  /* lilás */
-[data-tint='swot']       { --stage: #E3EAF2; --stage-edge: #2F5D8A; }  /* azul-acinzentado */
-[data-tint='inovacao']   { --stage: #E2EFE9; --stage-edge: #2E7058; }  /* menta */
-[data-tint='gerenciais'] { --stage: #ECEBDF; --stage-edge: #5E6A2E; }  /* oliva claro */
-[data-tint='kpi']        { --stage: #EDE5E1; --stage-edge: #6E4A3F; }  /* terracota claro */
 
 /* ── Variáveis antigas → tokens claros ─────────────────────────────
  * O painel foi escrito para o tema escuro com nomes que não existem mais.

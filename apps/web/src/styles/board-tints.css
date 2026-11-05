@@ -1,0 +1,16 @@
+/*
+ * gcanvas — cor de cada bloco do quadro do projeto (painel e landing).
+ * Seletor duplicado ([data-tint][data-tint=...]) para ganhar de [data-stage] em qualquer ordem
+ * de importação: quando os dois estão no mesmo elemento, vale a cor do bloco.
+ */
+/* Cor por bloco do quadro do projeto: cada um dos 7 módulos de Ideação e Modelagem tem o seu tom,
+   para o quadro não ficar de uma cor só. Texto segue em --ink (> 14:1);
+   o "edge" é só filete de 3px (contraste de elemento gráfico ≥ 3:1 sobre o tom). Nada de amarelo:
+   o âmbar é da IA. */
+[data-tint][data-tint='ideacao']    { --stage: #F6E6EA; --stage-edge: #C8174A; }  /* rosé */
+[data-tint][data-tint='canvas']     { --stage: #F6EADF; --stage-edge: #A8502A; }  /* pêssego */
+[data-tint][data-tint='ideario']    { --stage: #EEE7F5; --stage-edge: #7A3FA8; }  /* lilás */
+[data-tint][data-tint='swot']       { --stage: #E3EAF2; --stage-edge: #2F5D8A; }  /* azul-acinzentado */
+[data-tint][data-tint='inovacao']   { --stage: #E2EFE9; --stage-edge: #2E7058; }  /* menta */
+[data-tint][data-tint='gerenciais'] { --stage: #ECEBDF; --stage-edge: #5E6A2E; }  /* oliva claro */
+[data-tint][data-tint='kpi']        { --stage: #EDE5E1; --stage-edge: #6E4A3F; }  /* terracota claro */
