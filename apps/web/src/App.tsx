@@ -9,6 +9,8 @@ const named = <T extends Record<string, ComponentType<any>>, K extends keyof T>(
   key: K,
 ) => lazy(() => load().then((m) => ({ default: m[key] })));
 
+const Termos = named(() => import('./pages/legal/Legal'), 'Termos');
+const Privacidade = named(() => import('./pages/legal/Legal'), 'Privacidade');
 const ProtectedRoute = named(() => import('./components/ProtectedRoute'), 'ProtectedRoute');
 const Layout = named(() => import('./components/Layout'), 'Layout');
 const NotFound = named(() => import('./components/NotFound'), 'NotFound');
@@ -49,6 +51,8 @@ function App() {
       <Suspense fallback={null}>
       <Routes>
         <Route path="/" element={<Landing />} />
+        <Route path="/termos" element={<Termos />} />
+        <Route path="/privacidade" element={<Privacidade />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/auth/callback" element={<OAuthCallback />} />

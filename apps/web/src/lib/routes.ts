@@ -5,6 +5,8 @@ export const routes = {
   registro:         () => '/register',
   recuperarSenha:   () => '/recuperar-senha',
   authCallback:     () => '/auth/callback',
+  termos:           () => '/termos',
+  privacidade:      () => '/privacidade',
   publicProfile:    (slug: string) => `/p/${slug}`,
 
   // APLICAÇÃO (protegido)

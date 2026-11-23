@@ -365,3 +365,86 @@
   .gl-pin__stage { height: 64vh; }
   .gl-pin__copy .gl-lede { display: none; }
 }
+
+/* ═══ Landing 2027: hipóteses, curva, públicos, jornada, incubação ═══ */
+.gl-header__acoes { display: flex; align-items: center; gap: var(--space-16); }
+.gl .gl-btn--sm { min-height: 40px; flex: none; padding-inline: var(--space-16); }
+@media (max-width: 479px) { .gl-header__acoes .gl-btn--sm { display: none; } }
+
+/* Cartão de hipótese do hero */
+.gl-hip { background: var(--paper); border: 1px solid var(--ink); padding: var(--space-24); box-shadow: 8px 8px 0 var(--ink); }
+.gl-hip__head { display: flex; justify-content: space-between; gap: var(--space-12); font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); }
+.gl-hip__status { color: var(--ink); border: 1px solid var(--ink); padding: 2px 8px; }
+.gl .gl-hip__texto { margin: var(--space-16) 0; font: 700 clamp(20px, 2.2vw, 26px) / 1.25 var(--font-display); color: var(--ink); }
+.gl-hip__dados { margin: 0; display: grid; gap: var(--space-8, 8px); font-size: 14px; }
+.gl-hip__dados div { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: var(--space-12); border-top: 1px solid var(--rule); padding-top: 8px; }
+.gl-hip__dados dt { color: var(--ink-2); }
+.gl-hip__dados dd { margin: 0; }
+.gl-hip__barra { height: 6px; background: var(--paper-3, #ece6da); margin: var(--space-16) 0; }
+.gl-hip__barra span { display: block; height: 100%; background: var(--gradient-brand-ink); }
+.gl .gl-hip__ia { margin: 0; padding: var(--space-12) var(--space-16); border-left: 4px solid var(--gold); background: var(--paper-2); font-size: 14px; }
+.gl-hip__ia-tag { display: inline-block; margin-right: 8px; padding: 0 6px; background: var(--gold); color: var(--ink); font-weight: 700; font-size: 12px; }
+@media (max-width: 559px) { .gl-hip__dados div { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
+
+/* Curva de estágios */
+.gl-curva__scroll { overflow-x: auto; margin-top: var(--space-32); }
+.gl-curva__svg { display: block; width: 100%; min-width: 720px; height: auto; font-family: var(--font-mono); }
+.gl .gl-note { margin-top: var(--space-16); font-size: 12px; line-height: 1.5; color: var(--ink-2); max-width: 70ch; }
+
+/* Públicos */
+.gl-cards { display: grid; gap: var(--space-24); margin-top: var(--space-48); }
+@media (min-width: 900px) { .gl-cards { grid-template-columns: 1fr 1fr; } }
+.gl-card { display: flex; flex-direction: column; gap: var(--space-16); align-items: flex-start; padding: var(--space-32); background: var(--paper); border: 1px solid var(--ink); }
+.gl-card p { margin: 0; }
+.gl-card--ink { background: var(--ink); color: rgba(247, 245, 240, 0.86); }
+.gl .gl-card--ink .gl-h3 { color: var(--paper); }
+.gl .gl-card--ink a:focus-visible { outline-color: var(--paper); }
+.gl .gl-card .gl-btn { flex: none; margin-top: auto; }
+.gl-card__eyebrow { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+.gl-list { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--space-12); font-size: 15px; }
+.gl-list li { padding-left: 20px; position: relative; }
+.gl-list li::before { content: ''; position: absolute; left: 0; top: 0.55em; width: 9px; height: 10px; background: var(--gold); clip-path: var(--clip-hex); }
+.gl-soon { display: inline-block; margin-left: 6px; padding: 0 6px; border: 1px dashed currentColor; font: 500 11px / 1.6 var(--font-mono); letter-spacing: 0.04em; text-transform: uppercase; vertical-align: middle; }
+
+/* Três passos */
+.gl-tres { margin: var(--space-48) 0 0; padding: 0; list-style: none; display: grid; gap: var(--space-24); }
+@media (min-width: 768px) { .gl-tres { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.gl-tres__item { border-top: 2px solid var(--ink); padding-top: var(--space-16); display: grid; gap: var(--space-12); }
+.gl-tres__item p { margin: 0; color: var(--ink-2); }
+.gl-tres__n { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 40px; background: var(--ink); color: var(--paper); font-weight: 700; clip-path: var(--clip-hex); }
+
+/* Jornada */
+.gl-etapas { margin: var(--space-48) 0 0; padding: 0; list-style: none; display: grid; gap: var(--space-16); }
+@media (min-width: 640px) { .gl-etapas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .gl-etapas { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.gl-etapa { background: var(--paper); border: 1px solid var(--rule); padding: var(--space-24); display: grid; gap: var(--space-8, 8px); align-content: start; }
+.gl-etapa p { margin: 0; color: var(--ink-2); font-size: 14px; }
+.gl .gl-etapa__n { font: 700 13px / 1 var(--font-mono); color: var(--brand-accent, #c4267e); }
+
+/* Mentor: conversa estática */
+.gl-chat { display: flex; flex-direction: column; gap: var(--space-16); }
+
+/* Incubação */
+.gl-inst { margin: var(--space-48) 0 var(--space-32); padding: 0; list-style: none; display: grid; gap: var(--space-24); }
+@media (min-width: 768px) { .gl-inst { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.gl-inst__item { border-left: 2px solid var(--ink); padding-left: var(--space-16); }
+.gl-inst__item p { margin: var(--space-8, 8px) 0 0; color: var(--ink-2); }
+.gl-actions--center { justify-content: center; }
+.gl-section--center .gl-actions .gl-btn { flex: none; }
+
+/* Rodapé */
+.gl-footer__eyebrow { margin: 0 0 4px; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--paper); }
+.gl-footer p { margin-top: 0; }
+.gl-footer__links--row { display: flex; flex-wrap: wrap; gap: var(--space-8, 8px) var(--space-32); margin-top: var(--space-32); padding-top: var(--space-16); border-top: 1px solid rgba(247, 245, 240, 0.2); }
+.gl .gl-footer__links a { color: var(--paper); text-decoration: underline; text-underline-offset: 4px; }
+
+/* Páginas legais */
+.gl-legal { border-top: 0; }
+.gl-legal .gl-container { max-width: 760px; }
+.gl-legal h2 { font-size: 22px; margin: var(--space-32) 0 var(--space-8, 8px); }
+.gl-legal p, .gl-legal li { color: var(--ink-2); }
+.gl-legal a { text-decoration: underline !important; }
+.gl .gl-legal__aviso { margin: var(--space-16) 0 0; padding: var(--space-12) var(--space-16); border: 1px dashed var(--ink-3, #8a8278); font-size: 14px; }
+.gl .gl-section--ink .gl-label { color: rgba(247, 245, 240, 0.78); }
+.gl .gl-etapa .gl-h3 { font-size: 20px; overflow-wrap: anywhere; }
+#instituicoes .gl-actions .gl-btn { flex: none; }
