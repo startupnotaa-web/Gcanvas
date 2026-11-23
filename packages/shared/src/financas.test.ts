@@ -175,3 +175,24 @@ test('hipóteses: resumo ignora sugestões pendentes e conta pivôs', () => {
   assert.equal(pctHipoteses(lista), 67);
   assert.equal(hipoteseMaisArriscada(lista)?.id, 'c');
 });
+
+import { avaliarEstagio } from './estagio';
+
+test('estágio: avança só com critérios de saída cumpridos', () => {
+  const vazio = avaliarEstagio({});
+  assert.equal(vazio.atual, 'Ideacao');
+  const ev = (tipo = 'entrevista') => ({ id: Math.random().toString(), tipo, data: '2026-11-01', resumo: 'x', apoia: true });
+  const h = (categoria: string, status: string, tipo?: string) => ({ id: categoria + status, texto: 't', categoria, status, evidencias: [ev(tipo)], criadaEm: '2026-11-01' });
+  const validacao = avaliarEstagio({ hipoteses: { lista: [h('problema', 'validada'), h('cliente', 'em_teste')] } });
+  assert.equal(validacao.atual, 'Validacao');
+  assert.deepEqual(validacao.criterios.filter((c) => !c.ok).map((c) => c.id), ['cliente', 'solucao', 'vendas']);
+  const tracao = avaliarEstagio({ hipoteses: { lista: [h('problema', 'validada'), h('cliente', 'validada'), h('solucao', 'validada'), h('receita', 'em_teste', 'venda')] } });
+  assert.equal(tracao.atual, 'Tracao');
+  const crescimento = avaliarEstagio({
+    hipoteses: { lista: [h('problema', 'validada'), h('cliente', 'validada'), h('solucao', 'validada'), h('receita', 'validada')] },
+    estagio: { declarados: { repetivel: true, crescimento10: true } },
+    pmf: { seanEllis: { muito: 20, pouco: 15, nada: 10 } },
+  });
+  assert.equal(crescimento.atual, 'Crescimento');
+  assert.equal(crescimento.criterios.find((c) => c.id === 'pmf')?.ok, true);
+});
