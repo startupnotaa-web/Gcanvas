@@ -39,6 +39,10 @@ export function Resultado({ modelo, resultado, mudar }: Props) {
             <span className="kpi__value">{s.burnRate > 0 ? fmtBrl(s.burnRate) : 'R$ 0'}</span>
           </div>
           <div className="kpi">
+            <span className="kpi__label">Burn bruto (tudo o que sai do caixa por mês, 3 primeiros meses)</span>
+            <span className="kpi__value">{fmtBrl(s.burnBruto)}</span>
+          </div>
+          <div className="kpi">
             <span className="kpi__label">Runway (meses que o capital inicial cobre)</span>
             <span className="kpi__value">{runway}</span>
           </div>
@@ -59,6 +63,10 @@ export function Resultado({ modelo, resultado, mudar }: Props) {
           <div className="kpi">
             <span className="kpi__label">Primeiro mês com operação no azul (EBITDA ≥ 0)</span>
             <span className="kpi__value">{s.mesEquilibrioOperacional === null ? 'Não, em 5 anos' : `Mês ${s.mesEquilibrioOperacional}`}</span>
+          </div>
+          <div className="kpi">
+            <span className="kpi__label">Ciclo de caixa (prazo de recebimento − prazo de pagamento)</span>
+            <span className="kpi__value">{`${fmtNum(s.cicloCaixaDias)} dias`}</span>
           </div>
         </div>
         {s.receitaEquilibrio === null && resultado.cenarios.base.meses.some((m) => m.receitaBruta > 0) && (

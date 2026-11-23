@@ -44,9 +44,11 @@ export function Termos() {
     <LegalPage title="Termos de uso">
       <h2>O que é o gcanvas</h2>
       <p>
-        O gcanvas é uma plataforma educacional para modelar, validar e apresentar ideias de negócio, desenvolvida
-        no âmbito do Programa Startup Lab — Núcleo de Empreendedorismo e Inovação, com apoio institucional da UNIAENE.
-        Nesta fase, o uso é gratuito e a plataforma está em teste.
+        O gcanvas é uma plataforma educacional para modelar, validar e apresentar ideias de negócio, aberta a
+        estudantes, profissionais, empreendedores e instituições como universidades, incubadoras e aceleradoras.
+        Foi desenvolvida no âmbito do Programa Startup Lab — Núcleo de Empreendedorismo e Inovação, com apoio
+        institucional da UNIAENE; estes termos valem para todas as pessoas que usam a plataforma, participem ou não
+        desse programa. Nesta fase, o uso é gratuito e a plataforma está em teste.
       </p>
       <h2>Sua conta</h2>
       <p>
@@ -55,9 +57,18 @@ export function Termos() {
       </p>
       <h2>O seu conteúdo</h2>
       <p>
-        Os projetos, hipóteses, evidências e planos que você cria são seus. Você nos autoriza a armazená-los e
-        processá-los apenas para que a plataforma funcione, inclusive para gerar sugestões com inteligência artificial
-        quando você pedir.
+        O gcanvas não reivindica nenhum direito sobre os projetos, hipóteses, evidências, planos e demais conteúdos que
+        você cria. A titularidade desse conteúdo, inclusive de invenções, marcas, softwares e outras criações, segue a
+        lei e os acordos que você tiver com terceiros, como sócios, empregadores, instituições de ensino ou programas de
+        apoio. Você nos autoriza a armazenar e processar o conteúdo apenas para que a plataforma funcione, inclusive para
+        gerar sugestões com inteligência artificial quando você pedir.
+      </p>
+      <h2>Uso por meio de uma instituição</h2>
+      <p>
+        Se você usa o gcanvas como participante de um programa de uma universidade, incubadora, aceleradora ou outra
+        instituição, as pessoas que ela designar para acompanhar a turma, como mentores e coordenadores, podem ver os
+        projetos dessa turma. As regras do programa, como sigilo, propriedade intelectual, permanência e avaliação, são
+        definidas pela instituição e pelos documentos que você firmar com ela, não por estes termos.
       </p>
       <h2>Inteligência artificial</h2>
       <p>
@@ -93,6 +104,10 @@ export function Privacidade() {
         <li>O conteúdo que você cria nos projetos.</li>
         <li>Dados técnicos necessários para manter você conectado e proteger a plataforma contra abuso.</li>
       </ul>
+      <p>
+        Não pedimos CPF, RG, endereço nem documentos pessoais. Se um programa de que você participa exigir esses
+        dados, eles são tratados pela instituição responsável, fora do gcanvas.
+      </p>
       <h2>Para que usamos</h2>
       <p>
         Para oferecer a plataforma, salvar os seus projetos, gerar as sugestões de IA que você pedir e manter a
@@ -102,7 +117,13 @@ export function Privacidade() {
       <p>
         Com os provedores que hospedam a plataforma e com o serviço de inteligência artificial do Google (Gemini),
         apenas com o conteúdo necessário para responder a cada pedido. Em projetos com equipe, as pessoas que você
-        convidar veem o projeto.
+        convidar veem o projeto. Se você participa de uma turma de uma instituição, os mentores e coordenadores
+        designados por ela veem os projetos dessa turma. Outras pessoas que usam a plataforma não veem o seu projeto.
+      </p>
+      <h2>Transferência internacional</h2>
+      <p>
+        Os provedores de hospedagem, banco de dados e inteligência artificial podem armazenar ou processar os dados em
+        servidores fora do Brasil. Essa transferência ocorre apenas para que a plataforma funcione.
       </p>
       <h2>Dados de entrevistados</h2>
       <p>
