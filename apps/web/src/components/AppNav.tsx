@@ -1,11 +1,11 @@
 import { Link, useLocation } from 'react-router-dom';
-import { LayoutGrid, FolderKanban, Settings, Search, Users, Target, Download } from 'lucide-react';
+import { LayoutGrid, FolderKanban, Settings, Search, Users, Target, Download, FlaskConical, GraduationCap, MessageCircle } from 'lucide-react';
 import { routes } from '../lib/routes';
 import { SECONDARY, useJourney, type StepProgress } from '../lib/journey';
 import { STATUS_LABEL } from '../lib/status';
 import { StatusMark } from './StatusMark';
 
-const SECONDARY_ICON = { mercado: Search, equipe: Users, investidores: Target, exportar: Download } as const;
+const SECONDARY_ICON = { mentor: MessageCircle, hipoteses: FlaskConical, mercado: Search, equipe: Users, investidores: Target, exportar: Download } as const;
 
 interface AppNavProps {
   projectId?: string;
@@ -122,6 +122,12 @@ export function AppNav({ projectId, onNavigate }: AppNavProps) {
           <Link to={routes.projetos()} className="nav__item" aria-current={onProjects ? 'page' : undefined} onClick={onNavigate}>
             <FolderKanban size={20} aria-hidden="true" />
             <span className="nav__label">Projetos</span>
+          </Link>
+        </li>
+        <li>
+          <Link to={routes.incubacao()} className="nav__item" aria-current={here(routes.incubacao()) ? 'page' : undefined} onClick={onNavigate}>
+            <GraduationCap size={20} aria-hidden="true" />
+            <span className="nav__label">Incubação</span>
           </Link>
         </li>
         <li>

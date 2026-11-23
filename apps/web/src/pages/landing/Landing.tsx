@@ -7,10 +7,13 @@ import '../../styles/board-tints.css';
 import './landing.css';
 import './sections.css';
 import { Hero } from './Hero';
-import { HowItWorks } from './sections/HowItWorks';
+import { StageCurve } from './sections/StageCurve';
+import { Audiences } from './sections/Audiences';
+import { Evidence } from './sections/Evidence';
+import { Journey } from './sections/Journey';
 import { Mentor } from './sections/Mentor';
-import { Coordination } from './sections/Coordination';
-import { Contact } from './sections/Contact';
+import { Institutions } from './sections/Institutions';
+import { FinalCta } from './sections/FinalCta';
 import { Footer } from './sections/Footer';
 
 /** Landing pública (rota "/"). Tema claro "papel e tinta". */
@@ -44,28 +47,36 @@ export function Landing() {
             <span className="gl-brand__word">gcanvas</span>
           </Link>
           <nav className="gl-nav" aria-label="Seções da página">
-            <a className="gl-navlink" href="#como-funciona">
+            <a className="gl-navlink" href="#como">
               Como funciona
             </a>
-            <a className="gl-navlink" href="#coordenacao">
-              Para a coordenação
+            <a className="gl-navlink" href="#instituicoes">
+              Para instituições
             </a>
-            <a className="gl-navlink" href="#contato">
-              Contato
+            <a className="gl-navlink" href="#mentor">
+              Mentor IA
             </a>
           </nav>
-          <Link to={routes.login()} className="gl-link">
-            Entrar
-          </Link>
+          <div className="gl-header__acoes">
+            <Link to={routes.login()} className="gl-link">
+              Entrar
+            </Link>
+            <Link to={routes.registro()} className="gl-btn gl-btn--primary gl-btn--sm">
+              Começar grátis
+            </Link>
+          </div>
         </div>
       </header>
 
       <main id="conteudo" tabIndex={-1}>
         <Hero />
-        <HowItWorks />
+        <StageCurve />
+        <Audiences />
+        <Evidence />
+        <Journey />
         <Mentor />
-        <Coordination />
-        <Contact />
+        <Institutions />
+        <FinalCta />
       </main>
 
       <Footer />

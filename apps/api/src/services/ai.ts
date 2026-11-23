@@ -3,6 +3,7 @@ import { logger } from '../lib/logger';
 import { withFallback, LlmInvalidOutputError } from '../lib/llm';
 import { montarPrompt, type PedidoAprofundar } from '../lib/aprofundar';
 import { montarPromptMentor, type PedidoMentor } from '../lib/mentor';
+import { CATEGORIAS_IA, promptResumirEvidencias, promptRoteiro, promptSugerirHipoteses } from '../lib/hipotesesIa';
 
 if (!process.env.GEMINI_API_KEY) {
   throw new Error('GEMINI_API_KEY não configurada em apps/api/.env');
@@ -298,6 +299,103 @@ export async function conversarComMentor(pedido: PedidoMentor): Promise<string> 
     return value;
   } catch (err) {
     logger.error({ op: 'mentor', reason: (err as Error)?.message?.slice(0, 200) }, 'ia: falhou');
+    throw err;
+  }
+}
+
+const textos = (v: unknown, max: number) =>
+  Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && x.trim().length > 0).map((x) => x.trim()).slice(0, max) : [];
+
+export interface SugestaoHipotese {
+  texto: string;
+  categoria: (typeof CATEGORIAS_IA)[number];
+  origem: string;
+  experimento: string;
+  criterio: string;
+}
+
+/** Quadro de Hipóteses: sugere hipóteses testáveis a partir do que o projeto já tem escrito. */
+export async function sugerirHipoteses(nomeProjeto: string, contexto: string, existentes: string[]): Promise<SugestaoHipotese[]> {
+  try {
+    const schema: Schema = {
+      type: Type.OBJECT,
+      properties: {
+        hipoteses: {
+          type: Type.ARRAY,
+          items: {
+            type: Type.OBJECT,
+            properties: {
+              texto: { type: Type.STRING },
+              categoria: { type: Type.STRING, enum: [...CATEGORIAS_IA] },
+              origem: { type: Type.STRING },
+              experimento: { type: Type.STRING },
+              criterio: { type: Type.STRING },
+            },
+            required: ['texto', 'categoria', 'experimento', 'criterio'],
+          },
+        },
+      },
+      required: ['hipoteses'],
+    };
+    const r = await generateJson('sugerirHipoteses', promptSugerirHipoteses(nomeProjeto, contexto, existentes), schema);
+    const lista = Array.isArray(r?.hipoteses) ? r.hipoteses : [];
+    return lista
+      .filter((h: any) => typeof h?.texto === 'string' && h.texto.trim())
+      .slice(0, 5)
+      .map((h: any) => ({
+        texto: String(h.texto).trim().slice(0, 300),
+        categoria: (CATEGORIAS_IA as readonly string[]).includes(h.categoria) ? h.categoria : 'problema',
+        origem: typeof h.origem === 'string' ? h.origem.trim().slice(0, 120) : '',
+        experimento: typeof h.experimento === 'string' ? h.experimento.trim().slice(0, 400) : '',
+        criterio: typeof h.criterio === 'string' ? h.criterio.trim().slice(0, 300) : '',
+      }));
+  } catch (err) {
+    logger.error({ op: 'sugerirHipoteses', reason: (err as Error)?.message?.slice(0, 200) }, 'ia: falhou');
+    throw err;
+  }
+}
+
+/** Roteiro de entrevista de descoberta para uma hipótese. */
+export async function roteiroEntrevista(hipotese: string, experimento: string): Promise<{ perguntas: string[]; evitar: string[]; sinais: string[] }> {
+  try {
+    const lista = { type: Type.ARRAY, items: { type: Type.STRING } };
+    const schema: Schema = {
+      type: Type.OBJECT,
+      properties: { perguntas: lista, evitar: lista, sinais: lista },
+      required: ['perguntas', 'evitar', 'sinais'],
+    };
+    const r = await generateJson('roteiroEntrevista', promptRoteiro(hipotese, experimento), schema);
+    const perguntas = textos(r?.perguntas, 10);
+    if (!perguntas.length) throw new LlmInvalidOutputError('Sem perguntas');
+    return { perguntas, evitar: textos(r?.evitar, 5), sinais: textos(r?.sinais, 5) };
+  } catch (err) {
+    logger.error({ op: 'roteiroEntrevista', reason: (err as Error)?.message?.slice(0, 200) }, 'ia: falhou');
+    throw err;
+  }
+}
+
+/** Organiza as evidências registradas em a favor, contra e lacunas. Não decide o status. */
+export async function resumirEvidencias(
+  hipotese: string,
+  criterio: string,
+  evidencias: { tipo: string; resumo: string }[],
+): Promise<{ aFavor: string[]; contra: string[]; lacunas: string[]; leitura: string }> {
+  try {
+    const lista = { type: Type.ARRAY, items: { type: Type.STRING } };
+    const schema: Schema = {
+      type: Type.OBJECT,
+      properties: { aFavor: lista, contra: lista, lacunas: lista, leitura: { type: Type.STRING } },
+      required: ['aFavor', 'contra', 'lacunas', 'leitura'],
+    };
+    const r = await generateJson('resumirEvidencias', promptResumirEvidencias(hipotese, criterio, evidencias), schema);
+    return {
+      aFavor: textos(r?.aFavor, 4),
+      contra: textos(r?.contra, 4),
+      lacunas: textos(r?.lacunas, 3),
+      leitura: typeof r?.leitura === 'string' ? r.leitura.trim().slice(0, 400) : '',
+    };
+  } catch (err) {
+    logger.error({ op: 'resumirEvidencias', reason: (err as Error)?.message?.slice(0, 200) }, 'ia: falhou');
     throw err;
   }
 }
