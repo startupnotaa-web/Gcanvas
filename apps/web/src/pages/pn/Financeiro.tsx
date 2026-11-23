@@ -152,7 +152,7 @@ export function Financeiro() {
         {abaAtual === 'caixa' && <FluxoCaixa r={r} />}
         {abaAtual === 'unit' && <UnitEconomicsView modelo={modelo} resultado={resultado} mudar={mudar} />}
         {abaAtual === 'balanco' && <Balanco r={r} />}
-        {abaAtual === 'indicadores' && <Indicadores r={r} />}
+        {abaAtual === 'indicadores' && <Indicadores r={r} referencias={cenario === 'base' ? resultado.referencias : undefined} />}
         {abaAtual === 'valuation' && <ValuationView modelo={modelo} resultado={resultado} mudar={mudar} />}
       </div>
 

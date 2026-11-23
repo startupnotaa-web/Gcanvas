@@ -76,6 +76,8 @@ export interface Captacao {
   prazoMeses: number;
   /** Só para dívida: meses de carência antes da primeira amortização (juros são pagos na carência). */
   carenciaMeses: number;
+  /** Só para equity: valuation antes do aporte (pré-money), para montar o cap table. */
+  valuationPreMoney?: number;
 }
 
 export interface FatoresCenario {
@@ -92,6 +94,10 @@ export interface UnitEconomicsPremissas {
   churnMensal: number;
   /** Receita média por cliente por mês, em R$. 0 = usar a média dos produtos recorrentes. */
   ticketMensal: number;
+  /** Receita a mais que os clientes que ficam passam a pagar por mês (upgrades, mais usuários), em %. */
+  expansaoMensal: number;
+  /** Receita a menos que os clientes que ficam passam a pagar por mês (downgrades, descontos), em %. */
+  contracaoMensal: number;
 }
 
 export interface ValuationPremissas {
@@ -160,7 +166,7 @@ export function modeloVazio(): ModeloFinanceiro {
       base: { volume: 1, crescimento: 1 },
       otimista: { volume: 1.3, crescimento: 1.5 },
     },
-    unit: { cac: 0, churnMensal: 0, ticketMensal: 0 },
+    unit: { cac: 0, churnMensal: 0, ticketMensal: 0, expansaoMensal: 0, contracaoMensal: 0 },
     valuation: {
       taxaDesconto: 40,
       crescimentoPerpetuo: 3,
@@ -227,6 +233,8 @@ export function modeloDeLegado(receita: number, custos: number, investimento: nu
 export interface Mes {
   mes: number;
   receitaBruta: number;
+  /** Parte da receita bruta que vem de produtos recorrentes (assinaturas): o MRR do mês. */
+  receitaRecorrente: number;
   impostos: number;
   receitaLiquida: number;
   custoVariavel: number;
@@ -308,10 +316,12 @@ export function projetar(modelo: ModeloFinanceiro, cenario: CenarioId = 'base'):
 
   for (let m = 1; m <= MESES; m++) {
     let receitaBruta = 0;
+    let receitaRecorrente = 0;
     let custoVariavel = 0;
     for (const p of modelo.produtos) {
       const v = volumeNoMes(p, m, f);
       receitaBruta += v * num(p.preco);
+      if (p.recorrente) receitaRecorrente += v * num(p.preco);
       custoVariavel += v * num(p.custoUnitario);
     }
     const impostos = receitaBruta * pct(modelo.impostoSobreReceita) + num(modelo.impostoFixoMensal);
@@ -386,7 +396,7 @@ export function projetar(modelo: ModeloFinanceiro, cenario: CenarioId = 'base'):
     for (const s of saldoDivida.values()) totalDividas += s;
 
     meses.push({
-      mes: m, receitaBruta, impostos, receitaLiquida, custoVariavel, despesasVariaveis, margemContribuicao,
+      mes: m, receitaBruta, receitaRecorrente, impostos, receitaLiquida, custoVariavel, despesasVariaveis, margemContribuicao,
       pessoal, custosFixos, ebitda, depreciacao, juros, lucroLiquido,
       recebimentos, pagamentosOperacionais, fluxoOperacional, investimentos: capex, aportes, emprestimos, amortizacoes,
       fluxoTotal, caixa,
@@ -438,14 +448,43 @@ export interface Ano {
 }
 
 export interface Indicadores {
+  // rentabilidade
   margemBruta: number | null;
   margemContribuicao: number | null;
   margemEbitda: number | null;
   margemLiquida: number | null;
   roe: number | null;
+  /** Lucro do ano ÷ ativo total no fim do ano. */
+  roa: number | null;
+  // crescimento
+  /** Crescimento da receita bruta sobre o ano anterior. null no 1º ano. */
+  crescimentoReceita: number | null;
+  /** Crescimento médio mês a mês da receita bruta dentro do ano. */
+  crescimentoMensalMedio: number | null;
+  /** MRR do último mês do ano. */
+  mrr: number;
+  /** Receita recorrente anualizada: MRR do último mês × 12. */
+  arr: number;
+  // eficiência
+  /** Queima líquida do ano ÷ ARR novo do ano. null se não queima ou se o ARR não cresce. */
+  burnMultiple: number | null;
+  /** Crescimento da receita + margem EBITDA. null no 1º ano. */
+  regra40: number | null;
+  // liquidez
   liquidezCorrente: number | null;
+  /** Igual à corrente neste modelo, que não tem estoque. */
+  liquidezSeca: number | null;
+  /** Só o caixa ÷ obrigações de curto prazo. */
+  liquidezImediata: number | null;
+  /** Caixa + contas a receber − obrigações de curto prazo, em R$. */
+  capitalGiro: number;
+  // endividamento
   endividamentoGeral: number | null;
   dividaSobrePL: number | null;
+  /** EBITDA ÷ juros do ano. null sem juros. */
+  coberturaJuros: number | null;
+  /** (Dívidas − caixa) ÷ EBITDA. null com EBITDA zero ou negativo, ou com caixa maior que a dívida. */
+  dividaLiquidaSobreEbitda: number | null;
 }
 
 const razao = (a: number, b: number) => (Math.abs(b) > 1e-9 ? a / b : null);
@@ -465,9 +504,24 @@ export function anualizar(meses: Mes[]): Ano[] {
     // Dívida de curto prazo ≈ amortizações que vencem nos 12 meses seguintes.
     const proximos = meses.slice(a * 12, a * 12 + 12);
     const curtoPrazo = fim.contasPagar + proximos.reduce((s, m) => s + m.amortizacoes, 0);
+    const anterior = anos[a - 2];
+    const receitaBruta = soma('receitaBruta');
+    const ebitda = soma('ebitda');
+    const juros = soma('juros');
+    const mrr = fim.receitaRecorrente;
+    const arr = mrr * 12;
+    const arrAnterior = anterior ? anterior.indicadores.arr : 0;
+    const queimaAno = -(soma('fluxoOperacional') - soma('investimentos'));
+    const crescimentoReceita = anterior && anterior.receitaBruta > 0 ? receitaBruta / anterior.receitaBruta - 1 : null;
+    const comVenda = fatia.filter((m) => m.receitaBruta > 0);
+    const crescimentoMensalMedio = comVenda.length >= 2
+      ? Math.pow(comVenda[comVenda.length - 1].receitaBruta / comVenda[0].receitaBruta, 1 / (comVenda.length - 1)) - 1
+      : null;
+    const margemEbitda = razao(ebitda, receitaLiquida);
+    const liquidezCorrente = curtoPrazo > 1e-9 ? (fim.caixa + fim.contasReceber) / curtoPrazo : null;
     const ano: Ano = {
       ano: a,
-      receitaBruta: soma('receitaBruta'),
+      receitaBruta,
       impostos: soma('impostos'),
       receitaLiquida,
       custoVariavel,
@@ -475,9 +529,9 @@ export function anualizar(meses: Mes[]): Ano[] {
       margemContribuicao: soma('margemContribuicao'),
       pessoal: soma('pessoal'),
       custosFixos: soma('custosFixos'),
-      ebitda: soma('ebitda'),
+      ebitda,
       depreciacao: soma('depreciacao'),
-      juros: soma('juros'),
+      juros,
       lucroLiquido,
       fluxoOperacional: soma('fluxoOperacional'),
       investimentos: soma('investimentos'),
@@ -499,12 +553,24 @@ export function anualizar(meses: Mes[]): Ano[] {
       indicadores: {
         margemBruta: razao(receitaLiquida - custoVariavel, receitaLiquida),
         margemContribuicao: razao(soma('margemContribuicao'), receitaLiquida),
-        margemEbitda: razao(soma('ebitda'), receitaLiquida),
+        margemEbitda,
         margemLiquida: razao(lucroLiquido, receitaLiquida),
         roe: patrimonioLiquido > 0 ? lucroLiquido / patrimonioLiquido : null,
-        liquidezCorrente: curtoPrazo > 1e-9 ? (fim.caixa + fim.contasReceber) / curtoPrazo : null,
+        roa: ativoTotal > 0 ? lucroLiquido / ativoTotal : null,
+        crescimentoReceita,
+        crescimentoMensalMedio,
+        mrr,
+        arr,
+        burnMultiple: queimaAno > 0 && arr - arrAnterior > 0 ? queimaAno / (arr - arrAnterior) : null,
+        regra40: crescimentoReceita !== null && margemEbitda !== null ? crescimentoReceita + margemEbitda : null,
+        liquidezCorrente,
+        liquidezSeca: liquidezCorrente,
+        liquidezImediata: curtoPrazo > 1e-9 ? fim.caixa / curtoPrazo : null,
+        capitalGiro: fim.caixa + fim.contasReceber - curtoPrazo,
         endividamentoGeral: razao(passivoTotal, ativoTotal),
         dividaSobrePL: patrimonioLiquido > 0 ? fim.dividas / patrimonioLiquido : null,
+        coberturaJuros: juros > 1e-9 ? ebitda / juros : null,
+        dividaLiquidaSobreEbitda: ebitda > 0 && fim.dividas - fim.caixa > 0 ? (fim.dividas - fim.caixa) / ebitda : null,
       },
     };
     anos.push(ano);
@@ -513,6 +579,10 @@ export function anualizar(meses: Mes[]): Ano[] {
 }
 
 export interface Saude {
+  /** Tudo o que sai do caixa por mês (operação + investimentos), média dos 3 primeiros meses. */
+  burnBruto: number;
+  /** Prazo de recebimento − prazo de pagamento, em dias. Positivo = a empresa financia o cliente. */
+  cicloCaixaDias: number;
   /** Queima líquida média de caixa nos 3 primeiros meses (operação + investimentos), em R$/mês. 0 = não queima. */
   burnRate: number;
   /** Meses que o caixa inicial cobre ao ritmo do burn rate. null = não queima caixa. */
@@ -535,6 +605,7 @@ export function saude(modelo: ModeloFinanceiro, meses: Mes[]): Saude {
   const primeiros = meses.slice(0, 3);
   const queima = primeiros.reduce((s, m) => s + (m.fluxoOperacional - m.investimentos), 0) / 3;
   const burnRate = queima < 0 ? -queima : 0;
+  const burnBruto = primeiros.reduce((s, m) => s + m.pagamentosOperacionais + m.investimentos, 0) / 3;
   const caixaInicial = num(modelo.capitalInicial);
   const runwaySimples = burnRate > 0 ? caixaInicial / burnRate : null;
 
@@ -578,6 +649,8 @@ export function saude(modelo: ModeloFinanceiro, meses: Mes[]): Saude {
   }
 
   return {
+    burnBruto,
+    cicloCaixaDias: num(modelo.prazoRecebimentoDias) - num(modelo.prazoPagamentoDias),
     burnRate,
     runwaySimples,
     mesCaixaNegativo: negativo ? negativo.mes : null,
@@ -596,6 +669,12 @@ export interface UnitEconomics {
   ltvSobreCac: number | null;
   paybackCacMeses: number | null;
   vidaMediaMeses: number | null;
+  /** Retenção líquida de receita em 12 meses (NRR): churn, contração e expansão. */
+  nrr: number | null;
+  /** Retenção bruta de receita em 12 meses (GRR): só churn e contração, sem expansão. */
+  grr: number | null;
+  /** Receita perdida por mês com cancelamentos e contração, em %. */
+  churnReceitaMensal: number;
 }
 
 export function unitEconomics(modelo: ModeloFinanceiro): UnitEconomics {
@@ -621,6 +700,18 @@ export function unitEconomics(modelo: ModeloFinanceiro): UnitEconomics {
     ltvSobreCac: ltv !== null && cac > 0 ? ltv / cac : null,
     paybackCacMeses: contribMensal !== null && contribMensal > 0 && cac > 0 ? cac / contribMensal : null,
     vidaMediaMeses: churn > 0 ? 1 / churn : null,
+    ...retencao(modelo, ticket),
+  };
+}
+
+function retencao(modelo: ModeloFinanceiro, ticket: number) {
+  const perda = Math.min(1, pct(modelo.unit.churnMensal) + pct(modelo.unit.contracaoMensal));
+  const ganho = pct(modelo.unit.expansaoMensal);
+  if (ticket <= 0) return { nrr: null, grr: null, churnReceitaMensal: perda };
+  return {
+    nrr: Math.pow(Math.max(0, 1 - perda + ganho), 12),
+    grr: Math.pow(1 - perda, 12),
+    churnReceitaMensal: perda,
   };
 }
 
@@ -687,6 +778,162 @@ export function rodada(modelo: ModeloFinanceiro): Rodada {
   return { posMoney: pos, participacaoInvestidor: cap / pos, participacaoSocios: pre / pos };
 }
 
+// ---------------------------------------------------------------------------------------------
+// Retorno do investimento
+// ---------------------------------------------------------------------------------------------
+
+export interface Retorno {
+  /** Valor presente líquido do fluxo de caixa livre mensal de 5 anos, à taxa de desconto informada. */
+  vpl: number | null;
+  /** Taxa interna de retorno anual do fluxo de caixa livre. null se o fluxo não troca de sinal. */
+  tir: number | null;
+  /** Lucro líquido acumulado em 5 anos ÷ capital colocado pelos sócios e investidores. */
+  roi: number | null;
+  capitalInvestido: number;
+}
+
+function vplMensal(fluxos: number[], taxaMensal: number): number {
+  return fluxos.reduce((s, f, i) => s + f / Math.pow(1 + taxaMensal, i + 1), 0);
+}
+
+/** TIR mensal por bisseção. Exige ao menos um fluxo negativo e um positivo. */
+export function tirMensal(fluxos: number[]): number | null {
+  if (!fluxos.some((f) => f < 0) || !fluxos.some((f) => f > 0)) return null;
+  let lo = -0.99;
+  let hi = 1;
+  let vLo = vplMensal(fluxos, lo);
+  const vHi = vplMensal(fluxos, hi);
+  if (Math.sign(vLo) === Math.sign(vHi)) return null;
+  for (let i = 0; i < 200; i++) {
+    const mid = (lo + hi) / 2;
+    const v = vplMensal(fluxos, mid);
+    if (Math.abs(v) < 1e-7) return mid;
+    if (Math.sign(v) === Math.sign(vLo)) { lo = mid; vLo = v; } else hi = mid;
+  }
+  return (lo + hi) / 2;
+}
+
+export function retorno(modelo: ModeloFinanceiro, meses: Mes[]): Retorno {
+  const fluxos = meses.map((m) => m.fluxoOperacional + m.juros - m.investimentos);
+  const r = pct(modelo.valuation.taxaDesconto);
+  const taxaMensal = Math.pow(1 + r, 1 / 12) - 1;
+  const tm = tirMensal(fluxos);
+  const capitalInvestido = num(modelo.capitalInicial) + meses.reduce((s, m) => s + m.aportes, 0);
+  const lucro = meses.reduce((s, m) => s + m.lucroLiquido, 0);
+  return {
+    vpl: r > 0 ? vplMensal(fluxos, taxaMensal) : null,
+    tir: tm === null ? null : Math.pow(1 + tm, 12) - 1,
+    roi: capitalInvestido > 0 ? lucro / capitalInvestido : null,
+    capitalInvestido,
+  };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Cap table
+// ---------------------------------------------------------------------------------------------
+
+export interface CapTable {
+  rodadas: { descricao: string; mes: number; valor: number; preMoney: number; posMoney: number; participacao: number }[];
+  /** Participação final de cada parte, depois de todas as rodadas com valuation. */
+  participacoes: { nome: string; participacao: number }[];
+  participacaoSocios: number;
+  /** Aportes sem valuation pré-money: ficam fora do cap table. */
+  semValuation: string[];
+}
+
+export function capTable(modelo: ModeloFinanceiro): CapTable {
+  const aportes = modelo.captacoes
+    .filter((c) => c.tipo === 'equity' && num(c.valor) > 0)
+    .sort((a, b) => num(a.mes) - num(b.mes));
+  const partes: { nome: string; participacao: number }[] = [{ nome: 'Sócios fundadores', participacao: 1 }];
+  const rodadas: CapTable['rodadas'] = [];
+  const semValuation: string[] = [];
+  for (const c of aportes) {
+    const pre = num(c.valuationPreMoney);
+    const nome = c.descricao || `Aporte do mês ${num(c.mes)}`;
+    if (pre <= 0) { semValuation.push(nome); continue; }
+    const valor = num(c.valor);
+    const pos = pre + valor;
+    for (const p of partes) p.participacao *= pre / pos;
+    partes.push({ nome, participacao: valor / pos });
+    rodadas.push({ descricao: nome, mes: Math.max(1, Math.round(num(c.mes) || 1)), valor, preMoney: pre, posMoney: pos, participacao: valor / pos });
+  }
+  return { rodadas, participacoes: partes, participacaoSocios: partes[0].participacao, semValuation };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Referências de mercado
+// ---------------------------------------------------------------------------------------------
+
+export type StatusReferencia = 'ok' | 'atencao' | 'sem_dado' | 'informativo';
+
+export interface Referencia {
+  id: string;
+  indicador: string;
+  /** Valor já formatado para leitura. */
+  valor: string;
+  referencia: string;
+  status: StatusReferencia;
+  publico: 'investidores' | 'bancos' | 'gestao';
+}
+
+const fPct = (v: number) => `${(v * 100).toFixed(0)}%`;
+const fX = (v: number) => `${v.toFixed(1).replace('.', ',')}×`;
+const fMeses = (v: number) => `${v.toFixed(1).replace('.', ',')} meses`;
+
+/**
+ * Compara indicadores do cenário base com referências usuais do mercado.
+ * São heurísticas de mercado, não regras: variam por setor e estágio.
+ */
+export function referencias(base: ResultadoCenario, unit: UnitEconomics): Referencia[] {
+  const a1 = base.anos[0];
+  const a2 = base.anos[1];
+  const s = base.saude;
+  const out: Referencia[] = [];
+  const add = (r: Omit<Referencia, 'status'>, v: number | null, ok: (x: number) => boolean) =>
+    out.push({ ...r, valor: v === null ? '—' : r.valor, status: v === null ? 'sem_dado' : ok(v) ? 'ok' : 'atencao' });
+
+  add({ id: 'ltvcac', indicador: 'LTV ÷ CAC', valor: unit.ltvSobreCac === null ? '' : fX(unit.ltvSobreCac), referencia: 'pelo menos 3×', publico: 'investidores' },
+    unit.ltvSobreCac, (x) => x >= 3);
+  add({ id: 'paybackcac', indicador: 'Meses para recuperar o CAC', valor: unit.paybackCacMeses === null ? '' : fMeses(unit.paybackCacMeses), referencia: 'até 12 meses', publico: 'investidores' },
+    unit.paybackCacMeses, (x) => x <= 12);
+  add({ id: 'nrr', indicador: 'Retenção líquida de receita (NRR)', valor: unit.nrr === null ? '' : fPct(unit.nrr), referencia: '100% ou mais', publico: 'investidores' },
+    unit.nrr, (x) => x >= 1);
+  if (s.burnRate > 0) {
+    add({ id: 'runway', indicador: 'Runway com o caixa inicial', valor: s.runwaySimples === null ? '' : fMeses(s.runwaySimples), referencia: '12 a 18 meses ou mais', publico: 'investidores' },
+      s.runwaySimples, (x) => x >= 12);
+  } else {
+    out.push({ id: 'runway', indicador: 'Runway com o caixa inicial', valor: 'não queima caixa', referencia: '12 a 18 meses ou mais', status: 'ok', publico: 'investidores' });
+  }
+  add({ id: 'burnmultiple', indicador: 'Burn multiple (ano 1)', valor: a1.indicadores.burnMultiple === null ? '' : fX(a1.indicadores.burnMultiple), referencia: 'abaixo de 2× (abaixo de 1× é excelente)', publico: 'investidores' },
+    a1.indicadores.burnMultiple, (x) => x < 2);
+  add({ id: 'regra40', indicador: 'Regra dos 40 (ano 2)', valor: a2?.indicadores.regra40 == null ? '' : fPct(a2.indicadores.regra40), referencia: '40% ou mais', publico: 'investidores' },
+    a2?.indicadores.regra40 ?? null, (x) => x >= 0.4);
+  out.push({
+    id: 'margembruta', indicador: 'Margem bruta (ano 1)', valor: a1.indicadores.margemBruta === null ? '—' : fPct(a1.indicadores.margemBruta),
+    referencia: 'software costuma passar de 70%; varia muito por setor', status: a1.indicadores.margemBruta === null ? 'sem_dado' : 'informativo', publico: 'investidores',
+  });
+  const liq = a1.indicadores.liquidezCorrente;
+  out.push({
+    id: 'liquidez', indicador: 'Liquidez corrente (fim do ano 1)', valor: liq === null ? 'sem dívidas de curto prazo' : fX(liq),
+    referencia: 'acima de 1×', status: liq === null || liq >= 1 ? 'ok' : 'atencao', publico: 'bancos',
+  });
+  const temDivida = base.anos.some((a) => a.dividas > 0 || a.juros > 0);
+  if (temDivida) {
+    const cob = base.anos.find((a) => a.indicadores.coberturaJuros !== null)?.indicadores.coberturaJuros ?? null;
+    add({ id: 'cobertura', indicador: 'Cobertura de juros (1º ano com juros)', valor: cob === null ? '' : fX(cob), referencia: 'bancos costumam pedir de 1,5× a 3×', publico: 'bancos' },
+      cob, (x) => x >= 1.5);
+    if (a2 && a2.dividas - a2.caixa <= 0) {
+      out.push({ id: 'dividaebitda', indicador: 'Dívida líquida ÷ EBITDA (ano 2)', valor: 'caixa maior que a dívida', referencia: 'até 3×', status: 'ok', publico: 'bancos' });
+    } else {
+      const dl = a2?.indicadores.dividaLiquidaSobreEbitda ?? null;
+      add({ id: 'dividaebitda', indicador: 'Dívida líquida ÷ EBITDA (ano 2)', valor: dl === null ? '' : fX(dl), referencia: 'até 3×', publico: 'bancos' },
+        dl, (x) => x <= 3);
+    }
+  }
+  return out;
+}
+
 export interface Alerta {
   nivel: 'atencao' | 'critico';
   texto: string;
@@ -727,6 +974,9 @@ export interface ResultadoFinanceiro {
   unit: UnitEconomics;
   valuation: Valuation;
   rodada: Rodada;
+  retorno: Retorno;
+  capTable: CapTable;
+  referencias: Referencia[];
   alertas: Alerta[];
   /** Resumo para os campos antigos do módulo (lidos por exportação e pitch). */
   resumo: { receitaMediaMensalAno1: number; custoMedioMensalAno1: number; necessidadeCapital: number };
@@ -742,9 +992,13 @@ export function calcularFinancas(bruto: unknown): ResultadoFinanceiro {
   }
   const base = cenarios.base;
   const ano1 = base.anos[0];
+  const unit = unitEconomics(modelo);
   return {
     cenarios,
-    unit: unitEconomics(modelo),
+    unit,
+    retorno: retorno(modelo, base.meses),
+    capTable: capTable(modelo),
+    referencias: referencias(base, unit),
     valuation: valuation(modelo, base.anos),
     rodada: rodada(modelo),
     alertas: alertas(modelo, base.meses, base.saude),

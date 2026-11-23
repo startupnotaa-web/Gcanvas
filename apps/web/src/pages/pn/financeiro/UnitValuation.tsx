@@ -19,6 +19,8 @@ export function UnitEconomicsView({ modelo, resultado, mudar }: Props) {
       <p className="muted">Quanto custa conquistar um cliente e quanto ele deixa de resultado ao longo do tempo. São os primeiros números que investidores pedem a uma startup de assinatura.</p>
       <CampoNum label="Custo para conquistar um cliente (CAC)" hint="Tudo o que você gasta em marketing e vendas dividido pelos clientes novos do período." prefix="R$" value={unit.cac} onChange={(cac) => mudar({ unit: { ...unit, cac } })} />
       <CampoNum label="Clientes que cancelam por mês (churn)" suffix="%" value={unit.churnMensal} onChange={(churnMensal) => mudar({ unit: { ...unit, churnMensal } })} />
+      <CampoNum label="Receita perdida por mês com clientes que reduzem o plano (contração)" hint="Downgrades e descontos de quem continua cliente." suffix="%" value={unit.contracaoMensal} onChange={(contracaoMensal) => mudar({ unit: { ...unit, contracaoMensal } })} />
+      <CampoNum label="Receita ganha por mês com clientes que ampliam o plano (expansão)" hint="Upgrades, mais usuários ou produtos vendidos para quem já é cliente." suffix="%" value={unit.expansaoMensal} onChange={(expansaoMensal) => mudar({ unit: { ...unit, expansaoMensal } })} />
       <CampoNum
         label="Receita média por cliente por mês (ticket)"
         hint="Deixe 0 para usar a média dos produtos marcados como assinatura."
@@ -36,9 +38,12 @@ export function UnitEconomicsView({ modelo, resultado, mudar }: Props) {
           <div className="kpi"><span className="kpi__label">Valor do cliente no tempo (LTV)</span><span className="kpi__value">{fmtBrl(u.ltv)}</span></div>
           <div className="kpi"><span className="kpi__label">LTV ÷ CAC</span><span className="kpi__value">{u.ltvSobreCac === null ? '—' : `${fmtNum(u.ltvSobreCac, 1)}×`}</span></div>
           <div className="kpi"><span className="kpi__label">Meses para recuperar o CAC</span><span className="kpi__value">{u.paybackCacMeses === null ? '—' : fmtNum(u.paybackCacMeses)}</span></div>
+          <div className="kpi"><span className="kpi__label">Churn de receita por mês (cancelamento + contração)</span><span className="kpi__value">{fmtPct(u.churnReceitaMensal)}</span></div>
+          <div className="kpi"><span className="kpi__label">Retenção líquida de receita em 12 meses (NRR)</span><span className="kpi__value">{fmtPct(u.nrr)}</span></div>
+          <div className="kpi"><span className="kpi__label">Retenção bruta de receita em 12 meses (GRR)</span><span className="kpi__value">{fmtPct(u.grr)}</span></div>
         </div>
       )}
-      <p className="muted">Referência de mercado, não regra: investidores costumam procurar LTV pelo menos 3 vezes maior que o CAC e recuperação do CAC em até 12 meses.</p>
+      <p className="muted">Referência de mercado, não regra: investidores costumam procurar LTV pelo menos 3 vezes maior que o CAC, recuperação do CAC em até 12 meses e NRR de 100% ou mais (a receita da base de clientes cresce mesmo sem clientes novos).</p>
     </section>
   );
 }
@@ -50,6 +55,10 @@ export function ValuationView({ modelo, resultado, mudar }: Props) {
   const val = modelo.valuation;
   const b = val.berkus;
   const r = resultado.rodada;
+  const ret = resultado.retorno;
+  const ct = resultado.capTable;
+  const idRet = useId();
+  const idCap = useId();
   const setB = (k: keyof typeof b) => (x: number) => mudar({ valuation: { ...val, berkus: { ...b, [k]: x } } });
   return (
     <>
@@ -90,8 +99,64 @@ export function ValuationView({ modelo, resultado, mudar }: Props) {
         </div>
       </section>
 
+      <section className="module__section" aria-labelledby={idRet}>
+        <h2 id={idRet}>Retorno do investimento</h2>
+        <p className="muted">Calculado sobre o fluxo de caixa livre mensal dos 5 anos do cenário base, sem valor de continuidade. A taxa de desconto é a mesma do fluxo de caixa descontado.</p>
+        <div className="kpis fin-kpis">
+          <div className="kpi"><span className="kpi__label">Valor presente líquido (VPL)</span><span className={`kpi__value ${ret.vpl !== null && ret.vpl < 0 ? 'kpi__value--neg' : ''}`}>{fmtBrl(ret.vpl)}</span></div>
+          <div className="kpi"><span className="kpi__label">Taxa interna de retorno (TIR, ao ano)</span><span className="kpi__value">{fmtPct(ret.tir)}</span></div>
+          <div className="kpi"><span className="kpi__label">ROI (lucro de 5 anos ÷ capital investido)</span><span className="kpi__value">{fmtPct(ret.roi)}</span></div>
+        </div>
+        <p className="muted">
+          {ret.vpl === null
+            ? 'Informe a taxa de desconto para calcular o VPL.'
+            : ret.vpl >= 0
+              ? 'VPL positivo: nos 5 anos, o negócio rende mais do que a taxa de desconto exige.'
+              : 'VPL negativo: nos 5 anos, o caixa gerado não paga a taxa de desconto. O valor depois do 5º ano, que entra no DCF, fica de fora aqui.'}
+          {ret.tir !== null && ` A TIR de ${fmtPct(ret.tir)} ${ret.tir >= val.taxaDesconto / 100 ? 'supera a' : 'fica abaixo da'} taxa de desconto de ${fmtNum(val.taxaDesconto)}%.`}
+          {ret.tir === null && ' A TIR só existe quando o fluxo tem meses de saída e meses de entrada de caixa.'}
+          {ret.capitalInvestido > 0 && ` Capital investido considerado: ${fmtBrl(ret.capitalInvestido)}.`}
+        </p>
+      </section>
+
+      <section className="module__section" aria-labelledby={idCap}>
+        <h2 id={idCap}>Cap table (quem é dono de quanto)</h2>
+        <p className="muted">Montado com os aportes de investidores cadastrados nas premissas, em ordem de mês. Cada rodada dilui todos os que já eram sócios.</p>
+        {ct.rodadas.length === 0 ? (
+          <p className="muted">Cadastre um aporte de investidor com o valuation pré-money nas premissas (nível Investidor) para ver a diluição.</p>
+        ) : (
+          <>
+            <div className="fin-table-wrap">
+              <table className="fin-table">
+                <caption className="sr-only">Rodadas de investimento</caption>
+                <thead><tr><th scope="col">Rodada</th><th scope="col">Mês</th><th scope="col">Valor</th><th scope="col">Pré-money</th><th scope="col">Pós-money</th><th scope="col">Participação na rodada</th></tr></thead>
+                <tbody>
+                  {ct.rodadas.map((x) => (
+                    <tr key={`${x.descricao}-${x.mes}`}>
+                      <th scope="row">{x.descricao}</th><td className="num">{x.mes}</td><td className="num">{fmtBrl(x.valor)}</td>
+                      <td className="num">{fmtBrl(x.preMoney)}</td><td className="num">{fmtBrl(x.posMoney)}</td><td className="num">{fmtPct(x.participacao)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <div className="fin-table-wrap">
+              <table className="fin-table">
+                <caption className="sr-only">Participação final depois de todas as rodadas</caption>
+                <thead><tr><th scope="col">Quem</th><th scope="col">Participação final</th></tr></thead>
+                <tbody>
+                  {ct.participacoes.map((p) => <tr key={p.nome}><th scope="row">{p.nome}</th><td className="num">{fmtPct(p.participacao)}</td></tr>)}
+                </tbody>
+              </table>
+            </div>
+            <p className="muted">Diluição acumulada dos fundadores: {fmtPct(1 - ct.participacaoSocios)}. Não considera pool de opções nem conversão de notas conversíveis.</p>
+          </>
+        )}
+        {ct.semValuation.length > 0 && <p className="muted">Fora do cap table por não ter pré-money: {ct.semValuation.join(', ')}.</p>}
+      </section>
+
       <section className="module__section" aria-labelledby={idR}>
-        <h2 id={idR}>Rodada de investimento</h2>
+        <h2 id={idR}>Simular uma rodada</h2>
         <p className="muted">Quanto do negócio os sócios cedem ao receber um investimento. Pós-money = valuation antes do aporte (pré-money) + valor captado.</p>
         <CampoNum label="Valor que você quer captar" prefix="R$" value={modelo.rodada.valorCaptado} onChange={(valorCaptado) => mudar({ rodada: { ...modelo.rodada, valorCaptado } })} />
         <CampoNum label="Valuation antes do aporte (pré-money)" prefix="R$" value={modelo.rodada.valuationPreMoney} onChange={(valuationPreMoney) => mudar({ rodada: { ...modelo.rodada, valuationPreMoney } })} />
