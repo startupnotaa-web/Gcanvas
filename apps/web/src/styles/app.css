@@ -1183,3 +1183,16 @@ fieldset.ff { border: 0; padding: 0; margin: 0; min-width: 0; }
   .nav, .app-sidebar, .drawer, .drawer-scrim, .btn, .notice .btn { display: none !important; }
   .inc-grid { grid-template-columns: 1fr; }
 }
+
+/* ---------- Mentor IA ---------- */
+.mentor-modos { border: 0; padding: 0; margin: 0 0 var(--sp-6); min-width: 0; }
+.mentor-chat { display: flex; flex-direction: column; gap: var(--sp-4); min-height: 240px; max-height: 60vh; overflow-y: auto; padding: var(--sp-5); background: var(--paper); border: 1px solid var(--rule); margin-bottom: var(--sp-4); }
+.mentor-vazio { color: var(--ink-2); margin: auto 0; }
+.mentor-msg { max-width: 72ch; padding: var(--sp-3) var(--sp-4); margin: 0; }
+.mentor-msg--aluno { align-self: flex-end; background: var(--paper-2); border: 1px solid var(--ink-3); }
+.mentor-msg--mentor { align-self: flex-start; border: 1px solid var(--rule); border-left: 4px solid var(--gold); }
+.mentor-msg--pensando { color: var(--ink-2); }
+.mentor-msg__quem { font-family: var(--font-num); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); margin: 0 0 var(--sp-1); }
+.mentor-msg__texto { margin: 0; white-space: pre-wrap; }
+.mentor-form { display: flex; flex-direction: column; gap: var(--sp-2); }
+.mentor-form__rodape { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--sp-4); flex-wrap: wrap; }

@@ -1,11 +1,11 @@
 import { Link, useLocation } from 'react-router-dom';
-import { LayoutGrid, FolderKanban, Settings, Search, Users, Target, Download, FlaskConical, GraduationCap } from 'lucide-react';
+import { LayoutGrid, FolderKanban, Settings, Search, Users, Target, Download, FlaskConical, GraduationCap, MessageCircle } from 'lucide-react';
 import { routes } from '../lib/routes';
 import { SECONDARY, useJourney, type StepProgress } from '../lib/journey';
 import { STATUS_LABEL } from '../lib/status';
 import { StatusMark } from './StatusMark';
 
-const SECONDARY_ICON = { hipoteses: FlaskConical, mercado: Search, equipe: Users, investidores: Target, exportar: Download } as const;
+const SECONDARY_ICON = { mentor: MessageCircle, hipoteses: FlaskConical, mercado: Search, equipe: Users, investidores: Target, exportar: Download } as const;
 
 interface AppNavProps {
   projectId?: string;

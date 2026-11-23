@@ -30,6 +30,7 @@ const QuadroHipoteses = named(() => import('./pages/hipoteses/QuadroHipoteses'),
 const InvestidoresMatching = named(() => import('./pages/investidores/InvestidoresMatching'), 'InvestidoresMatching');
 const ProjectTeam = named(() => import('./pages/equipe/ProjectTeam'), 'ProjectTeam');
 const PainelTurma = named(() => import('./pages/incubacao/PainelTurma'), 'PainelTurma');
+const MentorIA = named(() => import('./pages/mentor/MentorIA'), 'MentorIA');
 const ExportCenter = named(() => import('./pages/export/ExportCenter'), 'ExportCenter');
 
 const SettingsLayout = named(() => import('./pages/settings/SettingsLayout'), 'SettingsLayout');
@@ -68,6 +69,7 @@ function App() {
             <Route path="/app/projeto/:id/diagnostico" element={<Diagnostico />} />
             <Route path="/app/projeto/:id/mercado" element={<PesquisaMercado />} />
             <Route path="/app/projeto/:id/hipoteses" element={<QuadroHipoteses />} />
+            <Route path="/app/projeto/:id/mentor" element={<MentorIA />} />
             <Route path="/app/projeto/:id/investidores" element={<InvestidoresMatching />} />
             <Route path="/app/projeto/:id/exportar" element={<ExportCenter />} />
 
