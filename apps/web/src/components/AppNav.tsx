@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
-import { LayoutGrid, FolderKanban, Settings, Search, Users, Target, Download, FlaskConical } from 'lucide-react';
+import { LayoutGrid, FolderKanban, Settings, Search, Users, Target, Download, FlaskConical, GraduationCap } from 'lucide-react';
 import { routes } from '../lib/routes';
 import { SECONDARY, useJourney, type StepProgress } from '../lib/journey';
 import { STATUS_LABEL } from '../lib/status';
@@ -122,6 +122,12 @@ export function AppNav({ projectId, onNavigate }: AppNavProps) {
           <Link to={routes.projetos()} className="nav__item" aria-current={onProjects ? 'page' : undefined} onClick={onNavigate}>
             <FolderKanban size={20} aria-hidden="true" />
             <span className="nav__label">Projetos</span>
+          </Link>
+        </li>
+        <li>
+          <Link to={routes.incubacao()} className="nav__item" aria-current={here(routes.incubacao()) ? 'page' : undefined} onClick={onNavigate}>
+            <GraduationCap size={20} aria-hidden="true" />
+            <span className="nav__label">Incubação</span>
           </Link>
         </li>
         <li>

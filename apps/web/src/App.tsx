@@ -29,6 +29,7 @@ const PesquisaMercado = named(() => import('./pages/mercado/PesquisaMercado'), '
 const QuadroHipoteses = named(() => import('./pages/hipoteses/QuadroHipoteses'), 'QuadroHipoteses');
 const InvestidoresMatching = named(() => import('./pages/investidores/InvestidoresMatching'), 'InvestidoresMatching');
 const ProjectTeam = named(() => import('./pages/equipe/ProjectTeam'), 'ProjectTeam');
+const PainelTurma = named(() => import('./pages/incubacao/PainelTurma'), 'PainelTurma');
 const ExportCenter = named(() => import('./pages/export/ExportCenter'), 'ExportCenter');
 
 const SettingsLayout = named(() => import('./pages/settings/SettingsLayout'), 'SettingsLayout');
@@ -59,6 +60,7 @@ function App() {
             <Route path="/app" element={<Dashboard />} />
             <Route path="/app/projetos" element={<Projects />} />
             <Route path="/app/projetos/novo" element={<NewProject />} />
+            <Route path="/app/incubacao" element={<PainelTurma />} />
             
             {/* Telas Contextuais */}
             <Route path="/app/projeto/:id" element={<ProjectHome />} />

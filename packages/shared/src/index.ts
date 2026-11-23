@@ -21,3 +21,4 @@ export * from './financas';
 export * from './hipoteses';
 export * from './mercado';
 export * from './estagio';
+export * from './incubacao';

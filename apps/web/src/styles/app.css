@@ -1155,3 +1155,31 @@ button.hip-card:focus-visible { outline: var(--focus-ring); outline-offset: var(
 .estagio__falta label { display: inline-flex; align-items: center; gap: var(--sp-2); color: var(--ink); cursor: pointer; }
 .estagio__links { font-size: var(--app-fs-small); }
 @media (max-width: 699px) { .estagio__trilha { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ---------- Modo Incubação ---------- */
+.inc-kpis { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); margin: var(--sp-6) 0; }
+.inc-grid { display: grid; gap: var(--sp-6); align-items: start; }
+@media (min-width: 1600px) { .inc-grid { grid-template-columns: minmax(0, 1fr) 380px; } }
+.inc-table th[scope="row"] { text-align: left; white-space: nowrap; }
+.inc-table tr.is-selected { background: var(--paper-2); box-shadow: inset 3px 0 0 var(--ink); }
+.inc-setor { display: block; font-size: var(--app-fs-small); color: var(--ink-2); font-weight: 400; }
+.inc-fraco { color: var(--warn); font-weight: 600; }
+.inc-detalhe { background: var(--paper); border: 1px solid var(--ink); padding: var(--sp-5); display: flex; flex-direction: column; gap: var(--sp-4); }
+.inc-detalhe h2 { font-family: var(--font-display, Syne, sans-serif); font-size: 24px; margin: 0; }
+.inc-eyebrow { font-family: var(--font-num); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); margin: 0; }
+.inc-h3 { font-family: var(--font-num); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; margin: 0; }
+.inc-notas, .inc-entregaveis, .inc-dossie ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--sp-3); }
+.inc-notas li { border-top: 1px solid var(--rule); padding-top: var(--sp-3); }
+.inc-notas p { margin: 0 0 var(--sp-1); }
+.inc-evid { font-size: var(--app-fs-small); color: var(--ink-2); }
+.inc-entregaveis li { color: var(--ink-2); }
+.inc-entregaveis li.is-done { color: var(--ok); }
+.inc-dossie { border: 1px solid var(--rule); background: var(--paper-2); padding: var(--sp-4); display: flex; flex-direction: column; gap: var(--sp-3); }
+fieldset.ff { border: 0; padding: 0; margin: 0; min-width: 0; }
+.inc-radios { display: flex; gap: var(--sp-2); }
+.inc-radios .choice { flex: 1; padding: var(--sp-3); }
+.inc-dossie li { padding-left: var(--sp-3); border-left: 2px solid var(--ink-3); }
+@media print {
+  .nav, .app-sidebar, .drawer, .drawer-scrim, .btn, .notice .btn { display: none !important; }
+  .inc-grid { grid-template-columns: 1fr; }
+}

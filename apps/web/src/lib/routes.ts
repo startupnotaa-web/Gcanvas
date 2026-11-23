@@ -25,6 +25,7 @@ export const routes = {
   hipoteses:        (id: string) => `/app/projeto/${id}/hipoteses`,
   investidores:     (id: string) => `/app/projeto/${id}/investidores`,
   exportar:         (id: string) => `/app/projeto/${id}/exportar`,
+  incubacao:        () => '/app/incubacao',
   mentor:           (id: string) => `/app/mentor/${id}`,
   configuracoes:    (secao: string = 'perfil') => `/app/configuracoes/${secao}`,
 
