@@ -26,6 +26,7 @@ const PitchPresentation = named(() => import('./pages/pitch/PitchPresentation'),
 const Projects = named(() => import('./pages/Projects'), 'Projects');
 const Diagnostico = named(() => import('./pages/Diagnostico'), 'Diagnostico');
 const PesquisaMercado = named(() => import('./pages/mercado/PesquisaMercado'), 'PesquisaMercado');
+const QuadroHipoteses = named(() => import('./pages/hipoteses/QuadroHipoteses'), 'QuadroHipoteses');
 const InvestidoresMatching = named(() => import('./pages/investidores/InvestidoresMatching'), 'InvestidoresMatching');
 const ProjectTeam = named(() => import('./pages/equipe/ProjectTeam'), 'ProjectTeam');
 const ExportCenter = named(() => import('./pages/export/ExportCenter'), 'ExportCenter');
@@ -64,6 +65,7 @@ function App() {
             <Route path="/app/projeto/:id/equipe" element={<ProjectTeam />} />
             <Route path="/app/projeto/:id/diagnostico" element={<Diagnostico />} />
             <Route path="/app/projeto/:id/mercado" element={<PesquisaMercado />} />
+            <Route path="/app/projeto/:id/hipoteses" element={<QuadroHipoteses />} />
             <Route path="/app/projeto/:id/investidores" element={<InvestidoresMatching />} />
             <Route path="/app/projeto/:id/exportar" element={<ExportCenter />} />
 

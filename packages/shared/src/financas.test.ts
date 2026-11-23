@@ -157,3 +157,21 @@ test('alerta quando o custo unitário é maior que o preço', () => {
   const r = calcularFinancas(m);
   assert.ok(r.alertas.some((a) => a.nivel === 'critico' && a.texto.includes('prejuízo')));
 });
+
+import { hipoteseMaisArriscada, lerHipoteses, pctHipoteses, resumirHipoteses } from './hipoteses';
+
+test('hipóteses: resumo ignora sugestões pendentes e conta pivôs', () => {
+  const lista = lerHipoteses({ lista: [
+    { id: 'a', texto: 'A', categoria: 'receita', status: 'validada', evidencias: [{ id: 'e' }], criadaEm: '2026-01-01' },
+    { id: 'b', texto: 'B', categoria: 'canais', status: 'invalidada', aprendizado: 'mudou para cooperativa', evidencias: [{ id: 'e' }], criadaEm: '2026-01-02' },
+    { id: 'c', texto: 'C', categoria: 'solucao', status: 'nao_testada', evidencias: [], criadaEm: '2026-01-03' },
+    { id: 'd', texto: 'D', categoria: 'problema', status: 'nao_testada', evidencias: [], pendente: true, criadaEm: '2026-01-04' },
+  ] });
+  const r = resumirHipoteses(lista);
+  assert.equal(r.total, 3);
+  assert.equal(r.pendentes, 1);
+  assert.equal(r.pivos, 1);
+  assert.equal(r.validadasPorCategoria.receita, 1);
+  assert.equal(pctHipoteses(lista), 67);
+  assert.equal(hipoteseMaisArriscada(lista)?.id, 'c');
+});
