@@ -448,3 +448,5 @@
 .gl .gl-section--ink .gl-label { color: rgba(247, 245, 240, 0.78); }
 .gl .gl-etapa .gl-h3 { font-size: 20px; overflow-wrap: anywhere; }
 #instituicoes .gl-actions .gl-btn { flex: none; }
+
+.gl-mentor__demo { min-width: 0; }

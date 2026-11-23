@@ -1184,15 +1184,76 @@ fieldset.ff { border: 0; padding: 0; margin: 0; min-width: 0; }
   .inc-grid { grid-template-columns: 1fr; }
 }
 
-/* ---------- Mentor IA ---------- */
-.mentor-modos { border: 0; padding: 0; margin: 0 0 var(--sp-6); min-width: 0; }
-.mentor-chat { display: flex; flex-direction: column; gap: var(--sp-4); min-height: 240px; max-height: 60vh; overflow-y: auto; padding: var(--sp-5); background: var(--paper); border: 1px solid var(--rule); margin-bottom: var(--sp-4); }
-.mentor-vazio { color: var(--ink-2); margin: auto 0; }
-.mentor-msg { max-width: 72ch; padding: var(--sp-3) var(--sp-4); margin: 0; }
-.mentor-msg--aluno { align-self: flex-end; background: var(--paper-2); border: 1px solid var(--ink-3); }
-.mentor-msg--mentor { align-self: flex-start; border: 1px solid var(--rule); border-left: 4px solid var(--gold); }
-.mentor-msg--pensando { color: var(--ink-2); }
-.mentor-msg__quem { font-family: var(--font-num); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); margin: 0 0 var(--sp-1); }
-.mentor-msg__texto { margin: 0; white-space: pre-wrap; }
-.mentor-form { display: flex; flex-direction: column; gap: var(--sp-2); }
-.mentor-form__rodape { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--sp-4); flex-wrap: wrap; }
+/* ═══════════════ Mentor IA ═══════════════ */
+/* Coluna de leitura (≤ 72ch). Aluno à direita em --paper-2; Mentor à esquerda, sem balão, com o
+   filete âmbar da IA. Âmbar só como filete e sublinhado, nunca como cor de texto. */
+.mentor-modo { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-2); margin-top: var(--sp-2); }
+.mentor-modo__desc { font-size: var(--app-fs-small); color: var(--ink-2); max-width: 60ch; }
+.segmented { display: inline-flex; border: 1px solid var(--ink); border-radius: 2px; background: var(--paper); }
+.segmented__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: var(--target-min);
+  padding: 0 var(--sp-4);
+  background: var(--paper);
+  border: 0;
+  font-size: var(--app-fs-small);
+  font-weight: 600;
+  color: var(--ink);
+  transition: background-color var(--dur-quick) var(--ease-out);
+}
+.segmented__btn + .segmented__btn { border-left: 1px solid var(--ink); }
+.segmented__btn:hover { background: var(--paper-2); }
+.segmented__btn[aria-pressed='true'] { background: var(--ink); color: var(--paper); }
+.segmented__btn:focus-visible { position: relative; z-index: 1; }
+
+/* Cabeçalho e conversa na mesma largura: "Apagar conversa" fica na borda da coluna. */
+.mentor-pagina .page-head { max-width: var(--app-measure); margin-bottom: var(--sp-6); }
+.mentor { max-width: var(--app-measure); display: flex; flex-direction: column; gap: var(--sp-6); }
+.mentor__log { display: flex; flex-direction: column; gap: var(--sp-6); }
+.mentor__lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--sp-6); }
+.mentor__lista:empty { display: none; }
+.mentor__sugestoes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-2); }
+.btn.mentor__sugestao { white-space: normal; text-align: left; justify-content: flex-start; padding: var(--sp-2) var(--sp-4); }
+
+.msg { scroll-margin-top: calc(var(--topbar-h) + var(--sp-4)); overflow-wrap: anywhere; }
+.msg--aluno { align-self: flex-end; max-width: 85%; padding: var(--sp-3) var(--sp-4); background: var(--paper-2); border-radius: 2px; white-space: pre-wrap; }
+.msg--mentor { display: flex; flex-direction: column; gap: var(--sp-3); padding: var(--sp-1) 0 var(--sp-1) var(--sp-4); border-left: 3px solid var(--gold); }
+.msg--mentor > p { white-space: pre-line; }
+/* A pergunta que está com o aluno agora: só na última resposta, como no Aprofundar. */
+.msg__pergunta { font-weight: 600; text-decoration: underline; text-decoration-color: var(--gold); text-decoration-thickness: 3px; text-underline-offset: 4px; text-decoration-skip-ink: none; }
+.msg__nota { font-size: var(--app-fs-small); color: var(--ink-3); }
+.msg--pensando { flex-direction: row; align-items: center; gap: var(--sp-3); color: var(--ink-2); border-left-style: dashed; }
+
+/* Campo fixo embaixo, em todos os tamanhos: a conversa rola por trás. */
+.mentor__composer {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  /* A margem negativa embaixo come o respiro do .shell__content: no fim da página o campo encosta na borda. */
+  margin: 0 calc(-1 * var(--sp-4)) calc(-1 * var(--sp-12));
+  padding: var(--sp-3) var(--sp-4) max(var(--sp-4), env(safe-area-inset-bottom));
+  background: var(--paper);
+  border-top: 1px solid var(--rule);
+}
+.mentor__composer .ff { gap: var(--sp-1); }
+.mentor__assunto { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--sp-1) var(--sp-3); padding-left: var(--sp-3); border-left: 3px solid var(--rule-strong); font-size: var(--app-fs-small); }
+.mentor__campo { min-height: 88px; max-height: 40vh; resize: vertical; field-sizing: content; }
+.mentor__envio { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--sp-3); }
+.mentor__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-4); font-size: var(--app-fs-small); color: var(--ink-2); }
+.mentor__dia { display: inline-flex; align-items: center; gap: var(--sp-1); }
+.mentor__dia--aviso { color: var(--warn); font-weight: 600; }
+.mentor__botoes { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-left: auto; }
+@media (max-width: 599px) {
+  .mentor .empty { padding: var(--sp-5) var(--sp-4); }
+  .msg--aluno { max-width: 92%; }
+  .mentor__campo { min-height: 64px; max-height: 30vh; }
+  .mentor__botoes { width: 100%; }
+  .mentor__botoes .btn--primary { flex: 1; }
+}
+.mentor-pagina .page-head__text { flex: 1 1 auto; }
+.mentor-modo__linha { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--sp-3); align-self: stretch; }
