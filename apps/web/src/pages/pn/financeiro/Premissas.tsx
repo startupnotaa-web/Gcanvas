@@ -131,7 +131,7 @@ export function Premissas({ modelo, mudar }: Props) {
       {avancado && (
         <TabelaEditavel<Captacao>
           titulo="Captações"
-          descricao="Dinheiro de investidores (participação na empresa) ou empréstimos. Empréstimos são pagos em parcelas iguais de principal, com juros sobre o saldo."
+          descricao="Dinheiro de investidores (participação na empresa) ou empréstimos. Empréstimos são pagos em parcelas iguais de principal, com juros sobre o saldo. Informe o valuation pré-money de cada aporte para montar o cap table."
           itens={modelo.captacoes}
           onChange={(captacoes) => mudar({ captacoes })}
           rotuloNovo="Adicionar captação"
@@ -150,6 +150,7 @@ export function Premissas({ modelo, mudar }: Props) {
             { titulo: 'Descrição', render: (c, u) => <Txt label="Descrição da captação" value={c.descricao} onChange={(descricao) => u({ descricao })} />, largura: '22%' },
             { titulo: 'Valor (R$)', render: (c, u) => <Num label={`Valor de ${c.descricao || 'captação'}`} value={c.valor} onChange={(valor) => u({ valor })} /> },
             { titulo: 'Mês', render: (c, u) => <Num inteiro label={`Mês de entrada de ${c.descricao || 'captação'}`} value={c.mes} onChange={(mes) => u({ mes: Math.min(60, Math.max(1, mes)) })} /> },
+            { titulo: 'Pré-money (R$)', render: (c, u) => (c.tipo === 'equity' ? <Num label={`Valuation pré-money de ${c.descricao || 'aporte'}`} value={c.valuationPreMoney ?? 0} onChange={(valuationPreMoney) => u({ valuationPreMoney })} /> : <span className="muted">—</span>) },
             { titulo: 'Juros ao mês (%)', render: (c, u) => (c.tipo === 'divida' ? <Num label={`Juros mensais de ${c.descricao || 'empréstimo'}`} value={c.jurosMensal} onChange={(jurosMensal) => u({ jurosMensal })} /> : <span className="muted">—</span>) },
             { titulo: 'Parcelas', render: (c, u) => (c.tipo === 'divida' ? <Num inteiro label={`Parcelas de ${c.descricao || 'empréstimo'}`} value={c.prazoMeses} onChange={(prazoMeses) => u({ prazoMeses })} /> : <span className="muted">—</span>) },
             { titulo: 'Carência (meses)', render: (c, u) => (c.tipo === 'divida' ? <Num inteiro label={`Carência de ${c.descricao || 'empréstimo'}`} value={c.carenciaMeses} onChange={(carenciaMeses) => u({ carenciaMeses })} /> : <span className="muted">—</span>) },

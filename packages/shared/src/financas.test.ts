@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   modeloVazio, projetar, anualizar, saude, calcularFinancas, volumeNoMes, unitEconomics, valuation, rodada,
-  modeloDeLegado, type ModeloFinanceiro,
+  modeloDeLegado, tirMensal, capTable, type ModeloFinanceiro,
 } from './financas';
 
 const perto = (a: number, b: number, tol = 0.01) => assert.ok(Math.abs(a - b) <= tol, `${a} ≠ ${b}`);
@@ -23,7 +23,7 @@ function exemplo(): ModeloFinanceiro {
   m.investimentos.push({ id: 'i1', item: 'Computadores', valor: 12_000, mes: 1, vidaUtilMeses: 36 });
   m.captacoes.push({ id: 'd1', tipo: 'divida', descricao: 'Empréstimo', valor: 30_000, mes: 3, jurosMensal: 1.5, prazoMeses: 24, carenciaMeses: 6 });
   m.captacoes.push({ id: 'q1', tipo: 'equity', descricao: 'Anjo', valor: 100_000, mes: 8, jurosMensal: 0, prazoMeses: 0, carenciaMeses: 0 });
-  m.unit = { cac: 300, churnMensal: 5, ticketMensal: 0 };
+  m.unit = { cac: 300, churnMensal: 5, ticketMensal: 0, expansaoMensal: 0, contracaoMensal: 0 };
   return m;
 }
 
@@ -195,4 +195,68 @@ test('estágio: avança só com critérios de saída cumpridos', () => {
   });
   assert.equal(crescimento.atual, 'Crescimento');
   assert.equal(crescimento.criterios.find((c) => c.id === 'pmf')?.ok, true);
+});
+
+test('MRR, ARR, crescimento e Regra dos 40 saem da projeção', () => {
+  const r = calcularFinancas(exemplo()).cenarios.base;
+  const [a1, a2] = r.anos;
+  const dez = r.meses[11];
+  perto(a1.indicadores.mrr, dez.receitaRecorrente);
+  perto(a1.indicadores.arr, dez.receitaRecorrente * 12);
+  perto(dez.receitaRecorrente, dez.receitaBruta); // só há produto recorrente
+  assert.equal(a1.indicadores.crescimentoReceita, null);
+  perto(a2.indicadores.crescimentoReceita!, a2.receitaBruta / a1.receitaBruta - 1, 1e-9);
+  perto(a1.indicadores.crescimentoMensalMedio!, 0.1, 1e-9); // 10% ao mês do mês 2 ao 12
+  perto(a2.indicadores.regra40!, a2.indicadores.crescimentoReceita! + a2.indicadores.margemEbitda!, 1e-9);
+});
+
+test('liquidez, capital de giro e cobertura de juros', () => {
+  const [a1] = calcularFinancas(exemplo()).cenarios.base.anos;
+  const i = a1.indicadores;
+  assert.equal(i.liquidezSeca, i.liquidezCorrente);
+  assert.ok(i.liquidezImediata! <= i.liquidezCorrente!);
+  assert.ok(i.coberturaJuros !== null); // há empréstimo com juros
+  perto(i.roa!, a1.lucroLiquido / a1.ativoTotal, 1e-9);
+});
+
+test('burn bruto é maior ou igual ao burn líquido', () => {
+  const s = calcularFinancas(exemplo()).cenarios.base.saude;
+  assert.ok(s.burnBruto >= s.burnRate);
+  assert.equal(s.cicloCaixaDias, 0);
+});
+
+test('NRR e GRR com churn, contração e expansão', () => {
+  const m = exemplo();
+  m.unit = { cac: 300, churnMensal: 2, ticketMensal: 0, expansaoMensal: 3, contracaoMensal: 0 };
+  const u = calcularFinancas(m).unit;
+  perto(u.nrr!, Math.pow(1.01, 12), 1e-9);
+  perto(u.grr!, Math.pow(0.98, 12), 1e-9);
+});
+
+test('TIR acha a taxa que zera o VPL', () => {
+  // -100 hoje, +110 no mês seguinte: 10% ao mês.
+  perto(tirMensal([-100, 110])!, 0.1, 1e-6);
+  assert.equal(tirMensal([10, 20]), null);
+  const ret = calcularFinancas(exemplo()).retorno;
+  perto(ret.capitalInvestido, 150_000);
+});
+
+test('cap table dilui os sócios rodada a rodada', () => {
+  const m = exemplo();
+  m.captacoes = [
+    { id: 'a', tipo: 'equity', descricao: 'Anjo', valor: 100_000, mes: 3, jurosMensal: 0, prazoMeses: 0, carenciaMeses: 0, valuationPreMoney: 900_000 },
+    { id: 'b', tipo: 'equity', descricao: 'Seed', valor: 1_000_000, mes: 20, jurosMensal: 0, prazoMeses: 0, carenciaMeses: 0, valuationPreMoney: 4_000_000 },
+    { id: 'c', tipo: 'equity', descricao: 'Sem preço', valor: 10_000, mes: 5, jurosMensal: 0, prazoMeses: 0, carenciaMeses: 0 },
+  ];
+  const c = capTable(m);
+  perto(c.participacaoSocios, 0.9 * 0.8, 1e-9);
+  perto(c.participacoes.reduce((s, p) => s + p.participacao, 0), 1, 1e-9);
+  assert.deepEqual(c.semValuation, ['Sem preço']);
+});
+
+test('referências de mercado marcam o que está fora da faixa', () => {
+  const r = calcularFinancas(exemplo());
+  const ltv = r.referencias.find((x) => x.id === 'ltvcac')!;
+  assert.equal(ltv.status, r.unit.ltvSobreCac! >= 3 ? 'ok' : 'atencao');
+  assert.ok(r.referencias.some((x) => x.id === 'cobertura'));
 });
