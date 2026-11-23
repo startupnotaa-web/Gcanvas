@@ -1,6 +1,6 @@
 import Fastify from 'fastify';
-import { settingsRoutes } from './apps/api/src/routes/settings';
-import { prisma } from './apps/api/src/lib/prisma';
+import { settingsRoutes } from '../../apps/api/src/routes/settings';
+import { prisma } from '../../apps/api/src/lib/prisma';
 import fastifyJwt from '@fastify/jwt';
 
 const app = Fastify();

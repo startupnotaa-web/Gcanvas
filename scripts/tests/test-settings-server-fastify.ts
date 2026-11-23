@@ -1,6 +1,6 @@
 import { FastifyInstance } from 'fastify';
 import Fastify from 'fastify';
-import { prisma } from './apps/api/src/lib/prisma';
+import { prisma } from '../../apps/api/src/lib/prisma';
 import fastifyJwt from '@fastify/jwt';
 
 const app = Fastify();

@@ -12,6 +12,9 @@ const named = <T extends Record<string, ComponentType<any>>, K extends keyof T>(
 const Termos = named(() => import('./pages/legal/Legal'), 'Termos');
 const Privacidade = named(() => import('./pages/legal/Legal'), 'Privacidade');
 const ProtectedRoute = named(() => import('./components/ProtectedRoute'), 'ProtectedRoute');
+const LandingV2 = import.meta.env.DEV
+  ? named(() => import('./pages/landing/LandingV2'), 'LandingV2')
+  : null;
 const Layout = named(() => import('./components/Layout'), 'Layout');
 const NotFound = named(() => import('./components/NotFound'), 'NotFound');
 const Login = named(() => import('./pages/Login'), 'Login');
@@ -51,6 +54,7 @@ function App() {
       <Suspense fallback={null}>
       <Routes>
         <Route path="/" element={<Landing />} />
+        {LandingV2 && <Route path="/landing-v2" element={<LandingV2 />} />}
         <Route path="/termos" element={<Termos />} />
         <Route path="/privacidade" element={<Privacidade />} />
         <Route path="/login" element={<Login />} />

@@ -1,5 +1,5 @@
 import { FastifyInstance } from 'fastify';
-import { prisma } from './apps/api/src/lib/prisma';
+import { prisma } from '../../apps/api/src/lib/prisma';
 import { randomUUID } from 'crypto';
 
 async function run() {
