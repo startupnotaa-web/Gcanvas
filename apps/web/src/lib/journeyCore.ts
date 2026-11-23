@@ -78,7 +78,8 @@ export const TOTAL_MODULES = JOURNEY.flatMap((s) => s.items).filter((i) => i.kin
 
 /** Ferramentas fora da sequência. */
 export const SECONDARY = [
-  { id: 'mentor', name: 'Mentor', to: (p: string) => routes.mentor(p) },
+  { id: 'mentor', name: 'Mentor IA', to: routes.mentor },
+  { id: 'hipoteses', name: 'Hipóteses', to: routes.hipoteses },
   { id: 'mercado', name: 'Mercado', to: routes.mercado },
   { id: 'equipe', name: 'Equipe', to: routes.equipe },
   { id: 'investidores', name: 'Investidores', to: routes.investidores },

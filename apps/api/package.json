@@ -3,12 +3,12 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "dev": "tsx watch src/server.ts",
+    "dev": "tsx watch --env-file=.env src/server.ts",
     "build": "prisma generate && tsc",
     "start": "prisma migrate deploy && tsx dist/server.js",
     "seed": "tsx prisma/seed.ts",
     "typecheck": "tsc --noEmit",
-    "test": "node --import tsx --test src/lib/llm.test.ts src/lib/aprofundar.test.ts src/lib/mentor.test.ts",
+    "test": "node --import tsx --test src/lib/llm.test.ts src/lib/aprofundar.test.ts src/lib/mentor.test.ts src/lib/hipotesesIa.test.ts",
     "lint": "eslint \"src/**/*.ts\"",
     "postinstall": "prisma generate",
     "build:vercel": "prisma generate && DATABASE_URL=\"${DATABASE_URL_UNPOOLED:-$DATABASE_URL}\" prisma db push --skip-generate && esbuild src/app.ts --bundle --platform=node --target=node20 --format=cjs --outfile=dist-vercel/app.js --packages=external --alias:@gcanvas/shared=../../packages/shared/src/index.ts"
@@ -38,7 +38,7 @@
     "@types/bcryptjs": "^2.4.6",
     "@types/node": "^20.19.43",
     "esbuild": "^0.24.0",
-    "prisma": "^5.14.0",
+    "prisma": "^5.22.0",
     "tsx": "^4.23.4",
     "typescript": "^5.5.0"
   }

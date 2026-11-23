@@ -19,6 +19,8 @@ interface ProjectState {
   setProjectId: (id: string) => void;
   loadProject: (id: string, attempt?: number) => Promise<void>;
   updateField: (modulo: string, field: string, value: any, totalFields: number) => void;
+  /** Grava vários campos de uma vez, com o % concluído calculado pela tela (módulos com estrutura própria). */
+  updateFields: (modulo: string, campos: Record<string, any>, pctCompleto: number) => void;
 }
 
 // Map of debounce timers
@@ -103,6 +105,21 @@ export const useProjectStore = create<ProjectState>((set, get) => ({
         set({ saveStatus: 'error', loadError: 'Não foi possível carregar o projeto. Ocorreu um erro.' });
       }
     }
+  },
+
+  updateFields: (modulo: string, campos: Record<string, any>, pctCompleto: number) => {
+    const { projectId, modules } = get();
+    if (!projectId) return;
+    const currentModule = modules[modulo] || { campos: {}, pct_completo: 0 };
+    const newModuleData = {
+      campos: { ...currentModule.campos, ...campos },
+      pct_completo: Math.max(0, Math.min(100, Math.round(pctCompleto))),
+    };
+    set((state) => ({ modules: { ...state.modules, [modulo]: newModuleData }, saveStatus: 'saving' }));
+    if (debounceTimers[modulo]) clearTimeout(debounceTimers[modulo]);
+    debounceTimers[modulo] = setTimeout(() => {
+      void putModule(set, projectId, modulo, newModuleData);
+    }, 800);
   },
 
   updateField: (modulo: string, field: string, value: any, totalFields: number) => {

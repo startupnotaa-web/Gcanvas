@@ -9,6 +9,21 @@ import { HexLoader } from '../../components/HexLoader';
 import { Notice } from '../../components/Notice';
 import { PageLayout } from '../../components/PageLayout';
 import { useToast } from '../../components/Toast';
+import { useProjectStore } from '../../store/useProjectStore';
+import {
+  MODULO_HIPOTESES, MODULO_MERCADO, lerHipoteses, lerMercado, pctHipoteses, pctMercado, resumoMercado,
+  type DadosMercado, type Hipotese,
+} from '@gcanvas/shared';
+import { Concorrentes, Entrevistas, Perfis } from './MercadoAbas';
+
+const EMPTY: Record<string, any> = {};
+type Aba = 'pesquisa' | 'concorrentes' | 'perfis' | 'entrevistas';
+const ABAS: { id: Aba; nome: string }[] = [
+  { id: 'pesquisa', nome: 'Pesquisa com IA' },
+  { id: 'concorrentes', nome: 'Concorrentes' },
+  { id: 'perfis', nome: 'Perfis de cliente' },
+  { id: 'entrevistas', nome: 'Entrevistas' },
+];
 
 interface Pesquisa {
   tam?: { valor?: string; fonte?: string };
@@ -41,6 +56,31 @@ export function PesquisaMercado() {
   const [feitaEm, setFeitaEm] = useState<string | null>(null);
   const [setor, setSetor] = useState('Tecnologia');
   const [mercadoAlvo, setMercadoAlvo] = useState('');
+  const [aba, setAba] = useState<Aba>('pesquisa');
+  const camposMercado = useProjectStore((s) => s.modules[MODULO_MERCADO]?.campos) ?? EMPTY;
+  const camposHip = useProjectStore((s) => s.modules[MODULO_HIPOTESES]?.campos) ?? EMPTY;
+  const updateFields = useProjectStore((s) => s.updateFields);
+  const dadosMercado = lerMercado(camposMercado);
+  const salvarMercado = (d: DadosMercado) => updateFields(MODULO_MERCADO, { ...d, ...resumoMercado(d) }, pctMercado(d));
+
+  /** Um número de mercado é uma estimativa: vira hipótese para ser confirmada com evidência. */
+  const virarHipotese = (rotulo: string, valor?: string, detalhe?: string) => {
+    if (!valor) return;
+    const atuais = lerHipoteses(camposHip);
+    const texto = `${rotulo}: ${valor}${detalhe ? ` (${detalhe})` : ''}`.slice(0, 300);
+    if (atuais.some((h) => h.texto === texto)) {
+      toast.show({ kind: 'info', text: 'Essa hipótese já está no seu quadro.' });
+      return;
+    }
+    const nova: Hipotese = {
+      id: typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `h-${Date.now()}`,
+      texto, categoria: 'mercado', origem: `Pesquisa de mercado · ${rotulo}`, status: 'nao_testada',
+      experimento: '', criterio: '', meta: 0, evidencias: [], criadaEm: new Date().toISOString().slice(0, 10),
+    };
+    const lista = [...atuais, nova];
+    updateFields(MODULO_HIPOTESES, { lista }, pctHipoteses(lista));
+    toast.show({ kind: 'ok', text: 'Adicionada ao Quadro de Hipóteses.' });
+  };
 
   useEffect(() => {
     api
@@ -75,9 +115,22 @@ export function PesquisaMercado() {
   return (
     <PageLayout
       title="Mercado"
-      lede="A IA pesquisa na internet o tamanho do seu mercado, os concorrentes e as tendências, e cita as fontes."
+      lede="Quem são seus clientes, quantos existem, com quem você compete e o que as entrevistas confirmaram."
     >
+      <div className="tabs" role="tablist" aria-label="Partes do módulo Mercado">
+        {ABAS.map((a) => (
+          <button key={a.id} type="button" role="tab" id={`mk-tab-${a.id}`} aria-selected={aba === a.id} aria-controls="mk-painel" className="tabs__tab" onClick={() => setAba(a.id)}>
+            {a.nome}
+          </button>
+        ))}
+      </div>
+      <div id="mk-painel" role="tabpanel" aria-labelledby={`mk-tab-${aba}`} className="mk-painel">
+      {aba === 'concorrentes' && <Concorrentes dados={dadosMercado} salvar={salvarMercado} daPesquisa={data?.concorrentes ?? []} />}
+      {aba === 'perfis' && <Perfis dados={dadosMercado} salvar={salvarMercado} />}
+      {aba === 'entrevistas' && <Entrevistas projectId={id!} camposHipoteses={camposHip} />}
+      {aba === 'pesquisa' && (
       <div className="stack">
+        <p className="muted">A IA pesquisa na internet o tamanho do seu mercado, os concorrentes e as tendências, e cita as fontes. Os números são estimativas: transforme os que importam em hipóteses e confirme com evidência.</p>
         <form className="form form-card" onSubmit={handlePesquisar} noValidate>
           <FormField label="Em que setor o projeto atua?">
             {(a) => (
@@ -117,16 +170,19 @@ export function PesquisaMercado() {
               <section className="ai-card" aria-labelledby="m-tam">
                 <h2 id="m-tam">Mercado total (TAM)</h2>
                 <p className="kpi__value">{data.tam?.valor || '—'}</p>
+                {data.tam?.valor && <Button size="sm" onClick={() => virarHipotese('TAM', data.tam?.valor, data.tam?.fonte)}>Transformar em hipótese</Button>}
                 <p className="muted">Fonte: {data.tam?.fonte || 'não informada'}</p>
               </section>
               <section className="ai-card" aria-labelledby="m-sam">
                 <h2 id="m-sam">Mercado que você atende (SAM)</h2>
                 <p className="kpi__value">{data.sam?.valor || '—'}</p>
+                {data.sam?.valor && <Button size="sm" onClick={() => virarHipotese('SAM', data.sam?.valor, data.sam?.metodologia)}>Transformar em hipótese</Button>}
                 <p className="muted">Como foi calculado: {data.sam?.metodologia || 'não informado'}</p>
               </section>
               <section className="ai-card" aria-labelledby="m-som">
                 <h2 id="m-som">Mercado que você pode conquistar (SOM)</h2>
                 <p className="kpi__value">{data.som?.valor || '—'}</p>
+                {data.som?.valor && <Button size="sm" onClick={() => virarHipotese('SOM', data.som?.valor, data.som?.premissa)}>Transformar em hipótese</Button>}
                 <p className="muted">Premissa: {data.som?.premissa || 'não informada'}</p>
               </section>
             </div>
@@ -186,6 +242,8 @@ export function PesquisaMercado() {
             )}
           </div>
         )}
+      </div>
+      )}
       </div>
     </PageLayout>
   );
