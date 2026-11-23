@@ -9,6 +9,7 @@ import { ProgressBar } from '../components/ProgressHex';
 import { Button, buttonClass } from '../components/Button';
 import { HexLoader } from '../components/HexLoader';
 import { STATUS_LABEL } from '../components/Badge';
+import { EstagioStartup } from '../components/EstagioStartup';
 
 function StepHeading({ step, id }: { step: StepProgress; id: string }) {
   return (
@@ -106,6 +107,8 @@ export function ProjectHome() {
           </p>
         </div>
       </div>
+
+      <EstagioStartup projectId={projectId} />
 
       <div className="project-grid">
         {next && nextLabel && (

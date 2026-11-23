@@ -3,6 +3,7 @@ export const ESTAGIOS = [
   { value: 'Ideacao', label: 'Ideação' },
   { value: 'Validacao', label: 'Validação' },
   { value: 'Tracao', label: 'Tração' },
+  { value: 'Crescimento', label: 'Crescimento' },
   { value: 'Escala', label: 'Escala' },
 ] as const;
 

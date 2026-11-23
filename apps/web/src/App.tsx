@@ -9,6 +9,8 @@ const named = <T extends Record<string, ComponentType<any>>, K extends keyof T>(
   key: K,
 ) => lazy(() => load().then((m) => ({ default: m[key] })));
 
+const Termos = named(() => import('./pages/legal/Legal'), 'Termos');
+const Privacidade = named(() => import('./pages/legal/Legal'), 'Privacidade');
 const ProtectedRoute = named(() => import('./components/ProtectedRoute'), 'ProtectedRoute');
 const Layout = named(() => import('./components/Layout'), 'Layout');
 const NotFound = named(() => import('./components/NotFound'), 'NotFound');
@@ -26,8 +28,11 @@ const PitchPresentation = named(() => import('./pages/pitch/PitchPresentation'),
 const Projects = named(() => import('./pages/Projects'), 'Projects');
 const Diagnostico = named(() => import('./pages/Diagnostico'), 'Diagnostico');
 const PesquisaMercado = named(() => import('./pages/mercado/PesquisaMercado'), 'PesquisaMercado');
+const QuadroHipoteses = named(() => import('./pages/hipoteses/QuadroHipoteses'), 'QuadroHipoteses');
 const InvestidoresMatching = named(() => import('./pages/investidores/InvestidoresMatching'), 'InvestidoresMatching');
 const ProjectTeam = named(() => import('./pages/equipe/ProjectTeam'), 'ProjectTeam');
+const PainelTurma = named(() => import('./pages/incubacao/PainelTurma'), 'PainelTurma');
+const MentorIA = named(() => import('./pages/mentor/MentorIA'), 'MentorIA');
 const ExportCenter = named(() => import('./pages/export/ExportCenter'), 'ExportCenter');
 
 const SettingsLayout = named(() => import('./pages/settings/SettingsLayout'), 'SettingsLayout');
@@ -46,6 +51,8 @@ function App() {
       <Suspense fallback={null}>
       <Routes>
         <Route path="/" element={<Landing />} />
+        <Route path="/termos" element={<Termos />} />
+        <Route path="/privacidade" element={<Privacidade />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/auth/callback" element={<OAuthCallback />} />
@@ -58,12 +65,15 @@ function App() {
             <Route path="/app" element={<Dashboard />} />
             <Route path="/app/projetos" element={<Projects />} />
             <Route path="/app/projetos/novo" element={<NewProject />} />
+            <Route path="/app/incubacao" element={<PainelTurma />} />
             
             {/* Telas Contextuais */}
             <Route path="/app/projeto/:id" element={<ProjectHome />} />
             <Route path="/app/projeto/:id/equipe" element={<ProjectTeam />} />
             <Route path="/app/projeto/:id/diagnostico" element={<Diagnostico />} />
             <Route path="/app/projeto/:id/mercado" element={<PesquisaMercado />} />
+            <Route path="/app/projeto/:id/hipoteses" element={<QuadroHipoteses />} />
+            <Route path="/app/projeto/:id/mentor" element={<MentorIA />} />
             <Route path="/app/projeto/:id/investidores" element={<InvestidoresMatching />} />
             <Route path="/app/projeto/:id/exportar" element={<ExportCenter />} />
 

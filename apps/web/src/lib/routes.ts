@@ -5,6 +5,8 @@ export const routes = {
   registro:         () => '/register',
   recuperarSenha:   () => '/recuperar-senha',
   authCallback:     () => '/auth/callback',
+  termos:           () => '/termos',
+  privacidade:      () => '/privacidade',
   publicProfile:    (slug: string) => `/p/${slug}`,
 
   // APLICAÇÃO (protegido)
@@ -22,9 +24,11 @@ export const routes = {
   apresentacao:     (id: string, pitchId: string) => `/app/projeto/${id}/pitch/${pitchId}/apresentar`,
   equipe:           (id: string) => `/app/projeto/${id}/equipe`,
   mercado:          (id: string) => `/app/projeto/${id}/mercado`,
+  hipoteses:        (id: string) => `/app/projeto/${id}/hipoteses`,
   investidores:     (id: string) => `/app/projeto/${id}/investidores`,
   exportar:         (id: string) => `/app/projeto/${id}/exportar`,
-  mentor:           (id: string) => `/app/mentor/${id}`,
+  incubacao:        () => '/app/incubacao',
+  mentor:           (id: string) => `/app/projeto/${id}/mentor`,
   configuracoes:    (secao: string = 'perfil') => `/app/configuracoes/${secao}`,
 
   // 404
