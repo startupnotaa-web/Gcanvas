@@ -19,3 +19,4 @@ export type {
 
 export * from './financas';
 export * from './hipoteses';
+export * from './mercado';
