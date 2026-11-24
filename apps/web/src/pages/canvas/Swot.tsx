@@ -118,7 +118,7 @@ export function Swot() {
           <>
             <p className="muted">
               Para cada par, quanto este item interno pesa diante deste item externo? 0 = sem relação, 1 = pouco significativa,
-              2 = significativa, 3 = muito significativa. {r.avaliados} de {r.pares} cruzamentos avaliados.
+              2 = significativa, 3 = muito significativa. {r.avaliados} de {r.pares} cruzamentos avaliados. Se você reescrever um item, as notas dele recomeçam.
             </p>
             {r.itens.excedentes > 0 && (
               <Notice kind="info" title={`O cruzamento usa os ${MAX_ITENS_FOFA} primeiros itens de cada lado.`}>
