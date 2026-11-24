@@ -38,7 +38,7 @@ export const frames: Frame[] = [
 export const strips: Strip[] = [
   { id: 'ideacao',   title: 'Ideação',                   x: 3,   y: 3,   w: 288, order: 0 },
   { id: 'avaliacao', title: 'Avaliação estratégica',     x: 304, y: 3,   w: 343, order: 1 },
-  { id: 'acoes',     title: 'Ações gerenciais',          x: 660, y: 3,   w: 337, order: 2 },
+  { id: 'acoes',     title: 'Modelo de negócio',         x: 660, y: 3,   w: 337, order: 2 },
   { id: 'descricao', title: 'Descrição do negócio',      x: 3,   y: 165, w: 288, order: 3 },
   { id: 'inovacao',  title: 'Gestão da inovação',        x: 304, y: 330, w: 343, order: 4 },
   { id: 'ideario',   title: 'Ideário estratégico',       x: 3,   y: 330, w: 288, order: 5 },
@@ -61,7 +61,7 @@ export const boxes: Box[] = [
   { id: 'ameacas',       label: 'Ameaças',       x: 490, y: 189, w: 148, h: 118 },
   // Gestão da inovação
   { id: 'tipos', label: 'Tipos de inovação', x: 312, y: 370, w: 321, h: 94 },
-  // Ações gerenciais
+  // Modelo de negócio
   { id: 'mercadologica',  label: 'Gestão mercadológica',  x: 672, y: 50,  w: 150, h: 125 },
   { id: 'pessoas',        label: 'Gestão de pessoas',     x: 835, y: 50,  w: 149, h: 125 },
   { id: 'producao',       label: 'Gestão da produção',    x: 672, y: 193, w: 150, h: 126 },

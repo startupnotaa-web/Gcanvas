@@ -116,7 +116,7 @@ export const trails: Trail[] = [
   },
   {
     id: 'gerenciais',
-    modulo: 'Ações Gerenciais',
+    modulo: 'Modelo de negócio',
     steps: [
       {
         title: 'Conceito',
