@@ -16,23 +16,28 @@ export function Riscos() {
   const [busy, setBusy] = useState(false);
   const partes = [campos.riscos_gut, campos.mitigacao, campos.contingencia].filter((v) => typeof v === 'string' && v.trim()).length;
 
-  // O backend devolve 3 riscos FIXOS (iguais para todos os projetos): demonstração, só entram depois de confirmar.
-  const adicionarExemplos = async () => {
+  // A IA sugere riscos a partir do que está nos módulos. Eles entram com G, U e T neutros (3), como um risco novo; quem pontua é a pessoa.
+  const adicionarSugestoes = async () => {
     setBusy(true);
     try {
-      const res = await api.post(`/projects/${id}/modules/pn_risco/identify`);
+      const res = await api.post(`/projects/${id}/metodo/riscos`);
       let existentes: unknown[] = [];
       try {
         if (campos.riscos_gut) existentes = JSON.parse(campos.riscos_gut);
       } catch {
         existentes = [];
       }
-      const novos = res.data.riscos.map((r: object) => ({ ...r, id: Math.random().toString(36).substring(7) }));
-      set('riscos_gut', JSON.stringify([...existentes, ...novos]));
-      toast.show({ kind: 'info', text: `${novos.length} riscos de exemplo adicionados à matriz.` });
+      const lista: { risco: string }[] = Array.isArray(res.data?.riscos) ? res.data.riscos : [];
+      const novos = lista.map((r) => ({ id: Math.random().toString(36).substring(7), risco: r.risco, g: 3, u: 3, t: 3 }));
+      if (novos.length === 0) {
+        toast.show({ kind: 'info', text: 'A IA não encontrou riscos novos no que você escreveu.' });
+      } else {
+        set('riscos_gut', JSON.stringify([...existentes, ...novos]));
+        toast.show({ kind: 'ok', text: `${novos.length} riscos sugeridos entraram na matriz com nota neutra. Ajuste G, U e T de cada um.` });
+      }
       setAsking(false);
-    } catch {
-      toast.show({ kind: 'error', text: 'Não foi possível adicionar os riscos de exemplo. A conexão caiu; tente de novo.' });
+    } catch (e: any) {
+      toast.show({ kind: 'error', text: e?.response?.data?.error?.message || 'A IA não respondeu agora. Tente de novo em instantes.' });
     } finally {
       setBusy(false);
     }
@@ -65,12 +70,12 @@ export function Riscos() {
 
       <ConfirmDialog
         open={asking}
-        title="Adicionar 3 riscos de exemplo?"
-        text="É uma demonstração: os riscos são os mesmos para todos os projetos e entram na sua matriz. Você pode removê-los depois."
-        confirmLabel="Adicionar riscos de exemplo"
+        title="Pedir à IA riscos do seu negócio?"
+        text="A IA lê o que você escreveu nos módulos e sugere até 5 riscos. Eles entram na matriz com nota neutra (3) para você pontuar ou remover."
+        confirmLabel="Sugerir riscos"
         cancelLabel="Cancelar"
         busy={busy}
-        onConfirm={adicionarExemplos}
+        onConfirm={adicionarSugestoes}
         onCancel={() => setAsking(false)}
       />
     </ModuleLayout>

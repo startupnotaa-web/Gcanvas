@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { BookOpen, Check, MessageCircleQuestion, MessageSquare, Sparkles } from 'lucide-react';
-import { Badge } from './Badge';
 import { Button, buttonClass } from './Button';
 import { Drawer } from './Drawer';
 import { HexLoader } from './HexLoader';
@@ -27,7 +26,7 @@ interface ModuleLayoutProps {
   color?: string;
   framework: string;
   bannerText: string;
-  /** Ação de IA do módulo como um todo (hoje é demonstração em todos os módulos que a usam). */
+  /** Ação de IA do módulo como um todo. */
   onSocraticGlobal?: () => void;
   globalActionLabel?: string;
   /** Substitui "x de N campos preenchidos" quando o total do módulo não é o número de campos desenhados (ex.: PMF tem 3 blocos). */
@@ -217,7 +216,6 @@ export function ModuleLayout({
                 <Button onClick={onSocraticGlobal}>
                   <Sparkles size={16} aria-hidden="true" /> {globalActionLabel}
                 </Button>
-                <Badge variant="demo" title="O texto gerado é um exemplo fixo, não uma análise do seu projeto.">Demonstração</Badge>
               </div>
             )}
           </header>

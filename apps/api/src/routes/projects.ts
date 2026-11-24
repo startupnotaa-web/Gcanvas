@@ -133,42 +133,6 @@ export async function projectRoutes(app: FastifyInstance) {
 
     return moduleData;
   });
-  app.post('/:id/modules/swap/tows', async (request, reply) => {
-    // Mock the AI TOWS generation
-    return {
-      estrategias: {
-        fo: "Estratégia FO gerada pela IA: Aproveitar força interna para capturar oportunidade.",
-        fa: "Estratégia FA gerada pela IA: Usar força para mitigar ameaça.",
-        do: "Estratégia DO gerada pela IA: Corrigir fraqueza para aproveitar oportunidade.",
-        da: "Estratégia DA gerada pela IA: Minimizar fraqueza e evitar ameaça."
-      }
-    };
-  });
-
-  app.post('/:id/modules/canvas/sintese', async (request, reply) => {
-    // Mock the AI Model Synthesis
-    return {
-      sintese: "O modelo de negócio proposto foca em resolver a dor X do segmento Y através de uma oferta inovadora Z, utilizando recursos-chave R com uma estrutura de custos enxuta e margens consistentes. Essa é uma síntese gerada por IA (Mock) baseada nos módulos anteriores."
-    };
-  });
-  app.post('/:id/modules/pn_sumario/generate', async (request, reply) => {
-    // Mock the AI PN Summary generation
-    return {
-      sumario: "Este é um sumário executivo gerado automaticamente pela IA (Mock) com base nos módulos do Plano de Negócios e G-Canvas preenchidos."
-    };
-  });
-
-  app.post('/:id/modules/pn_risco/identify', async (request, reply) => {
-    // Mock the AI PN Risks identification
-    return {
-      riscos: [
-        { risco: "Mudança regulatória não prevista", g: 5, u: 3, t: 4 },
-        { risco: "Entrada de concorrente internacional", g: 4, u: 4, t: 3 },
-        { risco: "Falha na cadeia de suprimentos", g: 5, u: 2, t: 3 }
-      ]
-    };
-  });
-
   app.get('/:id/financial-summary', async (request, reply) => {
     const userId = (request.user as any).sub;
     const { id } = request.params as { id: string };

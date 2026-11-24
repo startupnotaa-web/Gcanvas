@@ -6,10 +6,9 @@ import { findItem } from '../../lib/journey';
 import { ModuleLayout } from '../../components/ModuleLayout';
 import { useProjectStore } from '../../store/useProjectStore';
 import { Button, buttonClass } from '../../components/Button';
-import { Badge, StatusBadge, statusFromPct } from '../../components/Badge';
+import { StatusBadge, statusFromPct } from '../../components/Badge';
 import { Notice } from '../../components/Notice';
 import { ProgressBar } from '../../components/ProgressHex';
-import { useToast } from '../../components/Toast';
 import { api } from '../../lib/api';
 
 const SUMMARY = ['ideacao', 'ideario', 'swot', 'inovacao', 'gerenciais', 'kpi'];
@@ -24,8 +23,7 @@ function excerpt(campos?: Record<string, unknown>) {
 export function Canvas() {
   const { id } = useParams<{ id: string }>();
   const modules = useProjectStore((s) => s.modules);
-  const toast = useToast();
-  const [sintese, setSintese] = useState<string | null>(null);
+  const [sintese, setSintese] = useState<{ sintese: string; incoerencias: string[]; lacunas: string[] } | null>(null);
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -33,9 +31,12 @@ export function Canvas() {
     setLoading(true);
     setFailed(false);
     try {
-      const res = await api.post(`/projects/${id}/modules/canvas/sintese`, { modules });
-      setSintese(res.data.sintese);
-      toast.show({ kind: 'info', text: 'Síntese gerada (demonstração).' });
+      const res = await api.post(`/projects/${id}/metodo/sintese`);
+      setSintese({
+        sintese: String(res.data?.sintese ?? ''),
+        incoerencias: Array.isArray(res.data?.incoerencias) ? res.data.incoerencias : [],
+        lacunas: Array.isArray(res.data?.lacunas) ? res.data.lacunas : [],
+      });
     } catch (e) {
       console.error(e);
       setFailed(true);
@@ -79,22 +80,30 @@ export function Canvas() {
             <Button onClick={handleSintese} disabled={loading}>
               <Sparkles size={16} aria-hidden="true" /> {loading ? 'Gerando síntese…' : 'Gerar síntese'}
             </Button>
-            <Badge variant="demo" title="O texto devolvido é um exemplo fixo, igual para todos os projetos.">Demonstração</Badge>
             <Link to={routes.diagnostico(id!)} className={buttonClass('ghost')}>Gerar diagnóstico</Link>
           </div>
         </div>
         {failed && (
           <Notice title="Não foi possível gerar a síntese." action={<Button size="sm" onClick={handleSintese}>Tentar de novo</Button>}>
-            A conexão pode ter caído. Seus módulos continuam salvos.
+            A IA não respondeu agora. Seus módulos continuam salvos.
           </Notice>
         )}
         {sintese && (
-          <div className="demo-box">
-            <div className="demo-box__head">
-              <Badge variant="demo">Demonstração</Badge>
-              <p className="muted">Texto de exemplo, igual para todos os projetos. A síntese de verdade ainda não existe.</p>
-            </div>
-            <p>{sintese}</p>
+          <div className="ai-card" aria-live="polite">
+            <p className="hip-ia__title"><span className="ai-mark">Síntese da IA</span>, feita só com o que você escreveu</p>
+            <p>{sintese.sintese}</p>
+            {sintese.incoerencias.length > 0 && (
+              <>
+                <p className="hip-ia__title">Respostas que não combinam</p>
+                <ul>{sintese.incoerencias.map((t) => <li key={t}>{t}</li>)}</ul>
+              </>
+            )}
+            {sintese.lacunas.length > 0 && (
+              <>
+                <p className="hip-ia__title">O que falta</p>
+                <ul>{sintese.lacunas.map((t) => <li key={t}>{t}</li>)}</ul>
+              </>
+            )}
           </div>
         )}
       </section>

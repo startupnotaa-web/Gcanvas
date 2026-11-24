@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { ModuleLayout } from '../../components/ModuleLayout';
 import { Field } from '../../components/Field';
+import { Button } from '../../components/Button';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { useToast } from '../../components/Toast';
 import { useModule } from '../../lib/useModule';
@@ -14,19 +15,25 @@ export function Sumario() {
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
 
-  // O backend devolve um texto FIXO (igual para todos os projetos): é demonstração, e só entra depois de confirmar.
-  const inserirExemplo = async () => {
+  const [rascunho, setRascunho] = useState('');
+
+  // A IA escreve um rascunho só com o que já está nos módulos. Ele aparece para revisão e só entra no campo se a pessoa quiser.
+  const gerarRascunho = async () => {
     setBusy(true);
     try {
-      const res = await api.post(`/projects/${id}/modules/pn_sumario/generate`);
-      set('resumo', campos.resumo ? `${campos.resumo}\n\n${res.data.sumario}` : res.data.sumario);
-      toast.show({ kind: 'info', text: 'Texto de exemplo inserido no resumo.' });
+      const res = await api.post(`/projects/${id}/metodo/sumario`);
+      setRascunho(String(res.data?.sumario ?? ''));
       setAsking(false);
-    } catch {
-      toast.show({ kind: 'error', text: 'Não foi possível inserir o texto de exemplo. A conexão caiu; tente de novo.' });
+    } catch (e: any) {
+      toast.show({ kind: 'error', text: e?.response?.data?.error?.message || 'A IA não respondeu agora. Tente de novo em instantes.' });
     } finally {
       setBusy(false);
     }
+  };
+  const usarRascunho = () => {
+    set('resumo', campos.resumo ? `${campos.resumo}\n\n${rascunho}` : rascunho);
+    setRascunho('');
+    toast.show({ kind: 'ok', text: 'Rascunho acrescentado a “O que o seu negócio faz?”. Complete o que estiver entre colchetes.' });
   };
 
   return (
@@ -38,8 +45,18 @@ export function Sumario() {
       bannerText="O sumário executivo é o cartão de visitas do plano. Escreva por último, resumindo os outros módulos de forma clara para quem investe."
       basePath="pn"
       onSocraticGlobal={() => setAsking(true)}
-      globalActionLabel="Inserir texto de exemplo"
+      globalActionLabel="Escrever rascunho com IA"
     >
+      {rascunho && (
+        <div className="ai-card" aria-live="polite">
+          <p className="hip-ia__title"><span className="ai-mark">Rascunho da IA</span>, feito só com o que está nos módulos</p>
+          <p style={{ whiteSpace: 'pre-wrap' }}>{rascunho}</p>
+          <div className="cluster">
+            <Button variant="primary" onClick={usarRascunho}>Usar no resumo</Button>
+            <Button variant="ghost" onClick={() => setRascunho('')}>Descartar</Button>
+          </div>
+        </div>
+      )}
       <Field
         label="O que o seu negócio faz?"
         hint="Diga em poucas frases qual é a sua proposta de valor."
@@ -73,12 +90,12 @@ export function Sumario() {
 
       <ConfirmDialog
         open={asking}
-        title="Inserir um texto de exemplo no resumo?"
-        text="É uma demonstração: o texto é igual para todos os projetos e será acrescentado ao campo “O que o seu negócio faz?”. Você pode apagá-lo depois."
-        confirmLabel="Inserir texto de exemplo"
+        title="Escrever um rascunho do sumário com IA?"
+        text="A IA lê o que você já escreveu nos módulos e propõe um rascunho. Você revisa antes de usar; nada é alterado sem a sua confirmação."
+        confirmLabel="Escrever rascunho"
         cancelLabel="Cancelar"
         busy={busy}
-        onConfirm={inserirExemplo}
+        onConfirm={gerarRascunho}
         onCancel={() => setAsking(false)}
       />
     </ModuleLayout>

@@ -4,6 +4,7 @@ import { withFallback, LlmInvalidOutputError } from '../lib/llm';
 import { montarPrompt, type PedidoAprofundar } from '../lib/aprofundar';
 import { montarPromptMentor, type PedidoMentor } from '../lib/mentor';
 import { CATEGORIAS_IA, promptResumirEvidencias, promptRoteiro, promptSugerirHipoteses } from '../lib/hipotesesIa';
+import { promptEstrategiasFofa, promptRiscos, promptSintese, promptSumario, type ParFofa } from '../lib/metodoIa';
 
 if (!process.env.GEMINI_API_KEY) {
   throw new Error('GEMINI_API_KEY não configurada em apps/api/.env');
@@ -398,4 +399,72 @@ export async function resumirEvidencias(
     logger.error({ op: 'resumirEvidencias', reason: (err as Error)?.message?.slice(0, 200) }, 'ia: falhou');
     throw err;
   }
+}
+
+
+const lista = { type: Type.ARRAY, items: { type: Type.STRING } };
+
+async function comLog<T>(op: string, fn: () => Promise<T>): Promise<T> {
+  try {
+    return await fn();
+  } catch (err) {
+    logger.error({ op, reason: (err as Error)?.message?.slice(0, 200) }, 'ia: falhou');
+    throw err;
+  }
+}
+
+/** Uma estratégia por cruzamento da FOFA, na mesma ordem. */
+export function estrategiasFofa(nomeProjeto: string, pares: ParFofa[]): Promise<string[]> {
+  return comLog('estrategiasFofa', async () => {
+    const schema: Schema = { type: Type.OBJECT, properties: { estrategias: lista }, required: ['estrategias'] };
+    const r = await generateJson('estrategiasFofa', promptEstrategiasFofa(nomeProjeto, pares), schema);
+    const out = textos(r?.estrategias, pares.length);
+    if (out.length !== pares.length) throw new LlmInvalidOutputError('número de estratégias diferente do de cruzamentos');
+    return out.map((t) => t.slice(0, 400));
+  });
+}
+
+export function sinteseModelo(nomeProjeto: string, contexto: string): Promise<{ sintese: string; incoerencias: string[]; lacunas: string[] }> {
+  return comLog('sinteseModelo', async () => {
+    const schema: Schema = {
+      type: Type.OBJECT,
+      properties: { sintese: { type: Type.STRING }, incoerencias: lista, lacunas: lista },
+      required: ['sintese', 'incoerencias', 'lacunas'],
+    };
+    const r = await generateJson('sinteseModelo', promptSintese(nomeProjeto, contexto), schema);
+    const sintese = typeof r?.sintese === 'string' ? r.sintese.trim().slice(0, 1200) : '';
+    if (!sintese) throw new LlmInvalidOutputError('síntese vazia');
+    return { sintese, incoerencias: textos(r?.incoerencias, 3), lacunas: textos(r?.lacunas, 3) };
+  });
+}
+
+export function rascunhoSumario(nomeProjeto: string, contexto: string): Promise<string> {
+  return comLog('rascunhoSumario', async () => {
+    const schema: Schema = { type: Type.OBJECT, properties: { sumario: { type: Type.STRING } }, required: ['sumario'] };
+    const r = await generateJson('rascunhoSumario', promptSumario(nomeProjeto, contexto), schema);
+    const sumario = typeof r?.sumario === 'string' ? r.sumario.trim().slice(0, 2000) : '';
+    if (!sumario) throw new LlmInvalidOutputError('sumário vazio');
+    return sumario;
+  });
+}
+
+export function sugerirRiscos(nomeProjeto: string, contexto: string, existentes: string[]): Promise<{ risco: string; motivo: string }[]> {
+  return comLog('sugerirRiscos', async () => {
+    const schema: Schema = {
+      type: Type.OBJECT,
+      properties: {
+        riscos: {
+          type: Type.ARRAY,
+          items: { type: Type.OBJECT, properties: { risco: { type: Type.STRING }, motivo: { type: Type.STRING } }, required: ['risco', 'motivo'] },
+        },
+      },
+      required: ['riscos'],
+    };
+    const r = await generateJson('sugerirRiscos', promptRiscos(nomeProjeto, contexto, existentes), schema);
+    const itens = Array.isArray(r?.riscos) ? r.riscos : [];
+    return itens
+      .filter((x: any) => typeof x?.risco === 'string' && x.risco.trim())
+      .slice(0, 5)
+      .map((x: any) => ({ risco: String(x.risco).trim().slice(0, 200), motivo: typeof x.motivo === 'string' ? x.motivo.trim().slice(0, 300) : '' }));
+  });
 }
