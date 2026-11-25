@@ -16,6 +16,8 @@ import { trailRoutes } from './routes/trails';
 import { settingsRoutes } from './routes/settings';
 import { mentorRoutes } from './routes/mentor';
 import { hipotesesRoutes } from './routes/hipoteses';
+import { convitesRoutes } from './routes/convites';
+import { incubacaoRoutes } from './routes/incubacao';
 import { exportRoutes } from './routes/exportRoutes';
 import { pitchRoutes } from './routes/pitch';
 
@@ -68,6 +70,8 @@ app.register(projectRoutes, { prefix: '/api/projects' });
 app.register(exportRoutes, { prefix: '/api/projects' });
 app.register(mentorRoutes, { prefix: '/api/projects' });
 app.register(hipotesesRoutes, { prefix: '/api/projects' });
+app.register(convitesRoutes, { prefix: '/api/convites' });
+app.register(incubacaoRoutes, { prefix: '/api/incubacao' });
 app.register(trailRoutes, { prefix: '/api/trails' });
 app.register(pitchRoutes, { prefix: '/api/pitch' });
 app.register(settingsRoutes, { prefix: '/api/settings' });

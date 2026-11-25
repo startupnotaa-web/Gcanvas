@@ -8,6 +8,7 @@ import { GoogleButton } from '../components/GoogleButton';
 import { AuthShell } from '../components/AuthShell';
 import { Button } from '../components/Button';
 import { FormField } from '../components/FormField';
+import { tomarDestino } from '../lib/destino';
 import { Notice } from '../components/Notice';
 
 /** O backend e o callback do Google devolvem códigos em ?error=; aqui viram frases com saída. */
@@ -41,7 +42,7 @@ export function Login() {
       const data = loginSchema.parse({ email, senha });
       const response = await api.post('/auth/login', data);
       setAuth(response.data.user, response.data.accessToken, response.data.refreshToken);
-      navigate(routes.dashboard());
+      navigate(tomarDestino() ?? routes.dashboard());
     } catch (err: any) {
       if (err.issues) {
         const next: { email?: string; senha?: string } = {};

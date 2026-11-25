@@ -1,5 +1,6 @@
 import { useEffect, useId } from 'react';
 import { useModuleFocus } from './moduleFocus';
+import { useProjectStore } from '../store/useProjectStore';
 
 interface FieldProps {
   label: string;
@@ -20,6 +21,7 @@ interface FieldProps {
 export function Field({ label, hint, rows = 4, value, onChange, placeholder }: FieldProps) {
   const id = useId();
   const focus = useModuleFocus();
+  const somenteLeitura = useProjectStore((s) => s.somenteLeitura);
   const filled = value.trim().length > 0;
 
   useEffect(() => {
@@ -45,6 +47,7 @@ export function Field({ label, hint, rows = 4, value, onChange, placeholder }: F
           value={value}
           rows={rows}
           placeholder={placeholder}
+          readOnly={somenteLeitura}
           aria-describedby={hint ? `${id}-hint` : undefined}
           onChange={(e) => {
             onChange(e.target.value);

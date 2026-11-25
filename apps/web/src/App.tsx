@@ -31,6 +31,7 @@ const PesquisaMercado = named(() => import('./pages/mercado/PesquisaMercado'), '
 const QuadroHipoteses = named(() => import('./pages/hipoteses/QuadroHipoteses'), 'QuadroHipoteses');
 const InvestidoresMatching = named(() => import('./pages/investidores/InvestidoresMatching'), 'InvestidoresMatching');
 const ProjectTeam = named(() => import('./pages/equipe/ProjectTeam'), 'ProjectTeam');
+const AceitarConvite = named(() => import('./pages/convite/AceitarConvite'), 'AceitarConvite');
 const PainelTurma = named(() => import('./pages/incubacao/PainelTurma'), 'PainelTurma');
 const Mentor = named(() => import('./pages/mentor/Mentor'), 'Mentor');
 const ExportCenter = named(() => import('./pages/export/ExportCenter'), 'ExportCenter');
@@ -66,6 +67,7 @@ function App() {
             <Route path="/app/projetos" element={<Projects />} />
             <Route path="/app/projetos/novo" element={<NewProject />} />
             <Route path="/app/incubacao" element={<PainelTurma />} />
+            <Route path="/convite/:memberId" element={<AceitarConvite />} />
             
             {/* Telas Contextuais */}
             <Route path="/app/projeto/:id" element={<ProjectHome />} />

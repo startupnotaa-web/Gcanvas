@@ -4,6 +4,7 @@ import { routes } from '../lib/routes';
 import { useAuthStore } from '../store/authStore';
 import { api } from '../lib/api';
 import { AuthShell } from '../components/AuthShell';
+import { tomarDestino } from '../lib/destino';
 import { HexLoader } from '../components/HexLoader';
 
 export function OAuthCallback() {
@@ -35,7 +36,7 @@ export function OAuthCallback() {
           headers: { Authorization: `Bearer ${accessToken}` },
         });
         setAuth(response.data, accessToken, refreshToken || '');
-        navigate(routes.dashboard());
+        navigate(tomarDestino() ?? routes.dashboard());
       } catch (e: any) {
         console.error('Error in OAuthCallback:', e?.response?.status);
         navigate('/login?error=oauth_failed_profile_load');
