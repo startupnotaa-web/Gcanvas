@@ -64,8 +64,69 @@ export function PainelTurma() {
   return modo === 'turma' ? <PainelReal alternar={alternar} /> : <PainelDemo alternar={alternar} />;
 }
 
+/** Nome da turma no piloto: guardado só neste navegador, até existirem turmas cadastradas. */
+const CHAVE_NOME = 'gcanvas-turma-nome';
+function lerNome(): string {
+  try {
+    return localStorage.getItem(CHAVE_NOME) ?? '';
+  } catch {
+    return '';
+  }
+}
+function gravarNome(nome: string) {
+  try {
+    if (nome) localStorage.setItem(CHAVE_NOME, nome);
+    else localStorage.removeItem(CHAVE_NOME);
+  } catch {
+    /* sem armazenamento: o nome vale só nesta visita */
+  }
+}
+
+function NomeTurma({ nome, onChange }: { nome: string; onChange: (n: string) => void }) {
+  const [editando, setEditando] = useState(false);
+  const [rascunho, setRascunho] = useState(nome);
+  const id = useId();
+  if (!editando) {
+    return (
+      <div className="inc-nome">
+        <Button size="sm" variant="ghost" onClick={() => { setRascunho(nome); setEditando(true); }}>
+          {nome ? 'Mudar o nome da turma' : 'Dar nome à turma'}
+        </Button>
+      </div>
+    );
+  }
+  const salvar = (e: React.FormEvent) => {
+    e.preventDefault();
+    onChange(rascunho.trim().slice(0, 80));
+    setEditando(false);
+  };
+  return (
+    <form className="inc-nome inc-nome--form" onSubmit={salvar}>
+      <label className="ff__label" htmlFor={id}>Nome da turma</label>
+      <p className="ff__hint">Ex.: “Startup Lab 2027.1”. Fica salvo só neste navegador; não aparece para outros mentores.</p>
+      <div className="cluster">
+        <input id={id} value={rascunho} maxLength={80} onChange={(e) => setRascunho(e.target.value)} autoFocus />
+        <Button size="sm" variant="primary" type="submit">Salvar</Button>
+        <Button size="sm" variant="ghost" onClick={() => setEditando(false)}>Cancelar</Button>
+      </div>
+    </form>
+  );
+}
+
 function PainelReal({ alternar }: { alternar: ReactNode }) {
   const toast = useToast();
+  const [nome, setNome] = useState(lerNome);
+  const mudarNome = (n: string) => {
+    setNome(n);
+    gravarNome(n);
+  };
+  const titulo = nome || 'Painel da turma';
+  const cabecalho = (
+    <>
+      {alternar}
+      <NomeTurma nome={nome} onChange={mudarNome} />
+    </>
+  );
   const [dados, setDados] = useState<DadosProjetoReal[] | null>(null);
   const [erro, setErro] = useState('');
   const carregar = () => {
@@ -95,24 +156,24 @@ function PainelReal({ alternar }: { alternar: ReactNode }) {
 
   if (erro) {
     return (
-      <PageLayout title="Painel da turma">
-        {alternar}
+      <PageLayout title={titulo}>
+        {cabecalho}
         <Notice kind="error" title="Turma indisponível" action={<Button size="sm" onClick={carregar}>Tentar de novo</Button>}>{erro}</Notice>
       </PageLayout>
     );
   }
   if (!turma) {
     return (
-      <PageLayout title="Painel da turma">
-        {alternar}
+      <PageLayout title={titulo}>
+        {cabecalho}
         <HexLoader label="Carregando a turma…" />
       </PageLayout>
     );
   }
   if (turma.projetos.length === 0) {
     return (
-      <PageLayout title="Painel da turma" lede="Acompanhe os projetos de um programa de incubação, com as notas dos mentores nos cinco eixos.">
-        {alternar}
+      <PageLayout title={titulo} lede="Acompanhe os projetos de um programa de incubação, com as notas dos mentores nos cinco eixos.">
+        {cabecalho}
         <div className="stack">
           <h2>Nenhum projeto na sua turma ainda</h2>
           <p>
@@ -127,8 +188,9 @@ function PainelReal({ alternar }: { alternar: ReactNode }) {
   }
   return (
     <PainelConteudo
+      titulo={titulo}
       turma={turma}
-      alternar={alternar}
+      alternar={cabecalho}
       aviso={null}
       lede={`${turma.projetos.length} ${turma.projetos.length === 1 ? 'projeto' : 'projetos'} que convidaram você como mentor · meta mínima ${metaDoSemestre(turma.semestre)}%`}
       onLancar={lancar}
@@ -155,6 +217,7 @@ function PainelDemo({ alternar }: { alternar: ReactNode }) {
   };
   return (
     <PainelConteudo
+      titulo="Painel da turma"
       turma={turma}
       alternar={alternar}
       lede={`${turma.nome} · ${turma.programa} · etapa ${turma.etapa} de ${turma.totalEtapas} · ${turma.semestre}º semestre, meta mínima ${metaDoSemestre(turma.semestre)}%`}
@@ -169,7 +232,8 @@ function PainelDemo({ alternar }: { alternar: ReactNode }) {
   );
 }
 
-function PainelConteudo({ turma, alternar, aviso, lede, onLancar, real }: {
+function PainelConteudo({ titulo, turma, alternar, aviso, lede, onLancar, real }: {
+  titulo: string;
   turma: Turma;
   alternar: ReactNode;
   aviso: ReactNode;
@@ -198,7 +262,7 @@ function PainelConteudo({ turma, alternar, aviso, lede, onLancar, real }: {
 
   return (
     <PageLayout
-      title="Painel da turma"
+      title={titulo}
       lede={lede}
       actions={<Button onClick={() => window.print()}>Imprimir relatório</Button>}
     >
