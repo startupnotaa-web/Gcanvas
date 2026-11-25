@@ -8,6 +8,7 @@ import { GoogleButton } from '../components/GoogleButton';
 import { AuthShell } from '../components/AuthShell';
 import { Button, buttonClass } from '../components/Button';
 import { FormField } from '../components/FormField';
+import { tomarDestino, verDestino } from '../lib/destino';
 import { Notice } from '../components/Notice';
 
 const PERFIL_LABEL: Record<UserPerfil, string> = {
@@ -61,9 +62,11 @@ export function Register() {
   };
 
   if (step === 3) {
+    const convite = verDestino();
     return (
       <AuthShell title="Conta criada" lede="Crie o primeiro projeto e comece pelo quadro do projeto." center>
         <div className="stack stack--sm">
+          {convite && <Button variant="primary" block onClick={() => navigate(tomarDestino() ?? convite)}>Continuar para o convite</Button>}
           <Button variant="primary" block onClick={() => navigate(routes.novoProjeto())}>Criar projeto</Button>
           <Link to={routes.dashboard()} className={buttonClass('ghost', 'md', true)}>Ver meus projetos</Link>
         </div>

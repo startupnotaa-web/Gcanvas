@@ -10,6 +10,9 @@ interface ProjectState {
   projectId: string | null;
   projectName: string | null;
   modules: Record<string, ModuleData>;
+  /** Papel de quem abriu o projeto. MENTOR e VIEWER só leem: nada é alterado nem salvo. */
+  meuPapel: 'OWNER' | 'EDITOR' | 'VIEWER' | 'MENTOR' | null;
+  somenteLeitura: boolean;
   saveStatus: 'idle' | 'saving' | 'saved' | 'error';
   loadError: string | null;
   /** Por que o último salvamento falhou: sem conexão (rede) ou recusado pelo servidor. */
@@ -55,6 +58,8 @@ export const useProjectStore = create<ProjectState>((set, get) => ({
   projectId: null,
   projectName: null,
   modules: {},
+  meuPapel: null,
+  somenteLeitura: false,
   saveStatus: 'idle',
   loadError: null,
   saveErrorKind: null,
@@ -66,7 +71,7 @@ export const useProjectStore = create<ProjectState>((set, get) => ({
     await putModule(set, projectId, modulo, data);
   },
 
-  setProjectId: (id: string) => set({ projectId: id, projectName: null, modules: {}, saveStatus: 'idle', loadError: null, saveErrorKind: null }),
+  setProjectId: (id: string) => set({ projectId: id, projectName: null, modules: {}, meuPapel: null, somenteLeitura: false, saveStatus: 'idle', loadError: null, saveErrorKind: null }),
 
   loadProject: async (id: string, attempt = 1) => {
     try {
@@ -93,7 +98,11 @@ export const useProjectStore = create<ProjectState>((set, get) => ({
         });
       }
 
-      set({ projectId: id, projectName: project.nome, modules: modulesMap, saveStatus: 'idle', loadError: null });
+      const meuPapel = project.meu_papel ?? null;
+      set({
+        projectId: id, projectName: project.nome, modules: modulesMap, saveStatus: 'idle', loadError: null,
+        meuPapel, somenteLeitura: meuPapel === 'MENTOR' || meuPapel === 'VIEWER',
+      });
     } catch (error: any) {
       if (error?.name === 'CanceledError' || error?.message === 'canceled') {
         return; // Ignora erros de cancelamento (requisição abortada)
@@ -108,8 +117,8 @@ export const useProjectStore = create<ProjectState>((set, get) => ({
   },
 
   updateFields: (modulo: string, campos: Record<string, any>, pctCompleto: number) => {
-    const { projectId, modules } = get();
-    if (!projectId) return;
+    const { projectId, modules, somenteLeitura } = get();
+    if (!projectId || somenteLeitura) return;
     const currentModule = modules[modulo] || { campos: {}, pct_completo: 0 };
     const newModuleData = {
       campos: { ...currentModule.campos, ...campos },
@@ -123,8 +132,8 @@ export const useProjectStore = create<ProjectState>((set, get) => ({
   },
 
   updateField: (modulo: string, field: string, value: any, totalFields: number) => {
-    const { projectId, modules } = get();
-    if (!projectId) return;
+    const { projectId, modules, somenteLeitura } = get();
+    if (!projectId || somenteLeitura) return;
 
     const currentModule = modules[modulo] || { campos: {}, pct_completo: 0 };
     const newCampos = { ...currentModule.campos, [field]: value };

@@ -13,6 +13,7 @@ import { AprofundarPanel } from './AprofundarPanel';
 import { ModuleFocusContext, type FieldInfo, type FocusedField, type ModuleFocusActions } from './moduleFocus';
 import { useToast } from './Toast';
 import { useProjectStore } from '../store/useProjectStore';
+import { Notice } from './Notice';
 import { findItem, markCompleted, neighbours, stepOf, type JourneyItem } from '../lib/journey';
 import { routes } from '../lib/routes';
 
@@ -222,7 +223,15 @@ export function ModuleLayout({
             )}
           </header>
 
-          <div className="module__fields">{children}</div>
+          {store.somenteLeitura && (
+            <Notice kind="info" title={store.meuPapel === 'MENTOR' ? 'Você está vendo este projeto como mentor.' : 'Você tem acesso só de leitura a este projeto.'}>
+              Pode ler tudo e comentar, mas não alterar as respostas. {store.meuPapel === 'MENTOR' && 'As notas dos cinco eixos ficam no Painel da turma.'}
+            </Notice>
+          )}
+          <fieldset className="module__fields-wrap" disabled={store.somenteLeitura}>
+            <legend className="sr-only">{name}</legend>
+            <div className="module__fields">{children}</div>
+          </fieldset>
 
           <ModuleNav projectId={projectId} prev={prev} next={next} />
         </div>

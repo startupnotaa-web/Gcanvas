@@ -9,6 +9,9 @@
  * - a meta mínima sobe a cada semestre (50, 60, 70 e 80%).
  */
 
+import { lerHipoteses, resumirHipoteses } from './hipoteses';
+import { avaliarEstagio, ESTAGIOS_STARTUP, MODULO_ESTAGIO } from './estagio';
+
 export type Eixo = 'empreendedor' | 'tecnologia' | 'mercado' | 'gestao' | 'capital';
 
 export const EIXOS: { id: Eixo; nome: string; pergunta: string }[] = [
@@ -58,6 +61,12 @@ export interface ProjetoTurma {
   ultimaMentoria: string;
   /** Dúvidas levadas ao Mentor IA desde a última mentoria. */
   duvidasMentorIa: string[];
+  /** Dias desde a última alteração no projeto (só em turmas reais). */
+  diasSemAtualizar?: number;
+  /** Estágio comprovado (só em turmas reais). */
+  estagio?: string;
+  /** Quem criou o projeto (só em turmas reais). */
+  dono?: string;
 }
 
 export interface Turma {
@@ -166,6 +175,9 @@ export function resumoTurma(t: Turma): ResumoTurma {
  * Dossiê para a próxima mentoria, montado só com o que está registrado
  * (sem IA, sem inferência): progresso, pendências e dúvidas recorrentes.
  */
+/** A partir de quantos dias sem alteração o projeto aparece como parado. */
+export const DIAS_PARADO = 14;
+
 export function dossie(t: Turma, projetoId: string): { titulo: string; linhas: string[] } {
   const p = t.projetos.find((x) => x.id === projetoId);
   if (!p) return { titulo: 'Projeto não encontrado', linhas: [] };
@@ -173,8 +185,13 @@ export function dossie(t: Turma, projetoId: string): { titulo: string; linhas: s
   const m = maturidade(t.notas, p.id, meta);
   const plural = (n: number, s: string, pl: string) => `${n} ${n === 1 ? s : pl}`;
   const linhas: string[] = [];
+  linhas.push(p.ultimaMentoria ? `Última nota de mentor: ${dataBr(p.ultimaMentoria)}.` : 'Nenhuma nota de mentor registrada ainda.');
+  if (p.estagio) linhas.push(`Estágio comprovado: ${p.estagio}.`);
+  if (p.diasSemAtualizar !== undefined && p.diasSemAtualizar >= DIAS_PARADO) {
+    linhas.push(`Sem alterações no projeto há ${p.diasSemAtualizar} dias.`);
+  }
   linhas.push(
-    `Desde a última mentoria (${dataBr(p.ultimaMentoria)}): ${plural(p.hipoteses.validadas, 'hipótese validada', 'hipóteses validadas')}, ` +
+    `Até agora: ${plural(p.hipoteses.validadas, 'hipótese validada', 'hipóteses validadas')}, ` +
       `${plural(p.hipoteses.descartadas, 'descartada', 'descartadas')} e ${plural(p.hipoteses.emTeste, 'em teste', 'em teste')}; ` +
       `${plural(p.entrevistas, 'entrevista registrada', 'entrevistas registradas')}.`,
   );
@@ -187,7 +204,7 @@ export function dossie(t: Turma, projetoId: string): { titulo: string; linhas: s
     linhas.push(`Eixo que pede atenção: ${e.nome.toLowerCase()} (${m.eixos[e.id] ?? 0}%). ${e.pergunta}`);
   }
   const pend = p.entregaveis.filter((e) => !e.feito).map((e) => e.nome);
-  if (pend.length) linhas.push(`Entregáveis pendentes da etapa ${t.etapa}: ${pend.join('; ')}.`);
+  if (pend.length) linhas.push(`Entregáveis pendentes${t.demonstracao ? ` da etapa ${t.etapa}` : ''}: ${pend.join('; ')}.`);
   const contagem = new Map<string, number>();
   for (const d of p.duvidasMentorIa) contagem.set(d, (contagem.get(d) ?? 0) + 1);
   const recorrentes = [...contagem.entries()].filter(([, n]) => n > 1).sort((a, b) => b[1] - a[1]);
@@ -326,5 +343,119 @@ export function turmaDemonstracao(): Turma {
         ['capital', 2, 'Custo do kit calculado; venda ainda não modelada.', ['Planilha de custo do kit'], M.cap, '2026-10-28'],
       ]),
     ],
+  };
+}
+
+/* ---------- Turma real (piloto): projetos que convidaram a pessoa como mentora ---------- */
+
+export const MODULO_INCUBACAO = 'incubacao';
+
+/** Lê as notas guardadas no módulo "incubacao" de um projeto, descartando o que não tiver o formato certo. */
+export function lerNotasMentor(campos: unknown, projetoId: string): NotaMentor[] {
+  const lista = (campos as { notas?: unknown } | null)?.notas;
+  if (!Array.isArray(lista)) return [];
+  const eixos = new Set(EIXOS.map((e) => e.id));
+  return lista
+    .filter((n: any) => n && eixos.has(n.eixo) && Number.isInteger(n.nota) && typeof n.justificativa === 'string' && Array.isArray(n.evidencias))
+    .map((n: any) => ({
+      id: String(n.id),
+      projetoId,
+      eixo: n.eixo as Eixo,
+      nota: n.nota,
+      justificativa: n.justificativa,
+      evidencias: n.evidencias.map(String),
+      mentor: String(n.mentor ?? ''),
+      data: String(n.data ?? ''),
+    }));
+}
+
+export interface ModuloResumo {
+  campos: unknown;
+  pct: number;
+  atualizadoEm: string;
+}
+
+export interface DadosProjetoReal {
+  id: string;
+  nome: string;
+  setor: string;
+  dono: string;
+  atualizadoEm: string;
+  modulos: Record<string, ModuloResumo>;
+}
+
+/** Entregáveis do piloto, verificados com o que está preenchido na plataforma. */
+export function entregaveisPiloto(m: Record<string, ModuloResumo>): Entregavel[] {
+  const pct = (k: string) => m[k]?.pct ?? 0;
+  const hip = resumirHipoteses(lerHipoteses(m.hipoteses?.campos));
+  return [
+    { nome: 'Ideação preenchida', feito: pct('ideacao') >= 80 },
+    { nome: 'Avaliação estratégica (FOFA)', feito: pct('swot') >= 75 },
+    { nome: 'Modelo de negócio preenchido', feito: pct('gerenciais') >= 75 },
+    { nome: 'Três hipóteses com evidência', feito: hip.comEvidencia >= 3 },
+    { nome: 'Plano financeiro essencial', feito: pct('pn_financeiro') >= 100 },
+  ];
+}
+
+/** Monta o projeto da turma a partir dos dados reais. As conversas com o Mentor IA não são expostas. */
+export function projetoDaTurma(d: DadosProjetoReal, hoje: Date = new Date()): { projeto: ProjetoTurma; notas: NotaMentor[] } {
+  const lista = lerHipoteses(d.modulos.hipoteses?.campos).filter((h) => !h.pendente);
+  const notas = lerNotasMentor(d.modulos[MODULO_INCUBACAO]?.campos, d.id);
+  const ultimaNota = notas.map((n) => n.data).sort().pop() ?? '';
+  const datas = [d.atualizadoEm, ...Object.entries(d.modulos).filter(([k]) => k !== MODULO_INCUBACAO).map(([, v]) => v.atualizadoEm)]
+    .map((x) => Date.parse(x))
+    .filter((x) => Number.isFinite(x));
+  const ultima = datas.length ? Math.max(...datas) : hoje.getTime();
+  const estagio = avaliarEstagio({
+    hipoteses: d.modulos.hipoteses?.campos,
+    pmf: d.modulos.pmf?.campos,
+    estagio: d.modulos[MODULO_ESTAGIO]?.campos,
+  });
+  return {
+    notas,
+    projeto: {
+      id: d.id,
+      nome: d.nome,
+      setor: d.setor,
+      resumo: resumoDaIdeacao(d.modulos.ideacao?.campos),
+      hipoteses: {
+        validadas: lista.filter((h) => h.status === 'validada').length,
+        descartadas: lista.filter((h) => h.status === 'invalidada').length,
+        emTeste: lista.filter((h) => h.status === 'em_teste').length,
+      },
+      entrevistas: lista.reduce((s, h) => s + h.evidencias.filter((e) => e.tipo === 'entrevista').length, 0),
+      entregaveis: entregaveisPiloto(d.modulos),
+      ultimaMentoria: ultimaNota,
+      duvidasMentorIa: [],
+      diasSemAtualizar: Math.max(0, Math.floor((hoje.getTime() - ultima) / 86_400_000)),
+      estagio: ESTAGIOS_STARTUP.find((e) => e.id === estagio.atual)?.nome ?? estagio.atual,
+      dono: d.dono,
+    },
+  };
+}
+
+function resumoDaIdeacao(campos: unknown): string {
+  const c = (campos ?? {}) as Record<string, unknown>;
+  for (const k of ['ofertaValor', 'solucoes', 'problemas', 'cenarios']) {
+    const v = c[k];
+    if (typeof v === 'string' && v.trim()) return v.trim().split('\n')[0].slice(0, 200);
+  }
+  return 'Ideação ainda não preenchida.';
+}
+
+/** Turma real do piloto, montada com os projetos que convidaram a pessoa como mentora. */
+export function turmaReal(dados: DadosProjetoReal[], hoje: Date = new Date()): Turma {
+  const itens = dados.map((d) => projetoDaTurma(d, hoje));
+  return {
+    id: 'minha-turma',
+    nome: 'Minha turma',
+    programa: 'Projetos que convidaram você como mentor',
+    semestre: 1,
+    etapa: 1,
+    totalEtapas: 1,
+    demonstracao: false,
+    projetos: itens.map((i) => i.projeto),
+    notas: itens.flatMap((i) => i.notas),
+    mentoriasNoMes: itens.flatMap((i) => i.notas).filter((n) => n.data.slice(0, 7) === hoje.toISOString().slice(0, 7)).length,
   };
 }

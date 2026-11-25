@@ -1,11 +1,19 @@
 import { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { prisma } from '../lib/prisma';
-import { createProjectSchema, updateProjectSchema, updateModuleDataSchema } from '@gcanvas/shared';
+import { createProjectSchema, updateProjectSchema, updateModuleDataSchema, MODULO_INCUBACAO } from '@gcanvas/shared';
 import { z } from 'zod';
 import { runDiagnostics, evaluatePmf, generatePitch, runMarketResearch, aprofundarCampo } from '../services/ai';
 import { montarContexto, LIMITE_TEXTO_CAMPO } from '../lib/aprofundar';
 
 import { checkProjectAccess } from '../lib/projectAccess';
+import { env } from '../config/env';
+import { PAPEIS_CONVITE, tokenConvite } from '../lib/convite';
+
+const conviteSchema = z.object({
+  email: z.string().trim().toLowerCase().email().max(200),
+  papel: z.enum(PAPEIS_CONVITE).default('MENTOR'),
+});
+const NOME_PAPEL: Record<string, string> = { MENTOR: 'mentor', VIEWER: 'leitor', EDITOR: 'editor' };
 
 export async function projectRoutes(app: FastifyInstance) {
   app.addHook('onRequest', async (request, reply) => {
@@ -71,7 +79,7 @@ export async function projectRoutes(app: FastifyInstance) {
     const userId = (request.user as any).sub;
     const { id } = request.params as { id: string };
     
-    const { hasAccess, project } = await checkProjectAccess(id, userId, 'VIEWER');
+    const { hasAccess, project, role } = await checkProjectAccess(id, userId, 'VIEWER');
     if (!hasAccess || !project) return reply.status(404).send({ error: { code: 'NOT_FOUND', message: 'Projeto não encontrado' } });
 
     // Incluir os modulos
@@ -80,7 +88,8 @@ export async function projectRoutes(app: FastifyInstance) {
       include: { modules: true, members: { include: { user: { select: { nome: true, email: true } } } } }
     });
 
-    return withModules;
+    // O papel de quem pediu: a tela usa para abrir o projeto só para leitura quando não pode editar.
+    return withModules ? { ...withModules, meu_papel: role } : withModules;
   });
 
   app.put('/:id', async (request, reply) => {
@@ -116,6 +125,11 @@ export async function projectRoutes(app: FastifyInstance) {
     const userId = (request.user as any).sub;
     const { id, modulo } = request.params as { id: string; modulo: string };
     const data = updateModuleDataSchema.parse(request.body);
+
+    // As notas dos mentores só entram pela rota da incubação; quem edita o projeto não pode alterá-las.
+    if (modulo === MODULO_INCUBACAO) {
+      return reply.status(403).send({ error: { code: 'FORBIDDEN', message: 'As notas dos mentores não podem ser editadas por aqui.' } });
+    }
 
     const { hasAccess } = await checkProjectAccess(id, userId, 'EDITOR');
     if (!hasAccess) return reply.status(403).send({ error: { code: 'FORBIDDEN', message: 'Sem permissão para editar' } });
@@ -410,10 +424,10 @@ export async function projectRoutes(app: FastifyInstance) {
     const userId = (request.user as any).sub;
     const { id } = request.params as { id: string };
 
-    const { hasAccess } = await checkProjectAccess(id, userId, 'VIEWER');
+    const { hasAccess, role } = await checkProjectAccess(id, userId, 'VIEWER');
     if (!hasAccess) return reply.status(403).send({ error: { code: 'FORBIDDEN', message: 'Sem permissão' } });
 
-    const members = await prisma.projectMember.findMany({
+    const brutos = await prisma.projectMember.findMany({
       where: { project_id: id },
       include: { user: { select: { id: true, nome: true, email: true, avatar_url: true } } }
     });
@@ -424,29 +438,40 @@ export async function projectRoutes(app: FastifyInstance) {
       include: { user: { select: { id: true, nome: true, email: true, avatar_url: true } } }
     });
     
+    // O link de convite só aparece para o dono e só enquanto o convite não foi aceito.
+    const members = brutos.map((m) => ({
+      ...m,
+      convite_token: role === 'OWNER' && !m.aceito_em ? tokenConvite(m.id, env.JWT_ACCESS_SECRET) : undefined,
+    }));
+
     return {
       owner: project?.user,
-      members
+      members,
+      meu_papel: role
     };
   });
 
   app.post('/:id/team', async (request, reply) => {
     const userId = (request.user as any).sub;
     const { id } = request.params as { id: string };
-    const { email, papel } = request.body as { email: string, papel: 'VIEWER' | 'EDITOR' | 'OWNER' };
+    const { email, papel } = conviteSchema.parse(request.body);
 
     const { hasAccess } = await checkProjectAccess(id, userId, 'OWNER');
     if (!hasAccess) return reply.status(403).send({ error: { code: 'FORBIDDEN', message: 'Sem permissão' } });
 
-    // Find if user exists
-    const user = await prisma.user.findUnique({ where: { email } });
-    
+    // Um convite pendente por e-mail. A pessoa só ganha acesso ao abrir o link e aceitar,
+    // já logada; o e-mail aqui serve para o dono saber para quem mandou.
+    const repetido = await prisma.projectMember.findFirst({ where: { project_id: id, email } });
+    if (repetido) {
+      return reply.status(409).send({ error: { code: 'CONVITE_REPETIDO', message: 'Já existe um convite ou acesso para este e-mail neste projeto.' } });
+    }
+
     const member = await prisma.projectMember.create({
       data: {
         project_id: id,
         email,
         papel,
-        user_id: user ? user.id : null
+        user_id: null
       }
     });
 
@@ -455,11 +480,11 @@ export async function projectRoutes(app: FastifyInstance) {
         project_id: id,
         autor_id: userId,
         tipo: 'TEAM_INVITE',
-        descricao: `Convidou ${email} como ${papel}`
+        descricao: `Convidou ${email} como ${NOME_PAPEL[papel]}`
       }
     });
 
-    return member;
+    return { ...member, convite_token: tokenConvite(member.id, env.JWT_ACCESS_SECRET) };
   });
 
   app.delete('/:id/team/:memberId', async (request, reply) => {
@@ -469,9 +494,10 @@ export async function projectRoutes(app: FastifyInstance) {
     const { hasAccess } = await checkProjectAccess(id, userId, 'OWNER');
     if (!hasAccess) return reply.status(403).send({ error: { code: 'FORBIDDEN', message: 'Sem permissão' } });
 
-    await prisma.projectMember.delete({
-      where: { id: memberId }
+    const removido = await prisma.projectMember.deleteMany({
+      where: { id: memberId, project_id: id }
     });
+    if (removido.count === 0) return reply.status(404).send({ error: { code: 'NOT_FOUND', message: 'Membro não encontrado' } });
 
     await prisma.projectActivity.create({
       data: {

@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Navigate, Outlet } from 'react-router-dom';
+import { Navigate, Outlet, useLocation } from 'react-router-dom';
+import { guardarDestino } from '../lib/destino';
 import { useAuthStore } from '../store/authStore';
 import { HexLoader } from './HexLoader';
 
 export function ProtectedRoute() {
   const { user, accessToken } = useAuthStore();
+  const location = useLocation();
   const [isHydrating, setIsHydrating] = useState(true);
 
   useEffect(() => {
@@ -24,6 +26,8 @@ export function ProtectedRoute() {
   }
 
   if (!user || !accessToken) {
+    // Só links de convite voltam depois do login; o resto segue para o painel como antes.
+    if (location.pathname.startsWith('/convite/')) guardarDestino(location.pathname + location.search);
     return <Navigate to="/login" replace />;
   }
 

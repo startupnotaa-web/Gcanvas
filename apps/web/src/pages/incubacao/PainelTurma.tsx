@@ -1,4 +1,5 @@
-import { useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useState, type ReactNode } from 'react';
+import { Link } from 'react-router-dom';
 import {
   EIXOS,
   SITUACAO,
@@ -8,6 +9,9 @@ import {
   notasVigentes,
   resumoTurma,
   turmaDemonstracao,
+  turmaReal,
+  DIAS_PARADO,
+  type DadosProjetoReal,
   validarNota,
   type Eixo,
   type NotaMentor,
@@ -17,6 +21,10 @@ import { PageLayout } from '../../components/PageLayout';
 import { Button } from '../../components/Button';
 import { Drawer } from '../../components/Drawer';
 import { Notice } from '../../components/Notice';
+import { HexLoader } from '../../components/HexLoader';
+import { useToast } from '../../components/Toast';
+import { api } from '../../lib/api';
+import { routes } from '../../lib/routes';
 
 /** Notas lançadas na demonstração ficam só neste navegador. */
 const CHAVE = 'gcanvas-incubacao-demo';
@@ -42,15 +50,201 @@ function gravarExtras(notas: NotaMentor[]) {
 const hoje = () => new Date().toISOString().slice(0, 10);
 const dataBr = (iso: string) => iso.split('-').reverse().join('/');
 
+type Modo = 'turma' | 'demo';
+
+/** Painel da turma: a turma real (projetos que convidaram você como mentor) ou a demonstração. */
 export function PainelTurma() {
+  const [modo, setModo] = useState<Modo>('turma');
+  const alternar = (
+    <div className="inc-modos" role="group" aria-label="Qual turma mostrar">
+      <Button variant={modo === 'turma' ? 'primary' : 'ghost'} aria-pressed={modo === 'turma'} onClick={() => setModo('turma')}>Minha turma</Button>
+      <Button variant={modo === 'demo' ? 'primary' : 'ghost'} aria-pressed={modo === 'demo'} onClick={() => setModo('demo')}>Demonstração</Button>
+    </div>
+  );
+  return modo === 'turma' ? <PainelReal alternar={alternar} /> : <PainelDemo alternar={alternar} />;
+}
+
+/** Nome da turma no piloto: guardado só neste navegador, até existirem turmas cadastradas. */
+const CHAVE_NOME = 'gcanvas-turma-nome';
+function lerNome(): string {
+  try {
+    return localStorage.getItem(CHAVE_NOME) ?? '';
+  } catch {
+    return '';
+  }
+}
+function gravarNome(nome: string) {
+  try {
+    if (nome) localStorage.setItem(CHAVE_NOME, nome);
+    else localStorage.removeItem(CHAVE_NOME);
+  } catch {
+    /* sem armazenamento: o nome vale só nesta visita */
+  }
+}
+
+function NomeTurma({ nome, onChange }: { nome: string; onChange: (n: string) => void }) {
+  const [editando, setEditando] = useState(false);
+  const [rascunho, setRascunho] = useState(nome);
+  const id = useId();
+  if (!editando) {
+    return (
+      <div className="inc-nome">
+        <Button size="sm" variant="ghost" onClick={() => { setRascunho(nome); setEditando(true); }}>
+          {nome ? 'Mudar o nome da turma' : 'Dar nome à turma'}
+        </Button>
+      </div>
+    );
+  }
+  const salvar = (e: React.FormEvent) => {
+    e.preventDefault();
+    onChange(rascunho.trim().slice(0, 80));
+    setEditando(false);
+  };
+  return (
+    <form className="inc-nome inc-nome--form" onSubmit={salvar}>
+      <label className="ff__label" htmlFor={id}>Nome da turma</label>
+      <p className="ff__hint">Ex.: “Startup Lab 2027.1”. Fica salvo só neste navegador; não aparece para outros mentores.</p>
+      <div className="cluster">
+        <input id={id} value={rascunho} maxLength={80} onChange={(e) => setRascunho(e.target.value)} autoFocus />
+        <Button size="sm" variant="primary" type="submit">Salvar</Button>
+        <Button size="sm" variant="ghost" onClick={() => setEditando(false)}>Cancelar</Button>
+      </div>
+    </form>
+  );
+}
+
+function PainelReal({ alternar }: { alternar: ReactNode }) {
+  const toast = useToast();
+  const [nome, setNome] = useState(lerNome);
+  const mudarNome = (n: string) => {
+    setNome(n);
+    gravarNome(n);
+  };
+  const titulo = nome || 'Painel da turma';
+  const cabecalho = (
+    <>
+      {alternar}
+      <NomeTurma nome={nome} onChange={mudarNome} />
+    </>
+  );
+  const [dados, setDados] = useState<DadosProjetoReal[] | null>(null);
+  const [erro, setErro] = useState('');
+  const carregar = () => {
+    setErro('');
+    api
+      .get('/incubacao/projetos')
+      .then(({ data }) => setDados(Array.isArray(data) ? data : []))
+      .catch(() => setErro('Não foi possível carregar a turma. Tente de novo.'));
+  };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(carregar, []);
+  const turma = useMemo(() => (dados ? turmaReal(dados) : null), [dados]);
+
+  const lancar = async (n: NotaMentor) => {
+    try {
+      await api.post(`/incubacao/projetos/${n.projetoId}/notas`, {
+        eixo: n.eixo, nota: n.nota, justificativa: n.justificativa, evidencias: n.evidencias,
+      });
+      toast.show({ kind: 'ok', text: 'Nota lançada.' });
+      carregar();
+      return true;
+    } catch (e: any) {
+      toast.show({ kind: 'error', text: e?.response?.data?.error?.message || 'A nota não foi salva. Tente de novo.' });
+      return false;
+    }
+  };
+
+  if (erro) {
+    return (
+      <PageLayout title={titulo}>
+        {cabecalho}
+        <Notice kind="error" title="Turma indisponível" action={<Button size="sm" onClick={carregar}>Tentar de novo</Button>}>{erro}</Notice>
+      </PageLayout>
+    );
+  }
+  if (!turma) {
+    return (
+      <PageLayout title={titulo}>
+        {cabecalho}
+        <HexLoader label="Carregando a turma…" />
+      </PageLayout>
+    );
+  }
+  if (turma.projetos.length === 0) {
+    return (
+      <PageLayout title={titulo} lede="Acompanhe os projetos de um programa de incubação, com as notas dos mentores nos cinco eixos.">
+        {cabecalho}
+        <div className="stack">
+          <h2>Nenhum projeto na sua turma ainda</h2>
+          <p>
+            A turma se forma com os projetos que convidaram você como <strong>Mentor</strong>. Peça a cada equipe para,
+            no projeto, abrir <strong>Equipe</strong>, gerar um link de convite com o papel Mentor e enviar para você.
+            Ao abrir o link e aceitar, o projeto aparece aqui.
+          </p>
+          <p className="muted">Enquanto isso, veja a demonstração com uma turma fictícia.</p>
+        </div>
+      </PageLayout>
+    );
+  }
+  return (
+    <PainelConteudo
+      titulo={titulo}
+      turma={turma}
+      alternar={cabecalho}
+      aviso={null}
+      lede={`${turma.projetos.length} ${turma.projetos.length === 1 ? 'projeto' : 'projetos'} que convidaram você como mentor · meta mínima ${metaDoSemestre(turma.semestre)}%`}
+      onLancar={lancar}
+      real
+    />
+  );
+}
+
+function PainelDemo({ alternar }: { alternar: ReactNode }) {
   const [extras, setExtras] = useState<NotaMentor[]>(lerExtras);
   const turma: Turma = useMemo(() => {
     const t = turmaDemonstracao();
     return { ...t, notas: [...t.notas, ...extras] };
   }, [extras]);
+  const lancar = async (n: NotaMentor) => {
+    const novas = [...extras, n];
+    setExtras(novas);
+    gravarExtras(novas);
+    return true;
+  };
+  const restaurar = () => {
+    setExtras([]);
+    gravarExtras([]);
+  };
+  return (
+    <PainelConteudo
+      titulo="Painel da turma"
+      turma={turma}
+      alternar={alternar}
+      lede={`${turma.nome} · ${turma.programa} · etapa ${turma.etapa} de ${turma.totalEtapas} · ${turma.semestre}º semestre, meta mínima ${metaDoSemestre(turma.semestre)}%`}
+      aviso={
+        <Notice kind="info" title="Demonstração com dados fictícios" action={extras.length > 0 ? <Button size="sm" variant="ghost" onClick={restaurar}>Restaurar demonstração</Button> : undefined}>
+          Projetos, mentores e notas desta turma foram inventados para mostrar o Modo Incubação. As notas que você lançar aqui ficam só neste navegador.
+        </Notice>
+      }
+      onLancar={lancar}
+      real={false}
+    />
+  );
+}
+
+function PainelConteudo({ titulo, turma, alternar, aviso, lede, onLancar, real }: {
+  titulo: string;
+  turma: Turma;
+  alternar: ReactNode;
+  aviso: ReactNode;
+  lede: string;
+  onLancar: (n: NotaMentor) => Promise<boolean>;
+  real: boolean;
+}) {
   const meta = metaDoSemestre(turma.semestre);
   const resumo = resumoTurma(turma);
-  const [selecionado, setSelecionado] = useState(turma.projetos[0].id);
+  const [selecionadoBruto, setSelecionado] = useState(turma.projetos[0].id);
+  const selecionado = turma.projetos.some((p) => p.id === selecionadoBruto) ? selecionadoBruto : turma.projetos[0].id;
   const [eixo, setEixo] = useState<Eixo>('mercado');
   const [lancando, setLancando] = useState(false);
 
@@ -60,32 +254,29 @@ export function PainelTurma() {
   const eixoInfo = EIXOS.find((e) => e.id === eixo)!;
   const dos = dossie(turma, projeto.id);
 
-  const lancar = (n: NotaMentor) => {
-    const novas = [...extras, n];
-    setExtras(novas);
-    gravarExtras(novas);
-    setLancando(false);
-  };
-  const restaurar = () => {
-    setExtras([]);
-    gravarExtras([]);
+  const parados = real ? turma.projetos.filter((p) => (p.diasSemAtualizar ?? 0) >= DIAS_PARADO).length : null;
+
+  const lancar = async (n: NotaMentor) => {
+    if (await onLancar(n)) setLancando(false);
   };
 
   return (
     <PageLayout
-      title="Painel da turma"
-      lede={`${turma.nome} · ${turma.programa} · etapa ${turma.etapa} de ${turma.totalEtapas} · ${turma.semestre}º semestre, meta mínima ${meta}%`}
-      actions={<Button onClick={() => window.print()}>Imprimir relatório do semestre</Button>}
+      title={titulo}
+      lede={lede}
+      actions={<Button onClick={() => window.print()}>Imprimir relatório</Button>}
     >
-      <Notice kind="info" title="Demonstração com dados fictícios" action={extras.length > 0 ? <Button size="sm" variant="ghost" onClick={restaurar}>Restaurar demonstração</Button> : undefined}>
-        Projetos, mentores e notas desta turma foram inventados para mostrar o Modo Incubação. As notas que você lançar aqui ficam só neste navegador.
-      </Notice>
+      {alternar}
+      {aviso}
 
       <div className="kpis inc-kpis">
         <div className="kpi"><span className="kpi__label">Projetos ativos</span><span className="kpi__value">{resumo.ativos}</span></div>
         <div className="kpi"><span className="kpi__label">Na meta do semestre</span><span className="kpi__value">{resumo.naMeta}</span></div>
         <div className="kpi"><span className="kpi__label">Precisam de atenção</span><span className="kpi__value">{resumo.atencao}</span></div>
-        <div className="kpi"><span className="kpi__label">Mentorias este mês</span><span className="kpi__value">{turma.mentoriasNoMes}</span></div>
+        <div className="kpi"><span className="kpi__label">{real ? 'Notas lançadas este mês' : 'Mentorias este mês'}</span><span className="kpi__value">{turma.mentoriasNoMes}</span></div>
+        {parados !== null && (
+          <div className="kpi"><span className="kpi__label">{`Parados há ${DIAS_PARADO} dias ou mais`}</span><span className="kpi__value">{parados}</span></div>
+        )}
       </div>
 
       <div className="inc-grid">
@@ -145,6 +336,14 @@ export function PainelTurma() {
           <p className="inc-eyebrow">{projeto.setor}</p>
           <h2 id="inc-detalhe-titulo">{projeto.nome}</h2>
           <p>{projeto.resumo}</p>
+          {real && (
+            <p className="muted">
+              {projeto.dono && `Equipe de ${projeto.dono}. `}
+              {projeto.estagio && `Estágio comprovado: ${projeto.estagio}. `}
+              {projeto.diasSemAtualizar !== undefined && `Última alteração há ${projeto.diasSemAtualizar} ${projeto.diasSemAtualizar === 1 ? 'dia' : 'dias'}.`}{' '}
+              <Link to={routes.projeto(projeto.id)}>Abrir o projeto</Link>
+            </p>
+          )}
 
           <div className="ff">
             <label className="ff__label" htmlFor="inc-eixo">Eixo</label>
@@ -169,7 +368,7 @@ export function PainelTurma() {
             </ul>
           )}
 
-          <h3 className="inc-h3">Entregáveis da etapa {turma.etapa}</h3>
+          <h3 className="inc-h3">{real ? 'Entregáveis do piloto' : `Entregáveis da etapa ${turma.etapa}`}</h3>
           <ul className="inc-entregaveis">
             {projeto.entregaveis.map((e) => (
               <li key={e.nome} className={e.feito ? 'is-done' : undefined}>
@@ -197,6 +396,7 @@ export function PainelTurma() {
           projetoId={projeto.id}
           projetoNome={projeto.nome}
           eixoInicial={eixo}
+          pedirMentor={!real}
           onCancel={() => setLancando(false)}
           onSave={lancar}
         />
@@ -205,12 +405,14 @@ export function PainelTurma() {
   );
 }
 
-function LancarNota({ projetoId, projetoNome, eixoInicial, onCancel, onSave }: {
+function LancarNota({ projetoId, projetoNome, eixoInicial, pedirMentor, onCancel, onSave }: {
   projetoId: string;
   projetoNome: string;
   eixoInicial: Eixo;
+  /** Na turma real o nome vem da conta de quem lança. */
+  pedirMentor: boolean;
   onCancel: () => void;
-  onSave: (n: NotaMentor) => void;
+  onSave: (n: NotaMentor) => void | Promise<void>;
 }) {
   const [eixo, setEixo] = useState<Eixo>(eixoInicial);
   const [nota, setNota] = useState(0);
@@ -220,7 +422,7 @@ function LancarNota({ projetoId, projetoNome, eixoInicial, onCancel, onSave }: {
   const [tentou, setTentou] = useState(false);
   const ids = { eixo: useId(), just: useId(), evid: useId(), mentor: useId(), erros: useId() };
   const lista = evidencias.split('\n').map((s) => s.trim()).filter(Boolean);
-  const erros = validarNota({ nota, justificativa, evidencias: lista, mentor });
+  const erros = validarNota({ nota, justificativa, evidencias: lista, mentor: pedirMentor ? mentor : 'conta' });
 
   const salvar = () => {
     setTentou(true);
@@ -277,11 +479,15 @@ function LancarNota({ projetoId, projetoNome, eixoInicial, onCancel, onSave }: {
           <p className="ff__hint">Ex.: "12 entrevistas registradas", "relatório do protótipo". Não inclua nomes ou dados pessoais de entrevistados.</p>
           <textarea id={ids.evid} rows={3} value={evidencias} onChange={(e) => setEvidencias(e.target.value)} />
         </div>
-        <div className="ff">
-          <label className="ff__label" htmlFor={ids.mentor}>Quem está lançando</label>
-          <p className="ff__hint">Use a função, como "Mentora de mercado".</p>
-          <input id={ids.mentor} value={mentor} onChange={(e) => setMentor(e.target.value)} />
-        </div>
+        {pedirMentor ? (
+          <div className="ff">
+            <label className="ff__label" htmlFor={ids.mentor}>Quem está lançando</label>
+            <p className="ff__hint">Use a função, como "Mentora de mercado".</p>
+            <input id={ids.mentor} value={mentor} onChange={(e) => setMentor(e.target.value)} />
+          </div>
+        ) : (
+          <p className="ff__hint">A nota fica registrada com o seu nome e a data de hoje, guardada no projeto. A equipe não consegue alterá-la.</p>
+        )}
       </div>
     </Drawer>
   );

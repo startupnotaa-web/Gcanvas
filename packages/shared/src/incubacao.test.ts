@@ -43,3 +43,49 @@ test('dossiê usa só o que está registrado e aponta dúvida recorrente', () =>
   assert.match(txt, /como precificar a assinatura \(3×\)/);
   assert.match(txt, /Quadro de Validação de Hipóteses/);
 });
+
+import { projetoDaTurma, turmaReal, lerNotasMentor, type DadosProjetoReal } from './incubacao';
+
+const dadosReais = (): DadosProjetoReal => ({
+  id: 'p1', nome: 'Projeto Real', setor: 'AgriTech', dono: 'Ana', atualizadoEm: '2026-11-01T10:00:00Z',
+  modulos: {
+    ideacao: { campos: { problemas: 'Praga descoberta tarde\nTécnico não visita' }, pct: 80, atualizadoEm: '2026-11-02T10:00:00Z' },
+    hipoteses: { campos: { lista: [
+      { id: 'h1', texto: 'a', categoria: 'problema', status: 'validada', experimento: '', criterio: '', meta: 0, criadaEm: '2026-10-01', evidencias: [{ id: 'e', tipo: 'entrevista', data: '2026-10-02', resumo: 'x', apoia: true }] },
+      { id: 'h2', texto: 'b', categoria: 'cliente', status: 'em_teste', experimento: '', criterio: '', meta: 0, criadaEm: '2026-10-01', evidencias: [] },
+      { id: 'h3', texto: 'c', categoria: 'outra', status: 'validada', pendente: true, experimento: '', criterio: '', meta: 0, criadaEm: '2026-10-01', evidencias: [] },
+    ] }, pct: 50, atualizadoEm: '2026-11-03T10:00:00Z' },
+    incubacao: { campos: { notas: [
+      { id: 'n1', eixo: 'mercado', nota: 3, justificativa: 'x'.repeat(20), evidencias: ['1 entrevista'], mentor: 'Bia', data: '2026-11-20' },
+      { id: 'lixo', eixo: 'outro', nota: 9 },
+    ] }, pct: 0, atualizadoEm: '2026-11-20T10:00:00Z' },
+  },
+});
+
+test('turma real: monta o projeto só com dados registrados', () => {
+  const { projeto, notas } = projetoDaTurma(dadosReais(), new Date('2026-11-25T10:00:00Z'));
+  assert.deepEqual(projeto.hipoteses, { validadas: 1, descartadas: 0, emTeste: 1 }); // sugestão pendente da IA não conta
+  assert.equal(projeto.entrevistas, 1);
+  assert.equal(projeto.diasSemAtualizar, 22); // a nota do mentor não conta como atividade do projeto
+  assert.equal(projeto.ultimaMentoria, '2026-11-20');
+  assert.equal(projeto.estagio, 'Validação');
+  assert.deepEqual(projeto.duvidasMentorIa, []);
+  assert.equal(projeto.entregaveis.find((e) => e.nome === 'Ideação preenchida')?.feito, true);
+  assert.equal(notas.length, 1);
+  assert.equal(projeto.resumo, 'Praga descoberta tarde');
+});
+
+test('turma real: dossiê avisa projeto parado e sem mentoria', () => {
+  const d = dadosReais();
+  delete (d.modulos as any).incubacao;
+  const t = turmaReal([d], new Date('2026-11-25T10:00:00Z'));
+  const txt = dossie(t, 'p1').linhas.join(' ');
+  assert.match(txt, /Nenhuma nota de mentor/);
+  assert.match(txt, /há 22 dias/);
+  assert.equal(t.demonstracao, false);
+});
+
+test('notas com formato errado são ignoradas', () => {
+  assert.deepEqual(lerNotasMentor(null, 'p'), []);
+  assert.deepEqual(lerNotasMentor({ notas: 'x' }, 'p'), []);
+});

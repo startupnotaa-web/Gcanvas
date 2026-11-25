@@ -1257,3 +1257,9 @@ fieldset.ff { border: 0; padding: 0; margin: 0; min-width: 0; }
 }
 .mentor-pagina .page-head__text { flex: 1 1 auto; }
 .mentor-modo__linha { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--sp-3); align-self: stretch; }
+.module__fields-wrap { border: 0; padding: 0; margin: 0; min-width: 0; }
+.eq-link { display: block; font-family: var(--font-num); font-size: 13px; overflow-wrap: anywhere; user-select: all; }
+.inc-modos { display: flex; gap: var(--sp-2); margin-bottom: var(--sp-5); }
+.inc-nome { margin: calc(-1 * var(--sp-3)) 0 var(--sp-5); }
+.inc-nome--form { display: flex; flex-direction: column; gap: var(--sp-2); max-width: 560px; }
+.inc-nome--form input { flex: 1; min-width: 14rem; }
