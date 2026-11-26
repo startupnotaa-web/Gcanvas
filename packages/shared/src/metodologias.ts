@@ -363,7 +363,7 @@ export const METODOLOGIAS: Record<string, Metodologia> = {
   canvas: {
     metodo: 'Síntese integrada do modelo',
     comoAplica:
-      'Reúne o que foi respondido nos módulos anteriores para checar coerência entre problema, público, oferta e modelo de negócio.',
+      'O aluno escreve o briefing do negócio com base nos seis módulos anteriores e confere a coerência entre problema, público, oferta e modelo de negócio. A IA só aponta incoerências e lacunas; não redige o briefing.',
     referencias: [
       OSTERWALDER_BMG,
       {

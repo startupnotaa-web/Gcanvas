@@ -26,7 +26,7 @@ export type TypedKey = 'ideia' | 'forcas' | 'missao' | 'faturamento';
 /**
  * Molduras tracejadas de cada bloco do quadro.
  * A leitura segue a jornada: três colunas de cima para baixo, da esquerda para a direita
- * (1–2 | 3–4 | 5), e depois a faixa de baixo (6 → 7). A síntese fecha o quadro no canto
+ * (1–2 | 3–4 | 5), e depois a faixa de baixo (6 → 7). A Síntese do negócio fecha o quadro no canto
  * inferior direito.
  */
 export const frames: Frame[] = [
@@ -47,7 +47,7 @@ export const strips: Strip[] = [
   { id: 'inovacao',  title: 'Gestão da inovação',        x: 304, y: 330, w: 343, order: 4 },
   { id: 'acoes',     title: 'Modelo de negócio',         x: 660, y: 3,   w: 337, order: 5 },
   { id: 'kpi',       title: 'Indicadores-chave de performance', x: 3, y: 487, w: 644, order: 6 },
-  { id: 'descricao', title: 'Descrição do negócio',      x: 660, y: 487, w: 337, order: 7 },
+  { id: 'descricao', title: 'Síntese do negócio',        x: 660, y: 487, w: 337, order: 7 },
 ];
 
 export const boxes: Box[] = [
@@ -77,7 +77,7 @@ export const boxes: Box[] = [
   { id: 'faturamento',   label: 'Faturamento mensal',     x: 182, y: 541, w: 130, h: 115, typed: 'faturamento' },
   { id: 'prazo',         label: 'Prazo de retorno',       x: 338, y: 541, w: 130, h: 115 },
   { id: 'equilibrio',    label: 'Ponto de equilíbrio',    x: 494, y: 541, w: 130, h: 115 },
-  // Descrição do negócio (síntese)
+  // Síntese do negócio
   { id: 'briefing', label: 'Briefing', x: 690, y: 541, w: 277, h: 115 },
 ];
 

@@ -7,6 +7,9 @@ import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { useToast } from '../../components/Toast';
 import { useModule } from '../../lib/useModule';
 import { api } from '../../lib/api';
+import { Link } from 'react-router-dom';
+import { routes } from '../../lib/routes';
+import { useProjectStore } from '../../store/useProjectStore';
 
 export function Sumario() {
   const { id } = useParams<{ id: string }>();
@@ -16,6 +19,12 @@ export function Sumario() {
   const [busy, setBusy] = useState(false);
 
   const [rascunho, setRascunho] = useState('');
+  // O briefing escrito na Síntese do negócio é o ponto de partida do resumo.
+  const briefing: string = useProjectStore((s) => s.modules.canvas?.campos?.briefing) || '';
+  const usarBriefing = () => {
+    set('resumo', campos.resumo ? `${campos.resumo}\n\n${briefing}` : briefing);
+    toast.show({ kind: 'ok', text: 'Briefing acrescentado a “O que o seu negócio faz?”. Ajuste o texto para quem vai ler o plano.' });
+  };
 
   // A IA escreve um rascunho só com o que já está nos módulos. Ele aparece para revisão e só entra no campo se a pessoa quiser.
   const gerarRascunho = async () => {
@@ -55,6 +64,13 @@ export function Sumario() {
             <Button variant="primary" onClick={usarRascunho}>Usar no resumo</Button>
             <Button variant="ghost" onClick={() => setRascunho('')}>Descartar</Button>
           </div>
+        </div>
+      )}
+      {briefing.trim() && (
+        <div className="briefing-ref">
+          <p className="briefing-ref__title">Seu briefing, da <Link to={routes.canvas(id!, 'canvas')}>Síntese do negócio</Link></p>
+          <p style={{ whiteSpace: 'pre-wrap' }}>{briefing}</p>
+          <Button size="sm" onClick={usarBriefing}>Usar como ponto de partida do resumo</Button>
         </div>
       )}
       <Field

@@ -374,7 +374,7 @@ export const QUESTOES: Questao[] = [
     'As duas são verdadeiras e a II justifica a I: cada cliente custa R$ 500 e devolve R$ 300. Crescer nessas condições aumenta o prejuízo.',
     ['Managing Customers as Investments', 'SaaS Metrics']),
 
-  // ---------------- Pitch do modelo (síntese) ----------------
+  // ---------------- Síntese do negócio ----------------
   U('canvas-1', 'canvas',
     'Na Ideação, o público é "pequenos produtores de laranja". No modelo de negócio, quem paga é "a cooperativa", o canal é "loja de aplicativos" e a proposta de valor é "alertas de pragas no celular do produtor".',
     'Na síntese do modelo, a incoerência que mais precisa ser resolvida é que',

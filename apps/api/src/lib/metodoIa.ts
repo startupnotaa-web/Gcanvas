@@ -1,5 +1,5 @@
 /**
- * Prompts da IA para os módulos do método (FOFA, síntese, sumário executivo e riscos).
+ * Prompts da IA para os módulos do método (FOFA, coerência da síntese, sumário executivo e riscos).
  * Separados do SDK para serem testáveis. Regras comuns: usar só o que a pessoa escreveu,
  * não inventar números, nomes nem dados, e não dar notas: quem avalia é a pessoa.
  */
@@ -37,18 +37,20 @@ Regras:
 - Devolva exatamente ${pares.length} estratégias.`;
 }
 
-export function promptSintese(nomeProjeto: string, contexto: string): string {
-  return `Você ajuda empreendedores iniciantes a enxergar o próprio modelo de negócio como um todo.
+export function promptCoerencia(nomeProjeto: string, briefing: string, contexto: string): string {
+  return `Você ajuda empreendedores iniciantes a conferir se o próprio modelo de negócio é coerente.
 
 Projeto: ${cortar(nomeProjeto, 120)}
-O que a pessoa escreveu nos módulos (formato modulo.campo: texto):
+Briefing que a pessoa escreveu, com as próprias palavras:
+"${cortar(briefing.trim(), 1500)}"
+
+O que ela escreveu nos módulos anteriores (formato modulo.campo: texto):
 ${contexto || '(quase nada preenchido ainda)'}
 
-Tarefa, em português do Brasil:
-- "sintese": um parágrafo de até 120 palavras dizendo para quem é o negócio, que problema resolve, como entrega valor e como ganha dinheiro, só com o que está escrito acima.
-- "incoerencias": até 3 frases curtas apontando respostas que não combinam entre si (ex.: o público-alvo de um módulo é diferente do cliente de outro). Lista vazia se não houver.
-- "lacunas": até 3 frases curtas dizendo o que falta para o modelo fazer sentido. Lista vazia se não faltar nada.
-Regras: não invente números, nomes nem dados; se algo não foi escrito, trate como lacuna, não preencha.`;
+Tarefa, em português do Brasil. Não reescreva o briefing nem proponha um texto novo: ele é da pessoa.
+- "incoerencias": até 3 frases curtas apontando onde o briefing e os módulos não combinam, ou onde os módulos não combinam entre si (ex.: o público da Ideação é diferente do cliente que paga no Modelo de negócio). Cite os dois lados. Lista vazia se não houver.
+- "lacunas": até 3 frases curtas dizendo o que o briefing deixa de responder entre: para quem é, que problema resolve, como entrega valor, como ganha dinheiro e por que essa equipe. Lista vazia se não faltar nada.
+Regras: não invente números, nomes nem dados; não dê notas nem diga se o negócio é bom.`;
 }
 
 export function promptSumario(nomeProjeto: string, contexto: string): string {

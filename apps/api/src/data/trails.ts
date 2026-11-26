@@ -168,27 +168,27 @@ export const trails: Trail[] = [
   },
   {
     id: 'canvas',
-    modulo: 'Pitch do Modelo',
+    modulo: 'Síntese do Negócio',
     steps: [
       {
         title: 'Conceito',
-        content: 'A síntese amarra todos os módulos em um pitch coeso. Um bom modelo de negócio tem um fio condutor lógico que vai desde a dor do cliente (Ideação) até a viabilidade financeira (KPIs).',
+        content: 'A Síntese do negócio fecha o quadro. Você escreve o briefing do negócio com as suas palavras, usando o que respondeu nos seis módulos anteriores: o que é, para quem, que problema resolve, como ganha dinheiro e por que a sua equipe. Um bom modelo tem um fio condutor que vai da dor do cliente (Ideação) até a viabilidade financeira (Indicadores).',
       },
       {
         title: 'Caso Real',
-        content: 'Consultorias de ponta estruturam diagnósticos estratégicos de forma iterativa: testam a coerência do modelo completo (BMC, SWOT, KPIs) antes de redigir a narrativa final para investidores ou conselhos.',
+        content: 'No plano de negócio, o sumário executivo é escrito por último, porque resume o que já foi construído. Aqui vale o mesmo: o briefing só faz sentido depois que os outros módulos existem, e ele vira o ponto de partida do Sumário executivo no Planejamento.',
       },
       {
         title: 'Reflexão',
-        content: 'Se você tivesse 30 segundos no elevador com um investidor, os 6 módulos anteriores sustentariam a sua história de forma inquestionável?',
+        content: 'Se alguém lesse só o seu briefing, chegaria às mesmas respostas que estão nos seis módulos? Onde o briefing conta uma história e os módulos contam outra?',
       },
       {
         title: 'Checklist',
-        content: '- Todos os módulos anteriores estão preenchidos.\n- A síntese flui logicamente.\n- O diagnóstico aponta para os próximos passos da execução.',
+        content: '- Os seis módulos anteriores estão preenchidos.\n- O briefing tem até cinco linhas e foi escrito por você.\n- O público do briefing é o mesmo da Ideação e do Modelo de negócio.\n- Você conferiu a coerência e decidiu o que ajustar.',
       },
       {
         title: 'Ir além',
-        content: '- Livro: "Pitch Anything" (Oren Klaff)',
+        content: '- Conferir a coerência de novo depois de mudar algum módulo.',
       }
     ]
   },

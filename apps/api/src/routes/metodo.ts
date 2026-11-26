@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { prisma } from '../lib/prisma';
 import { checkProjectAccess } from '../lib/projectAccess';
 import { montarContexto } from '../lib/aprofundar';
-import { estrategiasFofa, rascunhoSumario, sinteseModelo, sugerirRiscos } from '../services/ai';
+import { estrategiasFofa, rascunhoSumario, conferirCoerencia, sugerirRiscos } from '../services/ai';
 
 const naoEncontrado = { error: { code: 'NOT_FOUND', message: 'Projeto não encontrado' } };
 
@@ -21,8 +21,10 @@ const fofaSchema = z.object({
     .max(8),
 });
 
+const coerenciaSchema = z.object({ briefing: z.string().trim().min(20).max(1500) });
+
 /**
- * IA dos módulos do método: estratégias da FOFA, síntese do modelo, rascunho do sumário executivo
+ * IA dos módulos do método: estratégias da FOFA, coerência da Síntese do negócio, rascunho do sumário executivo
  * e sugestão de riscos. Nada é salvo aqui: a tela mostra a sugestão e a pessoa decide se usa.
  * Prefixo /api/projects.
  */
@@ -59,10 +61,12 @@ export async function metodoRoutes(app: FastifyInstance) {
     return { estrategias };
   });
 
-  app.post('/:id/metodo/sintese', limite, async (request, reply) => {
+  /** O briefing vem da tela (pode ainda não ter sido salvo). A IA só aponta incoerências e lacunas. */
+  app.post('/:id/metodo/coerencia', limite, async (request, reply) => {
+    const { briefing } = coerenciaSchema.parse(request.body);
     const projeto = await projetoCom(request, reply, 'VIEWER');
     if (!projeto) return;
-    return sinteseModelo(projeto.nome, montarContexto(projeto.modules, 'canvas'));
+    return conferirCoerencia(projeto.nome, briefing, montarContexto(projeto.modules, 'canvas'));
   });
 
   app.post('/:id/metodo/sumario', limite, async (request, reply) => {

@@ -4,7 +4,7 @@ import { withFallback, LlmInvalidOutputError } from '../lib/llm';
 import { montarPrompt, type PedidoAprofundar } from '../lib/aprofundar';
 import { montarPromptMentor, type PedidoMentor } from '../lib/mentor';
 import { CATEGORIAS_IA, promptResumirEvidencias, promptRoteiro, promptSugerirHipoteses } from '../lib/hipotesesIa';
-import { promptEstrategiasFofa, promptRiscos, promptSintese, promptSumario, type ParFofa } from '../lib/metodoIa';
+import { promptEstrategiasFofa, promptRiscos, promptCoerencia, promptSumario, type ParFofa } from '../lib/metodoIa';
 
 if (!process.env.GEMINI_API_KEY) {
   throw new Error('GEMINI_API_KEY não configurada em apps/api/.env');
@@ -424,17 +424,17 @@ export function estrategiasFofa(nomeProjeto: string, pares: ParFofa[]): Promise<
   });
 }
 
-export function sinteseModelo(nomeProjeto: string, contexto: string): Promise<{ sintese: string; incoerencias: string[]; lacunas: string[] }> {
-  return comLog('sinteseModelo', async () => {
+/** Confere o briefing da Síntese do negócio contra os módulos. Não redige: só aponta incoerências e lacunas. */
+export function conferirCoerencia(nomeProjeto: string, briefing: string, contexto: string): Promise<{ incoerencias: string[]; lacunas: string[] }> {
+  return comLog('conferirCoerencia', async () => {
     const schema: Schema = {
       type: Type.OBJECT,
-      properties: { sintese: { type: Type.STRING }, incoerencias: lista, lacunas: lista },
-      required: ['sintese', 'incoerencias', 'lacunas'],
+      properties: { incoerencias: lista, lacunas: lista },
+      required: ['incoerencias', 'lacunas'],
     };
-    const r = await generateJson('sinteseModelo', promptSintese(nomeProjeto, contexto), schema);
-    const sintese = typeof r?.sintese === 'string' ? r.sintese.trim().slice(0, 1200) : '';
-    if (!sintese) throw new LlmInvalidOutputError('síntese vazia');
-    return { sintese, incoerencias: textos(r?.incoerencias, 3), lacunas: textos(r?.lacunas, 3) };
+    const r = await generateJson('conferirCoerencia', promptCoerencia(nomeProjeto, briefing, contexto), schema);
+    if (!r || typeof r !== 'object') throw new LlmInvalidOutputError('resposta vazia');
+    return { incoerencias: textos(r?.incoerencias, 3), lacunas: textos(r?.lacunas, 3) };
   });
 }
 
