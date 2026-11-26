@@ -1319,8 +1319,8 @@ div.teste__itens { padding-left: 0; }
 .teste__alt:has(input:checked) { border-color: var(--ink); }
 .teste__alt:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
 .teste__alternativas:disabled .teste__alt { cursor: default; }
-.teste__alt[data-estado='certa'] { border-color: var(--ok, #2E7D32); border-width: 2px; }
-.teste__alt[data-estado='errada'] { border-color: var(--danger, #B3261E); border-style: dashed; }
+.teste__alt[data-estado='certa'], .teste__alt[data-estado='certa']:has(input:checked) { border-color: var(--ok, #2E7D32); border-width: 2px; }
+.teste__alt[data-estado='errada'], .teste__alt[data-estado='errada']:has(input:checked) { border-color: var(--danger, #B3261E); border-style: dashed; }
 .teste__letra { font-weight: 700; }
 .teste__resultado { padding: var(--sp-3) var(--sp-4); background: var(--paper-2); border: 1px solid var(--rule); border-radius: var(--radius-sm, 4px); display: grid; gap: var(--sp-2); }
 .teste__resultado p { margin: 0; line-height: 1.6; }
