@@ -140,9 +140,11 @@ export function TesteEntendimento({ moduloId, questoes }: TesteEntendimentoProps
       )}
 
       <div className="teste__nav">
-        <Button size="sm" onClick={() => setAtual((n) => Math.max(0, n - 1))} disabled={atual === 0}>
-          Questão anterior
-        </Button>
+        {atual > 0 && (
+          <Button size="sm" onClick={() => setAtual((n) => n - 1)}>
+            Questão anterior
+          </Button>
+        )}
         <Button
           size="sm"
           onClick={() => setAtual((n) => Math.min(questoes.length - 1, n + 1))}
