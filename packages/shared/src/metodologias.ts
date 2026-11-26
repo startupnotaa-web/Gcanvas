@@ -88,6 +88,22 @@ const LGPD: Referencia = {
   url: 'https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm',
 };
 
+const PORTER_ESTRATEGIA: Referencia = {
+  autores: 'Michael E. Porter',
+  titulo: 'Estratégia competitiva',
+  ano: 1980,
+  tipo: 'livro',
+  uso: 'As cinco forças competitivas para ler o setor: rivais, entrantes, substitutos, fornecedores e clientes.',
+};
+
+const KIM_MAUBORGNE: Referencia = {
+  autores: 'W. Chan Kim e Renée Mauborgne',
+  titulo: 'A estratégia do oceano azul',
+  ano: 2005,
+  tipo: 'livro',
+  uso: 'Curva de valor: o que eliminar, reduzir, elevar e criar em relação aos concorrentes.',
+};
+
 const MARCO_LEGAL: Referencia = {
   autores: 'Brasil',
   titulo: 'Lei Complementar nº 182/2021 — Marco Legal das Startups',
@@ -160,7 +176,24 @@ export const METODOLOGIAS: Record<string, Metodologia> = {
         tipo: 'artigo',
         uso: 'O cruzamento dos quatro quadrantes que gera estratégias.',
       },
-      KOTLER_KELLER,
+      {
+        autores: 'Henry Mintzberg, Bruce Ahlstrand e Joseph Lampel',
+        titulo: 'Safári de estratégia',
+        ano: 1998,
+        tipo: 'livro',
+        uso: 'A escola do design, de onde vem a análise FOFA, e seus limites frente às outras escolas.',
+      },
+      {
+        ...PORTER_ESTRATEGIA,
+        uso: 'As cinco forças competitivas para levantar oportunidades e ameaças do setor.',
+      },
+      {
+        autores: 'Jay B. Barney',
+        titulo: 'Firm Resources and Sustained Competitive Advantage (Journal of Management, v. 17, n. 1)',
+        ano: 1991,
+        tipo: 'artigo',
+        uso: 'Recursos valiosos, raros e difíceis de imitar (VRIO): quando uma força é de fato vantagem.',
+      },
     ],
   },
   inovacao: {
@@ -183,6 +216,20 @@ export const METODOLOGIAS: Record<string, Metodologia> = {
         tipo: 'lei',
         uso: 'Parcerias entre empresas e instituições de ciência e tecnologia (ICTs), como universidades e incubadoras.',
         url: 'https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2004/lei/l10.973.htm',
+      },
+      {
+        autores: 'Joseph A. Schumpeter',
+        titulo: 'Teoria do desenvolvimento econômico',
+        ano: 1911,
+        tipo: 'livro',
+        uso: 'A inovação como motor da economia e a "destruição criadora".',
+      },
+      {
+        autores: 'Clayton M. Christensen',
+        titulo: 'O dilema da inovação',
+        ano: 1997,
+        tipo: 'livro',
+        uso: 'Inovação incremental (de sustentação) e inovação disruptiva.',
       },
       {
         autores: 'Joe Tidd e John Bessant',
@@ -233,6 +280,13 @@ export const METODOLOGIAS: Record<string, Metodologia> = {
         uso: 'Qual métrica importa em cada estágio e tipo de negócio.',
       },
       {
+        autores: 'Robert S. Kaplan e David P. Norton',
+        titulo: 'A estratégia em ação: balanced scorecard',
+        ano: 1996,
+        tipo: 'livro',
+        uso: 'Indicadores ligados à estratégia em quatro perspectivas: financeira, clientes, processos e aprendizado.',
+      },
+      {
         autores: 'Sunil Gupta e Donald R. Lehmann',
         titulo: 'Managing Customers as Investments',
         ano: 2005,
@@ -252,7 +306,17 @@ export const METODOLOGIAS: Record<string, Metodologia> = {
     metodo: 'Síntese integrada do modelo',
     comoAplica:
       'Reúne o que foi respondido nos módulos anteriores para checar coerência entre problema, público, oferta e modelo de negócio.',
-    referencias: [OSTERWALDER_BMG, BLANK_DORF],
+    referencias: [
+      OSTERWALDER_BMG,
+      {
+        autores: 'Richard P. Rumelt',
+        titulo: 'Estratégia boa, estratégia ruim',
+        ano: 2011,
+        tipo: 'livro',
+        uso: 'Uma estratégia tem diagnóstico, diretriz e ações coerentes entre si, o que a síntese verifica.',
+      },
+      BLANK_DORF,
+    ],
   },
   hipoteses: {
     metodo: 'Hipóteses testáveis e experimentos',
@@ -323,6 +387,13 @@ export const METODOLOGIAS: Record<string, Metodologia> = {
     referencias: [
       KOTLER_KELLER,
       {
+        autores: 'H. Igor Ansoff',
+        titulo: 'Strategies for Diversification (Harvard Business Review)',
+        ano: 1957,
+        tipo: 'artigo',
+        uso: 'A matriz produto-mercado: penetração, desenvolvimento de produto, de mercado e diversificação.',
+      },
+      {
         autores: 'Bruce Henderson (Boston Consulting Group)',
         titulo: 'The Product Portfolio',
         ano: 1970,
@@ -351,7 +422,7 @@ export const METODOLOGIAS: Record<string, Metodologia> = {
     metodo: 'TAM / SAM / SOM',
     comoAplica:
       'Mercado total, a parte que o negócio consegue atender e a fatia que pretende conquistar, com as fontes de cada número.',
-    referencias: [BLANK_DORF, KOTLER_KELLER],
+    referencias: [BLANK_DORF, KOTLER_KELLER, PORTER_ESTRATEGIA, KIM_MAUBORGNE],
   },
   pn_marketing: {
     metodo: 'Métricas pirata (AARRR)',
