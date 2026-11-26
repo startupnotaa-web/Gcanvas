@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { METODOLOGIAS, formatarReferencia, metodologiaDe, textoReferenciasTrilha } from './metodologias';
+import { METODOLOGIAS, bibliografia, formatarReferencia, metodologiaDe, textoReferenciasTrilha } from './metodologias';
 
 const MODULOS = [
   'ideacao', 'ideario', 'swot', 'inovacao', 'gerenciais', 'kpi', 'canvas', 'hipoteses', 'mercado',
@@ -22,6 +22,13 @@ test('todo módulo tem método, explicação e ao menos duas referências comple
   }
 });
 
+test('cada módulo tem de uma a quatro obras na bibliografia básica', () => {
+  for (const [id, m] of Object.entries(METODOLOGIAS)) {
+    const { basica } = bibliografia(m);
+    assert.ok(basica.length >= 1 && basica.length <= 4, `${id}: ${basica.length} básicas`);
+  }
+});
+
 test('nenhum módulo repete a mesma obra', () => {
   for (const [id, m] of Object.entries(METODOLOGIAS)) {
     const titulos = m.referencias.map((r) => r.titulo);
@@ -36,6 +43,8 @@ test('formata a referência e o texto da trilha', () => {
   );
   const texto = textoReferenciasTrilha(METODOLOGIAS.pn_empresa);
   assert.match(texto, /^Método: /);
+  assert.match(texto, /Bibliografia básica:/);
+  assert.match(texto, /Bibliografia complementar:/);
   assert.match(texto, /- Lei: Brasil\. Lei Complementar nº 182\/2021/);
   assert.match(texto, /Dica: .*contador/);
 });

@@ -21,6 +21,8 @@ export interface Referencia {
   uso: string;
   /** Só para obras de acesso livre e oficial (leis, guias públicos, artigos abertos). */
   url?: string;
+  /** Bibliografia complementar; sem a marca, a obra é da bibliografia básica do módulo. */
+  complementar?: boolean;
 }
 
 export interface Metodologia {
@@ -132,6 +134,14 @@ export const METODOLOGIAS: Record<string, Metodologia> = {
         ano: 2016,
         tipo: 'livro',
         uso: 'Teoria dos "trabalhos a serem feitos" (jobs to be done) para descrever o problema.',
+        complementar: true,
+      },
+      {
+        autores: 'Tim Brown',
+        titulo: 'Design Thinking',
+        ano: 2009,
+        tipo: 'livro',
+        uso: 'Empatia, definição do problema, ideação e protótipo centrados nas pessoas.',
       },
       {
         autores: 'Theodore Levitt',
@@ -139,6 +149,23 @@ export const METODOLOGIAS: Record<string, Metodologia> = {
         ano: 1960,
         tipo: 'artigo',
         uso: 'Definir o negócio pela necessidade do cliente, não pelo produto.',
+        complementar: true,
+      },
+      {
+        autores: 'Bill Aulet',
+        titulo: 'Disciplined Entrepreneurship: 24 Steps to a Successful Startup',
+        ano: 2013,
+        tipo: 'livro',
+        uso: 'Escolher um mercado inicial e descrever o usuário final antes de definir o produto.',
+        complementar: true,
+      },
+      {
+        autores: 'Saras D. Sarasvathy',
+        titulo: 'Causation and Effectuation (Academy of Management Review, v. 26, n. 2)',
+        ano: 2001,
+        tipo: 'artigo',
+        uso: 'Começar pelos meios que o fundador já tem: quem ele é, o que sabe e quem conhece.',
+        complementar: true,
       },
       BLANK_DORF,
     ],
@@ -168,6 +195,7 @@ export const METODOLOGIAS: Record<string, Metodologia> = {
         ano: 2018,
         tipo: 'livro',
         uso: 'Metas no formato de objetivos e resultados-chave (OKRs).',
+        complementar: true,
       },
     ],
   },
@@ -189,16 +217,16 @@ export const METODOLOGIAS: Record<string, Metodologia> = {
         ano: 1998,
         tipo: 'livro',
         uso: 'A escola do design, de onde vem a análise FOFA, e seus limites frente às outras escolas.',
+        complementar: true,
       },
       {
         ...PORTER_ESTRATEGIA,
         uso: 'As cinco forças competitivas para levantar oportunidades e ameaças do setor.',
       },
       {
-        autores: 'Jay B. Barney',
-        titulo: 'Firm Resources and Sustained Competitive Advantage (Journal of Management, v. 17, n. 1)',
-        ano: 1991,
-        tipo: 'artigo',
+        autores: 'Jay B. Barney e William S. Hesterly',
+        titulo: 'Administração estratégica e vantagem competitiva',
+        tipo: 'livro',
         uso: 'Recursos valiosos, raros e difíceis de imitar (VRIO): quando uma força é de fato vantagem.',
       },
     ],
@@ -223,6 +251,7 @@ export const METODOLOGIAS: Record<string, Metodologia> = {
         tipo: 'lei',
         uso: 'Parcerias entre empresas e instituições de ciência e tecnologia (ICTs), como universidades e incubadoras.',
         url: 'https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2004/lei/l10.973.htm',
+        complementar: true,
       },
       {
         autores: 'Joseph A. Schumpeter',
@@ -230,6 +259,7 @@ export const METODOLOGIAS: Record<string, Metodologia> = {
         ano: 1911,
         tipo: 'livro',
         uso: 'A inovação como motor da economia e a "destruição criadora".',
+        complementar: true,
       },
       {
         autores: 'Clayton M. Christensen',
@@ -237,12 +267,21 @@ export const METODOLOGIAS: Record<string, Metodologia> = {
         ano: 1997,
         tipo: 'livro',
         uso: 'Inovação incremental (de sustentação) e inovação disruptiva.',
+        complementar: true,
       },
       {
-        autores: 'Joe Tidd e John Bessant',
+        autores: 'Joe Tidd, John Bessant e Keith Pavitt',
         titulo: 'Gestão da inovação',
         tipo: 'livro',
         uso: 'Inovação como processo gerenciável: buscar, selecionar, implementar e capturar valor.',
+      },
+      {
+        autores: 'Henry Chesbrough',
+        titulo: 'Inovação aberta',
+        ano: 2003,
+        tipo: 'livro',
+        uso: 'Inovar com parceiros de fora: universidades, startups, clientes e fornecedores.',
+        complementar: true,
       },
       {
         autores: 'Mehrdad Baghai, Stephen Coley e David White',
@@ -257,6 +296,7 @@ export const METODOLOGIAS: Record<string, Metodologia> = {
         ano: 2016,
         tipo: 'livro',
         uso: 'Clientes, competição, dados, inovação e valor como domínios da estratégia digital.',
+        complementar: true,
       },
     ],
   },
@@ -292,6 +332,7 @@ export const METODOLOGIAS: Record<string, Metodologia> = {
         ano: 1996,
         tipo: 'livro',
         uso: 'Indicadores ligados à estratégia em quatro perspectivas: financeira, clientes, processos e aprendizado.',
+        complementar: true,
       },
       {
         autores: 'Sunil Gupta e Donald R. Lehmann',
@@ -299,12 +340,21 @@ export const METODOLOGIAS: Record<string, Metodologia> = {
         ano: 2005,
         tipo: 'livro',
         uso: 'Valor do cliente ao longo do tempo (LTV) comparado ao custo de conquistá-lo.',
+        complementar: true,
       },
       {
         autores: 'Charles T. Horngren, Srikant M. Datar e Madhav V. Rajan',
         titulo: 'Contabilidade de custos: uma abordagem gerencial',
         tipo: 'livro',
         uso: 'Margem de contribuição e ponto de equilíbrio.',
+      },
+      {
+        autores: 'David Skok',
+        titulo: 'SaaS Metrics 2.0: a guide to measuring and improving what matters',
+        tipo: 'artigo',
+        uso: 'Relação LTV/CAC e meses para recuperar o CAC (leitura da disciplina New Enterprises, do MIT).',
+        url: 'https://www.forentrepreneurs.com/saas-metrics-2/',
+        complementar: true,
       },
       RIES,
     ],
@@ -339,6 +389,14 @@ export const METODOLOGIAS: Record<string, Metodologia> = {
       },
       RIES,
       BLANK_DORF,
+      {
+        autores: 'Steve Blank',
+        titulo: 'Why the Lean Start-Up Changes Everything (Harvard Business Review)',
+        ano: 2013,
+        tipo: 'artigo',
+        uso: 'Por que testar hipóteses com clientes em vez de executar um plano fechado.',
+        complementar: true,
+      },
     ],
   },
   mercado: {
@@ -354,12 +412,31 @@ export const METODOLOGIAS: Record<string, Metodologia> = {
       },
       BLANK_DORF,
       KOTLER_KELLER,
+      {
+        autores: 'Giff Constable e Frank Rimalovski',
+        titulo: 'Talking to Humans',
+        ano: 2014,
+        tipo: 'livro',
+        uso: 'Quem entrevistar, como chegar até a pessoa e como registrar o que se aprendeu (texto das disciplinas Lean LaunchPad de Stanford e NYU).',
+        url: 'https://www.talkingtohumans.com/',
+        complementar: true,
+      },
     ],
   },
   pn_sumario: {
     metodo: 'Sumário executivo',
     comoAplica: 'Resume o plano em uma página: problema, solução, mercado, modelo, equipe e o que se pede.',
-    referencias: [SEBRAE_PN, DORNELAS],
+    referencias: [
+      SEBRAE_PN,
+      DORNELAS,
+      {
+        autores: 'José Dornelas, Jeffry Timmons e Stephen Spinelli',
+        titulo: 'Criação de novos negócios',
+        tipo: 'livro',
+        uso: 'O processo empreendedor: oportunidade, recursos e equipe.',
+        complementar: true,
+      },
+    ],
   },
   pn_empresa: {
     metodo: 'Estrutura jurídica e societária',
@@ -381,9 +458,10 @@ export const METODOLOGIAS: Record<string, Metodologia> = {
         tipo: 'lei',
         uso: 'Porte da empresa, MEI e regime do Simples Nacional.',
         url: 'https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm',
+        complementar: true,
       },
       SEBRAE_PN,
-      DORNELAS,
+      { ...DORNELAS, complementar: true },
     ],
     dica: 'Para escolher entre Inova Simples, MEI, Simples Nacional ou outro regime, consulte um contador.',
   },
@@ -399,6 +477,7 @@ export const METODOLOGIAS: Record<string, Metodologia> = {
         ano: 1957,
         tipo: 'artigo',
         uso: 'A matriz produto-mercado: penetração, desenvolvimento de produto, de mercado e diversificação.',
+        complementar: true,
       },
       {
         autores: 'Bruce Henderson (Boston Consulting Group)',
@@ -422,6 +501,7 @@ export const METODOLOGIAS: Record<string, Metodologia> = {
         tipo: 'lei',
         uso: 'Proteção do programa de computador por direito autoral e registro opcional no INPI.',
         url: 'https://www.planalto.gov.br/ccivil_03/leis/l9609.htm',
+        complementar: true,
       },
     ],
   },
@@ -432,14 +512,15 @@ export const METODOLOGIAS: Record<string, Metodologia> = {
     referencias: [
       BLANK_DORF,
       KOTLER_KELLER,
-      PORTER_ESTRATEGIA,
-      KIM_MAUBORGNE,
+      { ...PORTER_ESTRATEGIA, complementar: true },
+      { ...KIM_MAUBORGNE, complementar: true },
       {
         autores: 'Everett M. Rogers',
         titulo: 'Diffusion of Innovations',
         ano: 1962,
         tipo: 'livro',
         uso: 'Curva de adoção: inovadores, adotantes iniciais, maioria e retardatários.',
+        complementar: true,
       },
     ],
   },
@@ -462,6 +543,7 @@ export const METODOLOGIAS: Record<string, Metodologia> = {
         ano: 2015,
         tipo: 'livro',
         uso: 'Os canais de aquisição e como testá-los um a um.',
+        complementar: true,
       },
       {
         autores: 'Philip Kotler, Hermawan Kartajaya e Iwan Setiawan',
@@ -482,6 +564,7 @@ export const METODOLOGIAS: Record<string, Metodologia> = {
         titulo: 'Marketing de serviços',
         tipo: 'livro',
         uso: 'O composto ampliado para serviços (pessoas, processos e evidência física) e a qualidade percebida.',
+        complementar: true,
       },
       {
         autores: 'Al Ries e Jack Trout',
@@ -489,6 +572,7 @@ export const METODOLOGIAS: Record<string, Metodologia> = {
         ano: 1981,
         tipo: 'livro',
         uso: 'Ocupar uma posição clara na mente do cliente frente aos concorrentes.',
+        complementar: true,
       },
       {
         autores: 'David A. Aaker',
@@ -496,6 +580,7 @@ export const METODOLOGIAS: Record<string, Metodologia> = {
         ano: 1996,
         tipo: 'livro',
         uso: 'Identidade e valor da marca.',
+        complementar: true,
       },
       {
         autores: 'Geoffrey A. Moore',
@@ -503,6 +588,7 @@ export const METODOLOGIAS: Record<string, Metodologia> = {
         ano: 1991,
         tipo: 'livro',
         uso: 'A travessia dos primeiros entusiastas para o mercado principal, começando por um nicho.',
+        complementar: true,
       },
     ],
   },
@@ -511,6 +597,12 @@ export const METODOLOGIAS: Record<string, Metodologia> = {
     comoAplica:
       'Descreve as atividades que entregam o produto ou o serviço, onde está o gargalo e como a equipe executa.',
     referencias: [
+      {
+        autores: 'Nigel Slack, Stuart Chambers e Robert Johnston',
+        titulo: 'Administração da produção',
+        tipo: 'livro',
+        uso: 'Processos, capacidade, qualidade e operações de produtos e de serviços.',
+      },
       {
         autores: 'Michael E. Porter',
         titulo: 'Vantagem competitiva',
@@ -531,6 +623,7 @@ export const METODOLOGIAS: Record<string, Metodologia> = {
         ano: 2014,
         tipo: 'livro',
         uso: 'Ciclos curtos com revisão ao fim de cada um.',
+        complementar: true,
       },
     ],
   },
@@ -578,6 +671,7 @@ export const METODOLOGIAS: Record<string, Metodologia> = {
         tipo: 'guia',
         uso: 'As falhas de segurança mais comuns em aplicações web.',
         url: 'https://owasp.org/Top10/',
+        complementar: true,
       },
     ],
   },
@@ -599,6 +693,14 @@ export const METODOLOGIAS: Record<string, Metodologia> = {
         ano: 1997,
         tipo: 'livro',
         uso: 'O tripé da sustentabilidade: econômico, social e ambiental.',
+      },
+      {
+        autores: 'Global Reporting Initiative (GRI)',
+        titulo: 'Normas GRI de relato de sustentabilidade',
+        tipo: 'norma',
+        uso: 'Indicadores para relatar impactos econômicos, sociais e ambientais.',
+        url: 'https://www.globalreporting.org/standards/',
+        complementar: true,
       },
     ],
   },
@@ -625,7 +727,14 @@ export const METODOLOGIAS: Record<string, Metodologia> = {
         tipo: 'livro',
         uso: 'Indicadores de desempenho, custo de capital e criação de valor no contexto brasileiro.',
       },
-      MARCO_LEGAL,
+      {
+        autores: 'Stephen A. Ross, Randolph W. Westerfield e Bradford D. Jordan',
+        titulo: 'Fundamentos de administração financeira',
+        tipo: 'livro',
+        uso: 'Fluxo de caixa, orçamento de capital e análise de demonstrativos.',
+        complementar: true,
+      },
+      { ...MARCO_LEGAL, complementar: true },
     ],
     dica: 'Os números do plano são projeções e não substituem a contabilidade da empresa.',
   },
@@ -709,6 +818,7 @@ export const METODOLOGIAS: Record<string, Metodologia> = {
         ano: 1984,
         tipo: 'livro',
         uso: 'Princípios de influência, como prova social e autoridade, usados com ética na apresentação.',
+        complementar: true,
       },
     ],
   },
@@ -736,15 +846,20 @@ export function formatarReferencia(r: Referencia): string {
 }
 
 /** Texto da última etapa da trilha, no formato de lista que o painel da trilha já exibe. */
+/** Separa a bibliografia básica da complementar, mantendo a ordem do catálogo. */
+export function bibliografia(m: Metodologia): { basica: Referencia[]; complementar: Referencia[] } {
+  return {
+    basica: m.referencias.filter((r) => !r.complementar),
+    complementar: m.referencias.filter((r) => r.complementar),
+  };
+}
+
 export function textoReferenciasTrilha(m: Metodologia): string {
-  const linhas = [
-    `Método: ${m.metodo}.`,
-    m.comoAplica,
-    '',
-    ...m.referencias.map(
-      (r) => `- ${rotuloTipo(r.tipo)}: ${formatarReferencia(r)} ${r.uso}${r.url ? ` Acesso livre: ${r.url}` : ''}`,
-    ),
-  ];
+  const linha = (r: Referencia) =>
+    `- ${rotuloTipo(r.tipo)}: ${formatarReferencia(r)} ${r.uso}${r.url ? ` Acesso livre: ${r.url}` : ''}`;
+  const { basica, complementar } = bibliografia(m);
+  const linhas = [`Método: ${m.metodo}.`, m.comoAplica, '', 'Bibliografia básica:', ...basica.map(linha)];
+  if (complementar.length) linhas.push('', 'Bibliografia complementar:', ...complementar.map(linha));
   if (m.dica) linhas.push('', `Dica: ${m.dica}`);
   return linhas.join('\n');
 }
