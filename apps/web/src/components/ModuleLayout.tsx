@@ -8,6 +8,7 @@ import { ProgressBar } from './ProgressHex';
 import { ModuleNav } from './ModuleNav';
 import { TrailPanel } from './TrailPanel';
 import { MetodoReferencias } from './MetodoReferencias';
+import { DoSeuGcanvas } from './DoSeuGcanvas';
 import { CommentsDrawer } from './CommentsDrawer';
 import { AprofundarPanel } from './AprofundarPanel';
 import { ModuleFocusContext, type FieldInfo, type FocusedField, type ModuleFocusActions } from './moduleFocus';
@@ -220,6 +221,8 @@ export function ModuleLayout({
               </div>
             )}
           </header>
+
+          {basePath === 'pn' && <DoSeuGcanvas projectId={projectId} moduloId={moduleId} />}
 
           <div className="module__fields">{children}</div>
 
