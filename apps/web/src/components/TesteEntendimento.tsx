@@ -78,7 +78,7 @@ export function TesteEntendimento({ moduloId, questoes }: TesteEntendimentoProps
       <p className="muted teste__pos">
         Questão <span className="num">{atual + 1}</span> de <span className="num">{questoes.length}</span>
       </p>
-      {!q.revisada && <p className="teste__selo">Versão preliminar — em revisão pelo NEI</p>}
+      {!q.revisada && <p className="teste__selo">Versão preliminar — em revisão pela equipe do programa</p>}
 
       <p className="teste__contexto">{q.contexto}</p>
       {q.tipo === 'afirmativas' && (

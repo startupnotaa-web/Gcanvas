@@ -4,8 +4,9 @@
  * Aparecem na última etapa da trilha ("Teste seu entendimento"). Não valem nota, não geram
  * ranking e não são registradas no projeto. Foram rascunhadas com IA a partir da bibliografia
  * de cada módulo (metodologias.ts); enquanto `revisada` for false, a tela mostra o selo
- * "Versão preliminar — em revisão pelo NEI". Para liberar uma questão, o NEI aprova e a marca
- * passa a true.
+ * "Versão preliminar — em revisão pela equipe do programa". Para liberar uma questão, um
+ * mentor, instrutor ou organizador do programa a aprova e a marca passa a true. O selo diz
+ * "equipe do programa", e não "mentor", para não confundir com o Mentor IA da plataforma.
  */
 
 import { METODOLOGIAS, type Referencia } from './metodologias';
