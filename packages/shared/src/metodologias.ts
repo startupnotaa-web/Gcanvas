@@ -88,6 +88,15 @@ const LGPD: Referencia = {
   url: 'https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm',
 };
 
+const MARCO_LEGAL: Referencia = {
+  autores: 'Brasil',
+  titulo: 'Lei Complementar nº 182/2021 — Marco Legal das Startups',
+  ano: 2021,
+  tipo: 'lei',
+  uso: 'Enquadramento de startup, investidor-anjo, instrumentos de aporte e ambiente regulatório experimental.',
+  url: 'https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp182.htm',
+};
+
 export const METODOLOGIAS: Record<string, Metodologia> = {
   ideacao: {
     metodo: 'Problema, público e solução · Value Proposition Design',
@@ -285,13 +294,14 @@ export const METODOLOGIAS: Record<string, Metodologia> = {
     metodo: 'Estrutura jurídica e societária',
     comoAplica: 'Registra forma jurídica, enquadramento tributário, sócios e localização.',
     referencias: [
+      MARCO_LEGAL,
       {
         autores: 'Brasil',
-        titulo: 'Lei Complementar nº 182/2021 — Marco Legal das Startups',
-        ano: 2021,
+        titulo: 'Lei Complementar nº 167/2019 — Inova Simples (art. 65-A da LC 123/2006)',
+        ano: 2019,
         tipo: 'lei',
-        uso: 'Enquadramento de startup, investidor-anjo e ambiente regulatório experimental.',
-        url: 'https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp182.htm',
+        uso: 'Abertura e fechamento simplificados para startups, com sede permitida em instituição de ensino, incubadora, empresa júnior ou coworking.',
+        url: 'https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp167.htm',
       },
       {
         autores: 'Brasil',
@@ -304,7 +314,7 @@ export const METODOLOGIAS: Record<string, Metodologia> = {
       SEBRAE_PN,
       DORNELAS,
     ],
-    dica: 'Para escolher o regime tributário (Simples Nacional, Lucro Presumido ou Lucro Real), consulte um contador.',
+    dica: 'Para escolher entre Inova Simples, MEI, Simples Nacional ou outro regime, consulte um contador.',
   },
   pn_produtos: {
     metodo: 'Portfólio e ciclo de vida',
@@ -491,6 +501,7 @@ export const METODOLOGIAS: Record<string, Metodologia> = {
         tipo: 'livro',
         uso: 'Indicadores de desempenho, custo de capital e criação de valor no contexto brasileiro.',
       },
+      MARCO_LEGAL,
     ],
     dica: 'Os números do plano são projeções e não substituem a contabilidade da empresa.',
   },
