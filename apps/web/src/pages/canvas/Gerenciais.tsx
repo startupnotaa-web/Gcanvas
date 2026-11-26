@@ -30,7 +30,7 @@ function Gestao({ titulo, capitulo, capituloId, projectId, children }: { titulo:
 }
 
 /**
- * Modelo de negócio, organizado pelas seis gestões do quadro gcanvas. Dentro de cada gestão ficam os
+ * Estrutura de gestão (antes "Modelo de negócio"), organizada nas seis gestões do quadro gcanvas. Dentro de cada gestão ficam os
  * blocos do Business Model Canvas que a compõem. O id do módulo continua "gerenciais" e os campos
  * antigos mantêm os nomes, para preservar o que já foi salvo.
  */
@@ -45,9 +45,9 @@ export function Gerenciais() {
     <ModuleLayout
       projectId={id!}
       moduleId="gerenciais"
-      moduleName="Modelo de negócio"
+      moduleName="Estrutura de gestão"
       framework="Seis gestões do negócio · Business Model Canvas (Osterwalder)"
-      bannerText="O modelo de negócio é organizado nas seis gestões do quadro. Aqui você responde a síntese de cada uma; os capítulos do Planejamento aprofundam cada gestão depois. As partes formam um sistema: mudar uma obriga a revisar as outras."
+      bannerText="A estrutura de gestão mostra como o negócio funciona nas seis gestões do quadro. Aqui você responde a síntese de cada uma; os capítulos do Planejamento aprofundam cada gestão depois. As partes formam um sistema: mudar uma obriga a revisar as outras."
     >
       <Gestao titulo="Gestão mercadológica" capitulo="Plano de marketing" capituloId="pn_marketing" projectId={id!}>
         <div>

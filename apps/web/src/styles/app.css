@@ -1382,7 +1382,7 @@ div.teste__itens { padding-left: 0; }
 .ponte__item dd { margin: 2px 0 0; white-space: pre-wrap; }
 .ponte__vazio, .ponte__falta { margin: var(--sp-3) 0 0; font-size: 0.9375rem; color: var(--ink-3); }
 
-/* ── Modelo de negócio: as seis gestões do quadro ── */
+/* ── Blocos de seção nos módulos do quadro (Estrutura de gestão, Indicadores-chave) ── */
 .gestao {
   border-top: 2px solid var(--ink);
   padding-top: var(--sp-3);

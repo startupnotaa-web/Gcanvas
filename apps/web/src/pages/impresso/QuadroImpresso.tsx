@@ -81,7 +81,7 @@ export function QuadroImpresso() {
         <p>
           Ordem de leitura:{' '}
           {ordem.map((s, i) => (
-            <span key={s.id}>{i > 0 && ' → '}{s.order} {s.title.replace(' de performance', '')}</span>
+            <span key={s.id}>{i > 0 && ' → '}{s.order} {s.title}</span>
           ))}
         </p>
         <p>gcanvas.app</p>

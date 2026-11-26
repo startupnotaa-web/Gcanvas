@@ -45,8 +45,8 @@ export const strips: Strip[] = [
   { id: 'ideario',   title: 'Ideário estratégico',       x: 3,   y: 165, w: 288, order: 2 },
   { id: 'avaliacao', title: 'Avaliação estratégica',     x: 304, y: 3,   w: 343, order: 3 },
   { id: 'inovacao',  title: 'Gestão da inovação',        x: 304, y: 330, w: 343, order: 4 },
-  { id: 'acoes',     title: 'Modelo de negócio',         x: 660, y: 3,   w: 337, order: 5 },
-  { id: 'kpi',       title: 'Indicadores-chave de performance', x: 3, y: 487, w: 644, order: 6 },
+  { id: 'acoes',     title: 'Estrutura de gestão',       x: 660, y: 3,   w: 337, order: 5 },
+  { id: 'kpi',       title: 'Indicadores-chave',         x: 3,   y: 487, w: 644, order: 6 },
   { id: 'descricao', title: 'Síntese do negócio',        x: 660, y: 487, w: 337, order: 7 },
 ];
 
@@ -65,7 +65,7 @@ export const boxes: Box[] = [
   { id: 'ameacas',       label: 'Ameaças',       x: 490, y: 189, w: 148, h: 118 },
   // Gestão da inovação
   { id: 'tipos', label: 'Tipos de inovação', x: 312, y: 370, w: 321, h: 94 },
-  // Modelo de negócio
+  // Estrutura de gestão
   { id: 'mercadologica',  label: 'Gestão mercadológica',  x: 672, y: 50,  w: 150, h: 125 },
   { id: 'pessoas',        label: 'Gestão de pessoas',     x: 835, y: 50,  w: 149, h: 125 },
   { id: 'producao',       label: 'Gestão da produção',    x: 672, y: 193, w: 150, h: 126 },
@@ -73,10 +73,10 @@ export const boxes: Box[] = [
   { id: 'socioambiental', label: 'Gestão socioambiental', x: 672, y: 335, w: 150, h: 126 },
   { id: 'financeira',     label: 'Gestão financeira',     x: 835, y: 335, w: 149, h: 126 },
   // Indicadores-chave
-  { id: 'investimentos', label: 'Investimentos iniciais', x: 26,  y: 541, w: 130, h: 115 },
-  { id: 'faturamento',   label: 'Faturamento mensal',     x: 182, y: 541, w: 130, h: 115, typed: 'faturamento' },
-  { id: 'prazo',         label: 'Prazo de retorno',       x: 338, y: 541, w: 130, h: 115 },
-  { id: 'equilibrio',    label: 'Ponto de equilíbrio',    x: 494, y: 541, w: 130, h: 115 },
+  { id: 'investimentos', label: 'Investimento inicial',   x: 26,  y: 541, w: 130, h: 115 },
+  { id: 'custos',        label: 'Custos e margem',        x: 182, y: 541, w: 130, h: 115 },
+  { id: 'faturamento',   label: 'Faturamento esperado',   x: 338, y: 541, w: 130, h: 115, typed: 'faturamento' },
+  { id: 'metrica',       label: 'Métrica principal',      x: 494, y: 541, w: 130, h: 115 },
   // Síntese do negócio
   { id: 'briefing', label: 'Briefing', x: 690, y: 541, w: 277, h: 115 },
 ];

@@ -48,7 +48,7 @@ O que ela escreveu nos módulos anteriores (formato modulo.campo: texto):
 ${contexto || '(quase nada preenchido ainda)'}
 
 Tarefa, em português do Brasil. Não reescreva o briefing nem proponha um texto novo: ele é da pessoa.
-- "incoerencias": até 3 frases curtas apontando onde o briefing e os módulos não combinam, ou onde os módulos não combinam entre si (ex.: o público da Ideação é diferente do cliente que paga no Modelo de negócio). Cite os dois lados. Lista vazia se não houver.
+- "incoerencias": até 3 frases curtas apontando onde o briefing e os módulos não combinam, ou onde os módulos não combinam entre si (ex.: o público da Ideação é diferente do cliente que paga na Estrutura de gestão). Cite os dois lados. Lista vazia se não houver.
 - "lacunas": até 3 frases curtas dizendo o que o briefing deixa de responder entre: para quem é, que problema resolve, como entrega valor, como ganha dinheiro e por que essa equipe. Lista vazia se não faltar nada.
 Regras: não invente números, nomes nem dados; não dê notas nem diga se o negócio é bom.`;
 }

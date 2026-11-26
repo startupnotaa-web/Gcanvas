@@ -116,7 +116,7 @@ export const trails: Trail[] = [
   },
   {
     id: 'gerenciais',
-    modulo: 'Modelo de negócio',
+    modulo: 'Estrutura de Gestão',
     steps: [
       {
         title: 'Conceito',
@@ -142,11 +142,11 @@ export const trails: Trail[] = [
   },
   {
     id: 'kpi',
-    modulo: 'KPIs',
+    modulo: 'Indicadores-chave',
     steps: [
       {
         title: 'Conceito',
-        content: 'Unit Economics é a base financeira. Métricas de vaidade (como total de downloads) não ajudam a decidir. KPIs acionáveis (Custo de Aquisição de Clientes, Lifetime Value, Margem) indicam a saúde real do negócio.',
+        content: 'No quadro, quatro números resumem o negócio: investimento inicial, custos e margem, faturamento esperado e a métrica principal. A métrica principal é acionável: muda conforme o que a equipe faz e mostra se o negócio está funcionando. Métricas de vaidade, como total de downloads, sobem sempre e não ajudam a decidir. Ponto de equilíbrio e prazo de retorno são calculados no Plano financeiro.',
       },
       {
         title: 'Caso Real',
@@ -158,7 +158,7 @@ export const trails: Trail[] = [
       },
       {
         title: 'Checklist',
-        content: '- Os custos fixos e variáveis estão separados.\n- A margem de contribuição é positiva.\n- O ponto de equilíbrio é realista e alcançável.',
+        content: '- O investimento inicial usa preços de cotação.\n- Os custos fixos e variáveis estão separados, e a margem é positiva.\n- O faturamento esperado diz de onde vêm as vendas.\n- A métrica principal é acionável e tem meta para 12 meses.',
       },
       {
         title: 'Ir além',
@@ -184,7 +184,7 @@ export const trails: Trail[] = [
       },
       {
         title: 'Checklist',
-        content: '- Os seis módulos anteriores estão preenchidos.\n- O briefing tem até cinco linhas e foi escrito por você.\n- O público do briefing é o mesmo da Ideação e do Modelo de negócio.\n- Você conferiu a coerência e decidiu o que ajustar.',
+        content: '- Os seis módulos anteriores estão preenchidos.\n- O briefing tem até cinco linhas e foi escrito por você.\n- O público do briefing é o mesmo da Ideação e da Estrutura de gestão.\n- Você conferiu a coerência e decidiu o que ajustar.',
       },
       {
         title: 'Ir além',

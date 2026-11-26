@@ -316,9 +316,9 @@ export const METODOLOGIAS: Record<string, Metodologia> = {
     ],
   },
   kpi: {
-    metodo: 'Unit economics + ponto de equilíbrio',
+    metodo: 'Métricas acionáveis e viabilidade inicial',
     comoAplica:
-      'Compara o custo de conquistar um cliente com o que ele deixa ao longo do tempo, e mostra quanto é preciso vender para cobrir os custos.',
+      'Resume o negócio em quatro números: investimento inicial, custos e margem, faturamento esperado e uma métrica principal acionável, com meta. O ponto de equilíbrio e o prazo de retorno são calculados no Plano financeiro.',
     referencias: [
       {
         autores: 'Alistair Croll e Benjamin Yoskovitz',

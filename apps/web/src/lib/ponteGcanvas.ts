@@ -57,8 +57,9 @@ export const PONTE_GCANVAS: Record<string, FonteQuadro[]> = {
     { modulo: 'gerenciais', campo: 'fontesReceita', rotulo: 'Como o dinheiro entra' },
     { modulo: 'kpi', campo: 'investimentos', rotulo: 'Investimento inicial' },
     { modulo: 'kpi', campo: 'custos', rotulo: 'Custos' },
-    { modulo: 'kpi', campo: 'faturamento', rotulo: 'Faturamento mensal esperado' },
-    { modulo: 'kpi', campo: 'lucro', rotulo: 'Margem de lucro esperada' },
+    { modulo: 'kpi', campo: 'faturamento', rotulo: 'Faturamento esperado' },
+    { modulo: 'kpi', campo: 'lucro', rotulo: 'Quanto sobra de cada venda' },
+    { modulo: 'kpi', campo: 'metricaPrincipal', rotulo: 'Métrica principal e meta' },
   ],
   pn_risco: [
     { modulo: 'swot', campo: 'fraquezas', rotulo: 'Fraquezas' },

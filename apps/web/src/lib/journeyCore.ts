@@ -37,7 +37,7 @@ export const JOURNEY: JourneyStepDef[] = [
     items: [
       canvas('swot', 'Avaliação estratégica'),
       canvas('inovacao', 'Gestão da inovação'),
-      canvas('gerenciais', 'Modelo de negócio'),
+      canvas('gerenciais', 'Estrutura de gestão'),
       canvas('kpi', 'Indicadores-chave'),
       canvas('canvas', 'Síntese do negócio'),
     ],
