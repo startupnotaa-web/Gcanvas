@@ -34,6 +34,14 @@ export function MetodoReferencias({ moduloId, metodo }: MetodoReferenciasProps) 
                 {r.autores}. <cite>{r.titulo}</cite>
                 {r.ano ? <> (<span className="num">{r.ano}</span>)</> : null}.{' '}
                 <span className="muted">{r.uso}</span>
+                {r.url && (
+                  <>
+                    {' '}
+                    <a href={r.url} target="_blank" rel="noopener noreferrer" className="metodo__link">
+                      Acesso livre<span className="sr-only"> (abre em nova aba)</span> ↗
+                    </a>
+                  </>
+                )}
               </span>
             </li>
           ))}

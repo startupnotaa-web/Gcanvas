@@ -637,6 +637,7 @@
 .metodo__lista li { display: grid; grid-template-columns: 4.5em 1fr; gap: var(--sp-2); }
 .metodo__tipo { color: var(--ink-3); font-size: .85em; text-transform: uppercase; letter-spacing: .04em; padding-top: .1em; }
 .metodo__lista cite { font-style: italic; color: var(--ink); }
+.metodo__link { white-space: nowrap; color: var(--ink); text-underline-offset: 2px; }
 .metodo__dica { margin: var(--sp-3) 0 0; color: var(--ink-2); }
 .module__fields { margin-top: var(--sp-8); }
 .module__foot {

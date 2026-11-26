@@ -5,8 +5,9 @@
  * etapa da trilha ("Metodologia e referências") é montada a partir daqui. A plataforma não
  * alega método próprio: cada módulo aplica um método conhecido e diz de onde ele vem.
  *
- * Só entram obras que existem e que o módulo de fato aplica. Títulos em português quando há
- * edição brasileira conhecida; o ano é o da edição original.
+ * Só entram obras que existem e que o módulo de fato aplica. Títulos em português quando a
+ * edição brasileira foi conferida; o ano é o da edição original. O link só aparece quando a obra
+ * é de acesso livre em fonte oficial (Planalto, órgãos públicos, ONU, OCDE, o próprio autor).
  */
 
 export type TipoReferencia = 'livro' | 'artigo' | 'norma' | 'lei' | 'guia';
@@ -18,6 +19,8 @@ export interface Referencia {
   tipo: TipoReferencia;
   /** O que o módulo usa dessa obra, em uma frase. */
   uso: string;
+  /** Só para obras de acesso livre e oficial (leis, guias públicos, artigos abertos). */
+  url?: string;
 }
 
 export interface Metodologia {
@@ -62,7 +65,7 @@ const KOTLER_KELLER: Referencia = {
 };
 
 const SEBRAE_PN: Referencia = {
-  autores: 'SEBRAE',
+  autores: 'Cláudio Afrânio Rosa (SEBRAE)',
   titulo: 'Como elaborar um plano de negócio',
   ano: 2013,
   tipo: 'guia',
@@ -82,6 +85,7 @@ const LGPD: Referencia = {
   ano: 2018,
   tipo: 'lei',
   uso: 'Bases legais, direitos dos titulares e segurança dos dados pessoais.',
+  url: 'https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm',
 };
 
 export const METODOLOGIAS: Record<string, Metodologia> = {
@@ -92,14 +96,14 @@ export const METODOLOGIAS: Record<string, Metodologia> = {
     referencias: [
       {
         autores: 'Alexander Osterwalder, Yves Pigneur, Greg Bernarda e Alan Smith',
-        titulo: 'Value Proposition Design: como construir propostas de valor inovadoras',
+        titulo: 'Value Proposition Design',
         ano: 2014,
         tipo: 'livro',
         uso: 'Tarefas, dores e ganhos do cliente, e o encaixe com a oferta de valor.',
       },
       {
         autores: 'Clayton M. Christensen, Taddy Hall, Karen Dillon e David S. Duncan',
-        titulo: 'Muito além da sorte: processos inovadores para entender o que os clientes querem',
+        titulo: 'Muito além da sorte',
         ano: 2016,
         tipo: 'livro',
         uso: 'Teoria dos "trabalhos a serem feitos" (jobs to be done) para descrever o problema.',
@@ -157,10 +161,25 @@ export const METODOLOGIAS: Record<string, Metodologia> = {
     referencias: [
       {
         autores: 'OCDE e Eurostat',
-        titulo: 'Manual de Oslo, 4ª edição',
+        titulo: 'Manual de Oslo, 4ª edição (tradução da FINEP)',
         ano: 2018,
         tipo: 'guia',
         uso: 'Definição e tipos de inovação usados por governos e agências de fomento.',
+        url: 'https://www.gov.br/mcti/pt-br/acompanhe-o-mcti/indicadores/paginas/referencias/manuais-de-referencia/arquivos/ocde_manualoslo4_2018_pt.pdf',
+      },
+      {
+        autores: 'Brasil',
+        titulo: 'Lei nº 10.973/2004 — Lei de Inovação',
+        ano: 2004,
+        tipo: 'lei',
+        uso: 'Parcerias entre empresas e instituições de ciência e tecnologia (ICTs), como universidades e incubadoras.',
+        url: 'https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2004/lei/l10.973.htm',
+      },
+      {
+        autores: 'Joe Tidd e John Bessant',
+        titulo: 'Gestão da inovação',
+        tipo: 'livro',
+        uso: 'Inovação como processo gerenciável: buscar, selecionar, implementar e capturar valor.',
       },
       {
         autores: 'Mehrdad Baghai, Stephen Coley e David White',
@@ -185,7 +204,7 @@ export const METODOLOGIAS: Record<string, Metodologia> = {
       OSTERWALDER_BMG,
       {
         autores: 'Ash Maurya',
-        titulo: 'Comece sua startup enxuta (Running Lean)',
+        titulo: 'Comece sua startup enxuta',
         ano: 2012,
         tipo: 'livro',
         uso: 'Tratar cada bloco como hipótese a validar.',
@@ -199,10 +218,23 @@ export const METODOLOGIAS: Record<string, Metodologia> = {
     referencias: [
       {
         autores: 'Alistair Croll e Benjamin Yoskovitz',
-        titulo: 'Lean Analytics: use dados para construir uma startup melhor e mais rápido',
+        titulo: 'Lean Analytics',
         ano: 2013,
         tipo: 'livro',
         uso: 'Qual métrica importa em cada estágio e tipo de negócio.',
+      },
+      {
+        autores: 'Sunil Gupta e Donald R. Lehmann',
+        titulo: 'Managing Customers as Investments',
+        ano: 2005,
+        tipo: 'livro',
+        uso: 'Valor do cliente ao longo do tempo (LTV) comparado ao custo de conquistá-lo.',
+      },
+      {
+        autores: 'Charles T. Horngren, Srikant M. Datar e Madhav V. Rajan',
+        titulo: 'Contabilidade de custos: uma abordagem gerencial',
+        tipo: 'livro',
+        uso: 'Margem de contribuição e ponto de equilíbrio.',
       },
       RIES,
     ],
@@ -220,7 +252,7 @@ export const METODOLOGIAS: Record<string, Metodologia> = {
     referencias: [
       {
         autores: 'David J. Bland e Alexander Osterwalder',
-        titulo: 'Testing Business Ideas',
+        titulo: 'Testing Business Ideas: testando ideias de negócios',
         ano: 2019,
         tipo: 'livro',
         uso: 'Hipóteses de desejabilidade, viabilidade e praticabilidade, e a escolha do experimento.',
@@ -235,11 +267,10 @@ export const METODOLOGIAS: Record<string, Metodologia> = {
       'Dimensiona o mercado de cima para baixo e de baixo para cima, e registra entrevistas sem dados pessoais dos entrevistados.',
     referencias: [
       {
-        autores: 'Rob Fitzpatrick',
-        titulo: 'The Mom Test',
-        ano: 2013,
+        autores: 'Naresh K. Malhotra',
+        titulo: 'Pesquisa de marketing: uma orientação aplicada',
         tipo: 'livro',
-        uso: 'Perguntas sobre o passado e o comportamento real, não sobre opiniões e intenções.',
+        uso: 'Planejamento da pesquisa, amostra, roteiro de entrevista e análise dos dados.',
       },
       BLANK_DORF,
       KOTLER_KELLER,
@@ -260,15 +291,18 @@ export const METODOLOGIAS: Record<string, Metodologia> = {
         ano: 2021,
         tipo: 'lei',
         uso: 'Enquadramento de startup, investidor-anjo e ambiente regulatório experimental.',
+        url: 'https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp182.htm',
       },
       {
-        autores: 'Felipe Matos',
-        titulo: '10 mil startups',
-        ano: 2017,
-        tipo: 'livro',
-        uso: 'Formalização e primeiros passos de uma startup no Brasil.',
+        autores: 'Brasil',
+        titulo: 'Lei Complementar nº 123/2006 — Estatuto da Microempresa e da Empresa de Pequeno Porte',
+        ano: 2006,
+        tipo: 'lei',
+        uso: 'Porte da empresa, MEI e regime do Simples Nacional.',
+        url: 'https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm',
       },
       SEBRAE_PN,
+      DORNELAS,
     ],
     dica: 'Para escolher o regime tributário (Simples Nacional, Lucro Presumido ou Lucro Real), consulte um contador.',
   },
@@ -291,6 +325,15 @@ export const METODOLOGIAS: Record<string, Metodologia> = {
         ano: 1996,
         tipo: 'lei',
         uso: 'Patentes, desenhos industriais e marcas registrados no INPI.',
+        url: 'https://www.planalto.gov.br/ccivil_03/leis/l9279.htm',
+      },
+      {
+        autores: 'Brasil',
+        titulo: 'Lei nº 9.609/1998 — Lei do Software',
+        ano: 1998,
+        tipo: 'lei',
+        uso: 'Proteção do programa de computador por direito autoral e registro opcional no INPI.',
+        url: 'https://www.planalto.gov.br/ccivil_03/leis/l9609.htm',
       },
     ],
   },
@@ -311,6 +354,7 @@ export const METODOLOGIAS: Record<string, Metodologia> = {
         ano: 2007,
         tipo: 'artigo',
         uso: 'As cinco etapas do funil.',
+        url: 'https://www.slideshare.net/slideshow/startup-metrics-for-pirates-presentation/629833',
       },
       {
         autores: 'Gabriel Weinberg e Justin Mares',
@@ -325,13 +369,6 @@ export const METODOLOGIAS: Record<string, Metodologia> = {
         ano: 2016,
         tipo: 'livro',
         uso: 'O caminho do cliente e o papel da recomendação.',
-      },
-      {
-        autores: 'Daniel Rowles',
-        titulo: 'Digital Branding',
-        ano: 2014,
-        tipo: 'livro',
-        uso: 'Marca construída pela experiência nos canais digitais.',
       },
     ],
   },
@@ -388,6 +425,14 @@ export const METODOLOGIAS: Record<string, Metodologia> = {
     referencias: [
       LGPD,
       {
+        autores: 'ANPD e CERT.br',
+        titulo: 'Guia orientativo: segurança da informação para agentes de tratamento de pequeno porte',
+        ano: 2021,
+        tipo: 'guia',
+        uso: 'Medidas administrativas e técnicas de segurança ao alcance de startups e pequenas empresas.',
+        url: 'https://www.gov.br/anpd/pt-br/documentos-e-publicacoes/guia-vf.pdf',
+      },
+      {
         autores: 'ABNT',
         titulo: 'NBR ISO/IEC 27001 — Sistemas de gestão da segurança da informação',
         tipo: 'norma',
@@ -398,6 +443,7 @@ export const METODOLOGIAS: Record<string, Metodologia> = {
         titulo: 'OWASP Top 10',
         tipo: 'guia',
         uso: 'As falhas de segurança mais comuns em aplicações web.',
+        url: 'https://owasp.org/Top10/',
       },
     ],
   },
@@ -411,10 +457,11 @@ export const METODOLOGIAS: Record<string, Metodologia> = {
         ano: 2015,
         tipo: 'guia',
         uso: 'Os 17 Objetivos de Desenvolvimento Sustentável.',
+        url: 'https://brasil.un.org/sites/default/files/2020-09/agenda2030-pt-br.pdf',
       },
       {
         autores: 'John Elkington',
-        titulo: 'Canibais com garfo e faca',
+        titulo: 'Cannibals with Forks: the triple bottom line of 21st century business',
         ano: 1997,
         tipo: 'livro',
         uso: 'O tripé da sustentabilidade: econômico, social e ambiental.',
@@ -439,11 +486,10 @@ export const METODOLOGIAS: Record<string, Metodologia> = {
         uso: 'Métodos de valuation e taxas de desconto.',
       },
       {
-        autores: 'João Kepler',
-        titulo: 'Smart Money',
-        ano: 2018,
+        autores: 'Alexandre Assaf Neto',
+        titulo: 'Finanças corporativas e valor',
         tipo: 'livro',
-        uso: 'O que o investidor-anjo observa nos números de uma startup.',
+        uso: 'Indicadores de desempenho, custo de capital e criação de valor no contexto brasileiro.',
       },
     ],
     dica: 'Os números do plano são projeções e não substituem a contabilidade da empresa.',
@@ -475,17 +521,18 @@ export const METODOLOGIAS: Record<string, Metodologia> = {
     referencias: [
       {
         autores: 'Sean Ellis e Morgan Brown',
-        titulo: 'Hacking Growth: a estratégia de marketing inovadora das empresas de crescimento mais rápido',
+        titulo: 'Hacking Growth',
         ano: 2017,
         tipo: 'livro',
         uso: 'A pergunta "quão decepcionado você ficaria" e o limiar de 40%.',
       },
       {
-        autores: 'Rahul Vohra',
-        titulo: 'How Superhuman Built an Engine to Find Product/Market Fit (First Round Review)',
-        ano: 2018,
+        autores: 'Marc Andreessen',
+        titulo: 'The only thing that matters (The Pmarca Guide to Startups, parte 4)',
+        ano: 2007,
         tipo: 'artigo',
-        uso: 'Como usar a pesquisa de Ellis por segmento para melhorar o ajuste.',
+        uso: 'O texto que popularizou a expressão "ajuste produto-mercado".',
+        url: 'https://pmarchive.com/guide_to_startups_part4.html',
       },
       {
         autores: 'Frederick F. Reichheld',
@@ -516,7 +563,7 @@ export const METODOLOGIAS: Record<string, Metodologia> = {
       },
       {
         autores: 'Guy Kawasaki',
-        titulo: 'A arte do começo',
+        titulo: 'A arte do começo (edição revista: A arte do começo 2.0)',
         ano: 2004,
         tipo: 'livro',
         uso: 'A regra 10/20/30: dez slides, vinte minutos, fonte de trinta pontos.',
@@ -552,7 +599,9 @@ export function textoReferenciasTrilha(m: Metodologia): string {
     `Método: ${m.metodo}.`,
     m.comoAplica,
     '',
-    ...m.referencias.map((r) => `- ${rotuloTipo(r.tipo)}: ${formatarReferencia(r)} ${r.uso}`),
+    ...m.referencias.map(
+      (r) => `- ${rotuloTipo(r.tipo)}: ${formatarReferencia(r)} ${r.uso}${r.url ? ` Acesso livre: ${r.url}` : ''}`,
+    ),
   ];
   if (m.dica) linhas.push('', `Dica: ${m.dica}`);
   return linhas.join('\n');

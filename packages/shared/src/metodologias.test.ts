@@ -17,6 +17,7 @@ test('todo módulo tem método, explicação e ao menos duas referências comple
     for (const r of m.referencias) {
       assert.ok(r.autores.trim() && r.titulo.trim() && r.uso.trim(), `${id}: ${r.titulo}`);
       if (r.ano) assert.ok(r.ano > 1900 && r.ano <= 2026, `${id}: ano ${r.ano}`);
+      if (r.url) assert.match(r.url, /^https:\/\//, `${id}: ${r.titulo}`);
     }
   }
 });
