@@ -13,7 +13,10 @@ const Termos = named(() => import('./pages/legal/Legal'), 'Termos');
 const Privacidade = named(() => import('./pages/legal/Legal'), 'Privacidade');
 const ProtectedRoute = named(() => import('./components/ProtectedRoute'), 'ProtectedRoute');
 const LandingV2 = import.meta.env.DEV
-  ? named(() => import('./pages/landing/LandingV2'), 'LandingV2')
+  ? named(() => import('./pages/landing/v2/LandingV2'), 'LandingV2')
+  : null;
+const LandingV3 = import.meta.env.DEV
+  ? named(() => import('./pages/landing/v3/LandingV3'), 'LandingV3')
   : null;
 const Layout = named(() => import('./components/Layout'), 'Layout');
 const NotFound = named(() => import('./components/NotFound'), 'NotFound');
@@ -55,6 +58,7 @@ function App() {
       <Routes>
         <Route path="/" element={<Landing />} />
         {LandingV2 && <Route path="/landing-v2" element={<LandingV2 />} />}
+        {LandingV3 && <Route path="/landing-v3" element={<LandingV3 />} />}
         <Route path="/termos" element={<Termos />} />
         <Route path="/privacidade" element={<Privacidade />} />
         <Route path="/login" element={<Login />} />

@@ -12,8 +12,8 @@ export function Hero() {
             Da ideia ao <span className="gl-grad">pitch</span>.
           </h1>
           <p className="gl-lead">
-            Modele sua startup passo a passo, teste suas suposições com clientes de verdade e chegue ao
-            investidor com evidências, não só com slides.
+            Estruture seu projeto, teste suas hipóteses e prepare seu pitch. Ao longo da jornada,
+            o Mentor IA faz perguntas para ajudar você a aprofundar suas decisões.
           </p>
           <div className="gl-actions">
             <Link className="gl-btn gl-btn--primary" to={routes.registro()}>

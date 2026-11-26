@@ -10,7 +10,7 @@ export function Institutions() {
     <section className="gl-section" id="instituicoes" aria-labelledby="inst-title">
       <div className="gl-container">
         <p className="gl-label">Modo Incubação</p>
-        <h2 id="inst-title" className="gl-h2">Acompanhe a turma inteira sem planilhas paralelas.</h2>
+        <h2 id="inst-title" className="gl-h2">Veja como acompanhar os projetos de uma turma.</h2>
         <p className="gl-lede">
           Organiza a turma pelos cinco eixos do modelo CERNE, com fases, entregáveis por etapa e acompanhamento
           contínuo. As notas são dos mentores; a plataforma mostra a evidência por trás de cada uma. Hoje o

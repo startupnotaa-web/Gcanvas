@@ -1,0 +1,59 @@
+#integrations, #customers, #pricing, [aria-label="Trusted by"],
+a[href="#integrations"], a[href="#customers"], a[href="#pricing"],
+a[href*="genai.example.com"], a[href^="https://github.com/genai"],
+a[href^="https://x.com/genai"], a[href^="https://linkedin.com/company/genai"] {
+  display: none !important;
+}
+
+.gcanvas-header-logo {
+  display: block;
+  width: 8rem;
+  height: auto;
+}
+
+/* O PNG tem margens transparentes. A caixa é maior para que as letras
+   passem um pouco das laterais da tela do notebook. */
+#stage [style*="--word-sink"] {
+  width: calc(var(--lid-w, 0px) * 1.65);
+  aspect-ratio: 3 / 1;
+  /* A prévia busca este PNG direto na pasta logo da raiz. */
+  background: url('/logo/logcan2.png') center / contain no-repeat;
+  color: transparent;
+  /* Soma um deslocamento vertical ao movimento original da cena. */
+  translate: 0 calc(var(--lid-w, 0px) * .14);
+  mask-image: linear-gradient(to bottom, transparent 12%, rgb(0 0 0 / 45%) 35%, #000 68%);
+}
+
+/* Mantém o título legível em telas estreitas e em duas linhas no desktop. */
+#hero-title {
+  max-width: min(100%, 17.5em);
+  font-size: clamp(2rem, 5vw, 3rem);
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+#hero-title + p {
+  max-width: 31rem;
+  margin-top: clamp(1rem, 2vw, 1.75rem);
+  text-wrap: balance;
+}
+
+#hero-title + p + a {
+  min-height: 3rem;
+  margin-top: clamp(1.5rem, 3vw, 2.75rem);
+  justify-content: center;
+  padding-inline: 1.5rem;
+  border: 1px solid transparent;
+  background-color: #fff;
+  color: #111;
+}
+
+#hero-title + p + a:hover {
+  background-color: #eaf8f3;
+}
+
+@media (min-width: 64rem) {
+  #hero-title {
+    font-size: clamp(3rem, 3.7vw, 5.5rem);
+  }
+}
