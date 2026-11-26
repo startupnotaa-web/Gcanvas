@@ -180,7 +180,7 @@ export const QUESTOES: Questao[] = [
 
   // ---------------- Avaliação estratégica (FOFA) ----------------
   U('swot-1', 'swot',
-    'A Safra Atenta criou um aplicativo para identificar pragas em laranjais que funciona sem internet. A equipe tem uma engenheira agrônoma com dez anos de experiência de campo. As cooperativas da região buscam tecnologias para reduzir perdas, e o celular de baixo custo se popularizou entre pequenos produtores. A startup, porém, tem pouco capital, e um concorrente nacional oferece monitoramento por drones.',
+    'A Vigia do Pomar criou um aplicativo para identificar pragas em laranjais que funciona sem internet. A equipe tem uma engenheira agrônoma com dez anos de experiência de campo. As cooperativas da região buscam tecnologias para reduzir perdas, e o celular de baixo custo se popularizou entre pequenos produtores. A startup, porém, tem pouco capital, e um concorrente nacional oferece monitoramento por drones.',
     'Segundo a matriz TOWS de Weihrich, uma estratégia que una a experiência da agrônoma e o aplicativo offline à demanda das cooperativas é do tipo',
     [
       'forças × oportunidades (maxi-maxi): usa pontos fortes internos para aproveitar oportunidades externas.',
@@ -553,7 +553,7 @@ export const QUESTOES: Questao[] = [
       '"Somos uma empresa inovadora e disruptiva."',
       '"Desde pequeno, o fundador sonhava em empreender."',
       '"Este documento apresenta o plano de negócio da empresa."',
-      '"A Safra Atenta reduz a perda de colheita de pequenos produtores de laranja com alertas de pragas que funcionam sem internet; 40 produtores já usam o piloto."',
+      '"A Vigia do Pomar reduz a perda de colheita de pequenos produtores de laranja com alertas de pragas que funcionam sem internet; 40 produtores já usam o piloto."',
       '"O agronegócio é muito importante para o Brasil."',
     ], 'D',
     'A frase D diz o que a empresa faz, para quem, com qual diferencial e com qual evidência. As outras são genéricas e não informam nada sobre o negócio.',

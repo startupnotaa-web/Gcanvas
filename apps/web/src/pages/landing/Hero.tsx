@@ -43,7 +43,7 @@ export function Hero() {
               Dois técnicos citaram perda por praga sem você perguntar. Quanto a cooperativa perdeu na última safra?
             </p>
           </div>
-          <figcaption className="gl-hero__caption">Exemplo ilustrativo do Quadro de Hipóteses, com a startup fictícia Safra Atenta.</figcaption>
+          <figcaption className="gl-hero__caption">Exemplo ilustrativo do Quadro de Hipóteses, com a startup fictícia Vigia do Pomar.</figcaption>
         </figure>
       </div>
     </section>

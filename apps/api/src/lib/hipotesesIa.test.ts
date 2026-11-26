@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { promptResumirEvidencias, promptRoteiro, promptSugerirHipoteses } from './hipotesesIa';
 
 test('sugestões não repetem as hipóteses existentes e proíbem inventar dados', () => {
-  const p = promptSugerirHipoteses('Safra Atenta', '- ideacao.problema: pragas', ['Pragas são percebidas tarde']);
+  const p = promptSugerirHipoteses('Vigia do Pomar', '- ideacao.problema: pragas', ['Pragas são percebidas tarde']);
   assert.match(p, /Pragas são percebidas tarde/);
   assert.match(p, /Não invente/);
 });

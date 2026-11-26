@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { promptEstrategiasFofa, promptRiscos, promptSintese, promptSumario } from './metodoIa';
 
 test('estratégias da FOFA: usa os cruzamentos e não mexe nas notas', () => {
-  const p = promptEstrategiasFofa('Safra Atenta', [
+  const p = promptEstrategiasFofa('Vigia do Pomar', [
     { quadrante: 'QI', interno: 'Agrônoma na equipe', externo: 'Cooperativas buscam tecnologia', nota: 3 },
     { quadrante: 'QIV', interno: 'Sem capital', externo: 'Concorrente com drone', nota: 2 },
   ]);
