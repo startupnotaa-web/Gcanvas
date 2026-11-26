@@ -1,0 +1,54 @@
+/* Folha do quadro gcanvas para imprimir: só tinta preta e cinzas, sem cor de etapa. */
+@page { size: A4 landscape; margin: 9mm; }
+
+.qi {
+  --k: 1;
+  --qi-tinta: #141414;
+  --qi-cinza: #6b6b6b;
+  --qi-linha: #9a9a9a;
+  box-sizing: border-box;
+  /* Largura na proporção do quadro (1000 × 700), para cabeçalho, quadro e rodapé alinharem. */
+  width: 238mm;
+  height: 192mm;
+  margin: 0 auto;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 3mm;
+  font-family: var(--font-sans, 'IBM Plex Sans', system-ui, sans-serif);
+  color: var(--qi-tinta);
+  background: #fff;
+}
+html[data-folha='a3'] .qi { --k: 1.4; width: 346mm; height: 279mm; }
+.qi * { box-sizing: border-box; }
+
+.qi__head { display: flex; justify-content: space-between; align-items: flex-end; gap: 8mm; }
+.qi__marca { margin: 0; font-family: var(--font-display, 'Syne', sans-serif); font-weight: 700; font-size: calc(11pt * var(--k)); }
+.qi__titulo { margin: 0; font-family: var(--font-display, 'Syne', sans-serif); font-size: calc(18pt * var(--k)); line-height: 1.1; }
+.qi__sub { margin: 1mm 0 0; font-size: calc(8.5pt * var(--k)); color: var(--qi-cinza); }
+.qi__campos { display: grid; grid-template-columns: calc(58mm * var(--k)) calc(44mm * var(--k)) calc(24mm * var(--k)); gap: 4mm; margin: 0; }
+.qi__campos div { display: flex; align-items: flex-end; gap: 2mm; }
+.qi__campos dt { font-size: calc(8.5pt * var(--k)); font-weight: 600; }
+.qi__campos dd { flex: 1; margin: 0; border-bottom: 1px solid var(--qi-tinta); height: calc(6mm * var(--k)); }
+
+.qi__quadro { width: 100%; height: 100%; display: block; }
+.qi__moldura { fill: none; stroke: var(--qi-linha); stroke-width: 1; stroke-dasharray: 4 3; }
+.qi__faixa { fill: var(--qi-tinta); }
+.qi__num-caixa { fill: none; stroke: #fff; stroke-width: 1.2; }
+.qi__num { fill: #fff; font: 600 13px var(--font-mono, 'IBM Plex Mono', monospace); }
+.qi__faixa-texto { fill: #fff; font: 600 15px var(--font-sans, 'IBM Plex Sans', sans-serif); }
+.qi__caixa { fill: #fff; stroke: var(--qi-tinta); stroke-width: 1; }
+.qi__rotulo { fill: var(--qi-tinta); font: 500 12px var(--font-sans, 'IBM Plex Sans', sans-serif); }
+.qi__cruz { stroke: var(--qi-linha); stroke-width: 1; stroke-dasharray: 3 4; }
+
+.qi__pe { display: flex; justify-content: space-between; gap: 6mm; font-size: calc(7.5pt * var(--k)); color: var(--qi-cinza); }
+.qi__pe p { margin: 0; }
+
+@media screen {
+  body:has(.qi) { background: #e9e9e6; }
+  .qi { margin: 10mm auto; padding: 9mm 29mm; width: 297mm; height: 210mm; box-shadow: 0 1px 6px rgba(0, 0, 0, 0.15); }
+  html[data-folha='a3'] .qi { padding: 9mm 37mm; width: 420mm; height: 297mm; }
+}
+@media print {
+  html, body { background: #fff !important; }
+  .qi { margin: 0 auto; }
+}
