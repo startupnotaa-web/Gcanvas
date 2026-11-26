@@ -229,6 +229,7 @@ export const METODOLOGIAS: Record<string, Metodologia> = {
         tipo: 'livro',
         uso: 'Recursos valiosos, raros e difíceis de imitar (VRIO): quando uma força é de fato vantagem.',
       },
+      { ...KIM_MAUBORGNE, complementar: true },
     ],
   },
   inovacao: {
@@ -258,7 +259,7 @@ export const METODOLOGIAS: Record<string, Metodologia> = {
         titulo: 'Teoria do desenvolvimento econômico',
         ano: 1911,
         tipo: 'livro',
-        uso: 'A inovação como motor da economia e a "destruição criadora".',
+        uso: 'A inovação como motor do desenvolvimento: novas combinações de produtos, métodos, mercados e formas de organização.',
         complementar: true,
       },
       {
@@ -734,7 +735,14 @@ export const METODOLOGIAS: Record<string, Metodologia> = {
         uso: 'Fluxo de caixa, orçamento de capital e análise de demonstrativos.',
         complementar: true,
       },
-      { ...MARCO_LEGAL, complementar: true },
+      {
+        autores: 'Charles T. Horngren, Srikant M. Datar e Madhav V. Rajan',
+        titulo: 'Contabilidade de custos: uma abordagem gerencial',
+        tipo: 'livro',
+        uso: 'Margem de contribuição e ponto de equilíbrio.',
+        complementar: true,
+      },
+            { ...MARCO_LEGAL, complementar: true },
     ],
     dica: 'Os números do plano são projeções e não substituem a contabilidade da empresa.',
   },

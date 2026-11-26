@@ -24,3 +24,4 @@ export * from './estagio';
 export * from './incubacao';
 export * from './fofa';
 export * from './metodologias';
+export * from './questoes';
