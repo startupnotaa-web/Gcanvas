@@ -18,11 +18,11 @@ export const PONTE_GCANVAS: Record<string, FonteQuadro[]> = {
   ],
   pn_produtos: [
     { modulo: 'ideacao', campo: 'solucoes', rotulo: 'Como você pretende resolver' },
-    { modulo: 'ideacao', campo: 'oferta', rotulo: 'Dor que alivia ou ganho que cria' },
+    { modulo: 'ideacao', campo: 'ofertaValor', rotulo: 'Dor que alivia ou ganho que cria' },
     { modulo: 'inovacao', campo: 'tiposInovacao', rotulo: 'Tipo de inovação' },
   ],
   pn_mercado: [
-    { modulo: 'ideacao', campo: 'publico', rotulo: 'Quem sente o problema' },
+    { modulo: 'ideacao', campo: 'publicoAlvo', rotulo: 'Quem sente o problema' },
     { modulo: 'gerenciais', campo: 'segmentacao', rotulo: 'Quem é o cliente' },
     { modulo: 'ideacao', campo: 'cenarios', rotulo: 'O que mudou no mundo' },
     { modulo: 'swot', campo: 'oportunidades', rotulo: 'Oportunidades' },
@@ -43,11 +43,13 @@ export const PONTE_GCANVAS: Record<string, FonteQuadro[]> = {
     { modulo: 'ideario', campo: 'valores', rotulo: 'Princípios' },
   ],
   pn_tecnologia: [
+    { modulo: 'gerenciais', campo: 'gestaoTecnologia', rotulo: 'Gestão da tecnologia' },
     { modulo: 'inovacao', campo: 'tiposInovacao', rotulo: 'Tipo de inovação' },
     { modulo: 'gerenciais', campo: 'recursosChave', rotulo: 'Do que não pode abrir mão' },
     { modulo: 'inovacao', campo: 'horizonte3', rotulo: 'Aposta de longo prazo' },
   ],
   pn_socioamb: [
+    { modulo: 'gerenciais', campo: 'gestaoSocioambiental', rotulo: 'Gestão socioambiental' },
     { modulo: 'ideario', campo: 'missao', rotulo: 'Por que o projeto existe' },
     { modulo: 'ideario', campo: 'valores', rotulo: 'Princípios' },
   ],

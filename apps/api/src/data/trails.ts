@@ -120,7 +120,7 @@ export const trails: Trail[] = [
     steps: [
       {
         title: 'Conceito',
-        content: 'O Business Model Canvas (BMC) descreve como a empresa cria, entrega e captura valor. Os 9 blocos formam um sistema interdependente: mudar o segmento de cliente exige mudar os canais e o relacionamento.',
+        content: 'No gcanvas, o modelo de negócio é organizado em seis gestões: mercadológica, da produção, de pessoas, da tecnologia, socioambiental e financeira. Dentro delas ficam os blocos do Business Model Canvas (BMC), que descreve como a empresa cria, entrega e captura valor. Aqui você escreve a síntese de cada gestão; os capítulos do Planejamento aprofundam cada uma. As partes formam um sistema: mudar o cliente exige revisar canais, relacionamento e receitas.',
       },
       {
         title: 'Caso Real',
@@ -132,7 +132,7 @@ export const trails: Trail[] = [
       },
       {
         title: 'Checklist',
-        content: '- Os blocos estão coerentes entre si (ex: canais de luxo para segmento de alta renda).\n- A estrutura de custos reflete as atividades e recursos chave.\n- O modelo demonstra viabilidade.',
+        content: '- As seis gestões têm pelo menos uma resposta.\n- As respostas são coerentes entre si (ex.: canais de luxo para um cliente de alta renda).\n- A gestão socioambiental cita também o impacto negativo.\n- Você sabe qual capítulo do Planejamento aprofunda cada gestão.',
       },
       {
         title: 'Ir além',

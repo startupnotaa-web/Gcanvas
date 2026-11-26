@@ -1381,3 +1381,19 @@ div.teste__itens { padding-left: 0; }
 .ponte__item dt { font-size: 0.875rem; color: var(--ink-3); }
 .ponte__item dd { margin: 2px 0 0; white-space: pre-wrap; }
 .ponte__vazio, .ponte__falta { margin: var(--sp-3) 0 0; font-size: 0.9375rem; color: var(--ink-3); }
+
+/* ── Modelo de negócio: as seis gestões do quadro ── */
+.gestao {
+  border-top: 2px solid var(--ink);
+  padding-top: var(--sp-3);
+  margin-bottom: var(--sp-6, 2.5rem);
+}
+.gestao__head { margin-bottom: var(--sp-3); }
+.gestao__head h2 { margin: 0; font-size: 1.25rem; }
+.gestao__cap { margin: 4px 0 0; font-size: 0.875rem; color: var(--ink-3); }
+.gestao__campos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: var(--sp-4);
+  align-items: start;
+}

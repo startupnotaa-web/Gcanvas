@@ -302,8 +302,8 @@ export const METODOLOGIAS: Record<string, Metodologia> = {
     ],
   },
   gerenciais: {
-    metodo: 'Business Model Canvas (Osterwalder)',
-    comoAplica: 'Descreve em nove blocos como o negócio cria, entrega e captura valor.',
+    metodo: 'Seis gestões do negócio com os blocos do Business Model Canvas (Osterwalder)',
+    comoAplica: 'Organiza o modelo de negócio em seis gestões (mercadológica, da produção, de pessoas, da tecnologia, socioambiental e financeira). Dentro delas ficam os blocos do Business Model Canvas, que descrevem como o negócio cria, entrega e captura valor. Cada gestão é aprofundada num capítulo do Planejamento.',
     referencias: [
       OSTERWALDER_BMG,
       {
