@@ -14,6 +14,7 @@ import { Notice } from '../../components/Notice';
 import { HexLoader } from '../../components/HexLoader';
 import { useToast } from '../../components/Toast';
 import { useProjectStore } from '../../store/useProjectStore';
+import { MetodoReferencias } from '../../components/MetodoReferencias';
 
 const EMPTY: Record<string, any> = {};
 const hoje = () => new Date().toISOString().slice(0, 10);
@@ -81,6 +82,7 @@ export function QuadroHipoteses() {
     <PageLayout
       title="Quadro de Hipóteses"
       lede="O que você supõe sobre o negócio, como vai testar e o que descobriu. Quem decide se uma hipótese foi validada é você, com base nas evidências."
+      meta={<MetodoReferencias moduloId="hipoteses" />}
       actions={
         <>
           <Button onClick={sugerir} disabled={sugerindo}>

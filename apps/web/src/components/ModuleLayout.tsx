@@ -7,6 +7,7 @@ import { HexLoader } from './HexLoader';
 import { ProgressBar } from './ProgressHex';
 import { ModuleNav } from './ModuleNav';
 import { TrailPanel } from './TrailPanel';
+import { MetodoReferencias } from './MetodoReferencias';
 import { CommentsDrawer } from './CommentsDrawer';
 import { AprofundarPanel } from './AprofundarPanel';
 import { ModuleFocusContext, type FieldInfo, type FocusedField, type ModuleFocusActions } from './moduleFocus';
@@ -207,10 +208,10 @@ export function ModuleLayout({
               </p>
               <ProgressBar value={pct} label={`${name}: ${pct}% preenchido`} />
             </div>
-            <p className="module__intro">
-              {bannerText}
-              <span className="module__framework">Método: {framework}</span>
-            </p>
+            <div className="module__intro">
+              <p>{bannerText}</p>
+              <MetodoReferencias moduloId={moduleId} metodo={framework} />
+            </div>
             {onSocraticGlobal && (
               <div className="module__tools">
                 <Button onClick={onSocraticGlobal}>

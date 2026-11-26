@@ -23,3 +23,4 @@ export * from './mercado';
 export * from './estagio';
 export * from './incubacao';
 export * from './fofa';
+export * from './metodologias';

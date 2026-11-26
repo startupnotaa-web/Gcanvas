@@ -619,7 +619,25 @@
 .module__progress { display: flex; align-items: center; gap: var(--sp-4); max-width: var(--app-measure); }
 .module__progress .progress { flex: 1; }
 .module__intro { max-width: var(--app-measure); color: var(--ink-2); padding-left: var(--sp-4); border-left: 3px solid var(--rule-strong); }
-.module__framework { display: block; margin-top: var(--sp-1); font-size: var(--app-fs-small); color: var(--ink-3); }
+.module__intro > p { margin: 0; }
+
+/* Metodologia e referências do módulo (MetodoReferencias.tsx) */
+.metodo { margin-top: var(--sp-2); font-size: var(--app-fs-small); color: var(--ink-2); max-width: var(--app-measure); }
+.metodo--simples { display: block; color: var(--ink-3); }
+.metodo summary { cursor: pointer; list-style: none; display: inline; }
+.metodo summary::-webkit-details-marker { display: none; }
+.metodo summary::before { content: '▸'; display: inline-block; width: 1em; color: var(--ink-3); transition: transform .15s; }
+.metodo[open] summary::before { transform: rotate(90deg); }
+.metodo summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 2px; }
+.metodo__rotulo { font-weight: 700; color: var(--ink); text-transform: uppercase; letter-spacing: .04em; font-size: .85em; margin-right: var(--sp-1); }
+.metodo__abrir { color: var(--ink-3); text-decoration: underline; text-underline-offset: 2px; }
+.metodo__corpo { margin-top: var(--sp-2); padding: var(--sp-3) var(--sp-4); background: var(--paper-2, rgba(0,0,0,.03)); border: 1px solid var(--rule); border-radius: var(--radius-sm, 4px); }
+.metodo__corpo > p { margin: 0 0 var(--sp-2); }
+.metodo__lista { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-2); }
+.metodo__lista li { display: grid; grid-template-columns: 4.5em 1fr; gap: var(--sp-2); }
+.metodo__tipo { color: var(--ink-3); font-size: .85em; text-transform: uppercase; letter-spacing: .04em; padding-top: .1em; }
+.metodo__lista cite { font-style: italic; color: var(--ink); }
+.metodo__dica { margin: var(--sp-3) 0 0; color: var(--ink-2); }
 .module__fields { margin-top: var(--sp-8); }
 .module__foot {
   display: flex;

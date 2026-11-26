@@ -10,6 +10,7 @@ import { useToast } from '../../components/Toast';
 import { useProjectStore } from '../../store/useProjectStore';
 import { api } from '../../lib/api';
 import { stepOf } from '../../lib/journey';
+import { MetodoReferencias } from '../../components/MetodoReferencias';
 
 interface PitchFormat {
   id: string;
@@ -107,6 +108,7 @@ export function PitchGenerator() {
       title="Pitch"
       stage={stepOf('pitch')?.number}
       lede="Escolha um formato. A IA monta os slides a partir dos módulos que você preencheu. O pitch serve para conseguir a próxima reunião, não para fechar investimento na hora."
+      meta={<MetodoReferencias moduloId="pitch" />}
     >
       <div className="stack">
         <section aria-labelledby="formato-title" className="stack stack--sm">

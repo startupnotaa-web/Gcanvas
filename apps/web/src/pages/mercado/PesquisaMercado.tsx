@@ -15,6 +15,7 @@ import {
   type DadosMercado, type Hipotese,
 } from '@gcanvas/shared';
 import { Concorrentes, Entrevistas, Perfis } from './MercadoAbas';
+import { MetodoReferencias } from '../../components/MetodoReferencias';
 
 const EMPTY: Record<string, any> = {};
 type Aba = 'pesquisa' | 'concorrentes' | 'perfis' | 'entrevistas';
@@ -116,6 +117,7 @@ export function PesquisaMercado() {
     <PageLayout
       title="Mercado"
       lede="Quem são seus clientes, quantos existem, com quem você compete e o que as entrevistas confirmaram."
+      meta={<MetodoReferencias moduloId="mercado" />}
     >
       <div className="tabs" role="tablist" aria-label="Partes do módulo Mercado">
         {ABAS.map((a) => (
