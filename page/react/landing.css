@@ -1,0 +1,60 @@
+:root {
+  color-scheme: dark;
+  font-family: system-ui, sans-serif;
+  background: #050908;
+  color: #f4fcf8;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; }
+a:focus-visible, button:focus-visible { outline: 2px solid #68edb7; outline-offset: 4px; }
+
+.site-header {
+  position: absolute;
+  inset: 1rem auto auto 1rem;
+  z-index: 1;
+}
+
+.site-header a { display: block; padding-inline: .5rem; border-radius: 999px; background: #ffffff14; }
+.site-header img { display: block; object-fit: contain; }
+
+.hero {
+  display: grid;
+  min-height: 85svh;
+  place-items: center;
+  padding: 6rem 1rem 4rem;
+  text-align: center;
+  background: radial-gradient(ellipse at 56% 69%, #0a664d, transparent 52%),
+    radial-gradient(ellipse at 23% -25%, #167152, transparent 62%), #06100d;
+}
+
+.hero-conteudo { max-width: 59rem; }
+.hero h1, .demonstracao h2 { margin: 0; font-size: clamp(2.2rem, 4vw, 3.6rem); font-weight: 450; line-height: 1.1; text-wrap: balance; }
+.hero p { max-width: 33rem; margin: 1.5rem auto 0; line-height: 1.55; text-wrap: balance; color: #d3e7de; }
+.hero-botao { display: inline-flex; align-items: center; min-height: 3rem; margin-top: 2rem; padding-inline: 1.5rem; border-radius: 999px; background: #fff; color: #07120e; text-decoration: none; font-weight: 600; }
+
+.demonstracao {
+  width: min(100% - 2rem, 71rem);
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: clamp(2rem, 6vw, 6rem);
+  padding-block: clamp(3rem, 10vw, 8rem);
+}
+
+.card-ideacao { padding: 1.25rem; background: #131917; border: 1px solid #27312e; border-radius: 1.5rem; }
+.ideacao-pergunta, .ideacao-resposta { margin: 0 0 .75rem; background: #0c1210; padding: 1rem; border-radius: 1rem; }
+.ideacao-pergunta { border-radius: 999px; color: #c5d2cd; }
+.ideacao-resposta { min-height: 14rem; }
+.ideacao-resposta h3 { margin: 0; font-size: 1rem; }
+.resposta-texto { position: relative; margin: .65rem 0 0; color: #c5d2cd; line-height: 1.55; }
+.resposta-espaco { visibility: hidden; }
+.resposta-visivel { position: absolute; inset: 0; }
+.somente-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ideacao-tons { display: flex; flex-wrap: wrap; gap: .5rem; }
+.ideacao-tons button { min-height: 2.5rem; padding: 0 .875rem; border: 0; border-radius: 999px; background: #0c1210; color: #d3e7de; cursor: pointer; }
+.ideacao-tons button[aria-pressed="true"] { background: #f4fcf8; color: #0c1210; }
+
+@media (max-width: 48rem) {
+  .demonstracao { grid-template-columns: 1fr; }
+}
