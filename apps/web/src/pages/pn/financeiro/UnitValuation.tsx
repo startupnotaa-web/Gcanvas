@@ -38,7 +38,7 @@ export function UnitEconomicsView({ modelo, resultado, mudar }: Props) {
           <div className="kpi"><span className="kpi__label">Meses para recuperar o CAC</span><span className="kpi__value">{u.paybackCacMeses === null ? '—' : fmtNum(u.paybackCacMeses)}</span></div>
         </div>
       )}
-      <p className="muted">Referência de mercado, não regra: investidores costumam procurar LTV pelo menos 3 vezes maior que o CAC e recuperação do CAC em até 12 meses.</p>
+      <p className="muted">Referências de mercado, não regras, e variam por fonte e por modelo de negócio: LTV de 3 vezes o CAC é a referência mais citada; o payback do CAC mais citado é de até 12 meses, e a mediana de SaaS medida em 2024 passou de 14 para 18 meses.</p>
     </section>
   );
 }
