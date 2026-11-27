@@ -447,7 +447,7 @@
 .gl-legal a { text-decoration: underline !important; }
 .gl .gl-legal__aviso { margin: var(--space-16) 0 0; padding: var(--space-12) var(--space-16); border: 1px dashed var(--ink-3, #8a8278); font-size: 14px; }
 .gl .gl-section--ink .gl-label { color: rgba(247, 245, 240, 0.78); }
-.gl .gl-etapa .gl-h3 { font-size: 20px; overflow-wrap: anywhere; }
+.gl .gl-etapa .gl-h3 { font-size: 18px; overflow-wrap: break-word; }
 #instituicoes .gl-actions .gl-btn { flex: none; }
 
 .gl-mentor__demo { min-width: 0; }
