@@ -1,7 +1,9 @@
 import { Link } from 'react-router-dom';
 import { routes } from '../../lib/routes';
+import { GCanvasBoard } from './GCanvasBoard';
+import { exampleProject } from './boardData';
 
-/** Abertura: o produto em uma frase e um cartão do Quadro de Hipóteses (exemplo fictício). */
+/** Abertura: o produto em uma frase e o quadro do projeto se montando. */
 export function Hero() {
   return (
     <section className="gl-hero" aria-labelledby="hero-title">
@@ -26,24 +28,10 @@ export function Hero() {
         </div>
 
         <figure className="gl-hero__board">
-          <div className="gl-hip">
-            <div className="gl-hip__head">
-              <span>Hipótese · receita</span>
-              <span className="gl-hip__status">Em teste</span>
-            </div>
-            <p className="gl-hip__texto">Cooperativas pagariam uma assinatura mensal para detectar pragas cedo com IA.</p>
-            <dl className="gl-hip__dados">
-              <div><dt>Experimento</dt><dd>Entrevistas com técnicos de cooperativas</dd></div>
-              <div><dt>Critério de sucesso</dt><dd>3 de 5 dizem que pagariam</dd></div>
-              <div><dt>Evidências</dt><dd>3 entrevistas anexadas</dd></div>
-            </dl>
-            <div className="gl-hip__barra" aria-hidden="true"><span style={{ width: '60%' }} /></div>
-            <p className="gl-hip__ia">
-              <span className="gl-hip__ia-tag">IA</span>
-              Dois técnicos citaram perda por praga sem você perguntar. Quanto a cooperativa perdeu na última safra?
-            </p>
-          </div>
-          <figcaption className="gl-hero__caption">Exemplo ilustrativo do Quadro de Hipóteses, com a startup fictícia Vigia do Pomar.</figcaption>
+          <GCanvasBoard />
+          <figcaption className="gl-hero__caption">
+            Exemplo ilustrativo do quadro, com a startup fictícia {exampleProject.name}.
+          </figcaption>
         </figure>
       </div>
     </section>

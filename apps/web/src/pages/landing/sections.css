@@ -371,7 +371,9 @@
 .gl .gl-btn--sm { min-height: 40px; flex: none; padding-inline: var(--space-16); }
 @media (max-width: 479px) { .gl-header__acoes .gl-btn--sm { display: none; } }
 
-/* Cartão de hipótese do hero */
+/* Cartão de hipótese, seção própria depois do hero */
+.gl-hip-figura { margin: 32px 0 0; max-width: 720px; }
+
 .gl-hip { background: var(--paper); border: 1px solid var(--ink); padding: var(--space-24); box-shadow: 8px 8px 0 var(--ink); }
 .gl-hip__head { display: flex; justify-content: space-between; gap: var(--space-12); font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); }
 .gl-hip__status { color: var(--ink); border: 1px solid var(--ink); padding: 2px 8px; }

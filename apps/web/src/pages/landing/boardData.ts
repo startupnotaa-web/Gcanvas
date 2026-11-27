@@ -90,14 +90,14 @@ export const crossLines: [number, number, number, number][] = [
 /** Selo "gcanvas" no canto inferior direito do quadro. */
 export const badge = { x: 882, y: 665, w: 108, h: 24 };
 
-/** Projeto exemplo digitado no hero. Ilustrativo. */
+/** Projeto exemplo digitado no hero. Ilustrativo (startup fictícia). */
 export const exampleProject = {
-  name: 'Cozinha Coletiva',
+  name: 'Vigia do Pomar',
   typed: {
-    ideia: 'Marmita saudável a preço de RU para campi sem restaurante.',
-    forcas: 'Parceria com o curso de Nutrição.',
-    missao: 'Alimentar quem estuda longe.',
-    faturamento: 'R$ 18 mil no mês 6.',
+    ideia: 'Câmeras com IA que detectam pragas no pomar antes do prejuízo.',
+    forcas: 'Parceria com técnicos de cooperativas.',
+    missao: 'Proteger a safra cedo.',
+    faturamento: 'Assinatura mensal por cooperativa.',
   } satisfies Record<TypedKey, string>,
   /** Início (ms desde o começo da sequência) e ms por caractere de cada digitação. */
   timing: {
