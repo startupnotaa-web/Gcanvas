@@ -44,7 +44,7 @@ function boxPath({ x, y, w, h }: Box, c = BOX_CHAMFER) {
 const typedKeys = Object.keys(exampleProject.typed) as TypedKey[];
 
 const ARIA_LABEL =
-  'Quadro do projeto sendo preenchido com um projeto exemplo, a startup fictícia Vigia do Pomar: ' +
+  'Quadro do projeto sendo preenchido com um projeto exemplo, a startup fictícia Olho na Safra: ' +
   'a ideia, uma força, a missão e o faturamento mensal são escritos nas caixas, ' +
   'e ao final aparece o selo "Pronto para o pitch".';
 

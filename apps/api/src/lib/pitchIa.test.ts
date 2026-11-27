@@ -7,7 +7,7 @@ const banca = formatoPitch('banca')!;
 
 test('prompt: estrutura do formato, fatos e lacunas, sem nota e sem inventar', () => {
   const p = promptPitch(
-    'Vigia do Pomar',
+    'Olho na Safra',
     banca,
     '- ideacao.problemas: Perda de colheita por praga',
     ['Registros de evidência: 12 entrevistas, 2 testes, 0 vendas, 0 dados.'],

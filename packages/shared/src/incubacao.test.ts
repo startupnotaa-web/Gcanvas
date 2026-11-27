@@ -37,7 +37,7 @@ test('vale a nota mais recente de cada mentor; eixo sem nota conta zero', () => 
 });
 
 test('dossiê usa só o que está registrado e aponta dúvida recorrente', () => {
-  const d = dossie(turmaDemonstracao(), 'vigia-do-pomar');
+  const d = dossie(turmaDemonstracao(), 'olho-na-safra');
   const txt = d.linhas.join(' ');
   assert.match(txt, /3 hipóteses validadas/);
   assert.match(txt, /como precificar a assinatura \(3×\)/);

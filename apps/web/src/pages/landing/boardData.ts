@@ -92,7 +92,7 @@ export const badge = { x: 882, y: 665, w: 108, h: 24 };
 
 /** Projeto exemplo digitado no hero. Ilustrativo (startup fictícia). */
 export const exampleProject = {
-  name: 'Vigia do Pomar',
+  name: 'Olho na Safra',
   typed: {
     ideia: 'Câmeras com IA que detectam pragas no pomar antes do prejuízo.',
     forcas: 'Parceria com técnicos de cooperativas.',

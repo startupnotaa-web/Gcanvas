@@ -27,7 +27,7 @@ export function Hipotese() {
               Dois técnicos citaram perda por praga sem você perguntar. Quanto a cooperativa perdeu na última safra?
             </p>
           </div>
-          <figcaption className="gl-hero__caption">Exemplo ilustrativo, com a startup fictícia Vigia do Pomar.</figcaption>
+          <figcaption className="gl-hero__caption">Exemplo ilustrativo, com a startup fictícia Olho na Safra.</figcaption>
         </figure>
       </div>
     </section>

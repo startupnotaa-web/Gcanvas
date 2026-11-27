@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { promptEstrategiasFofa, promptRiscos, promptCoerencia, promptSumario } from './metodoIa';
 
 test('estratégias da FOFA: usa os cruzamentos e não mexe nas notas', () => {
-  const p = promptEstrategiasFofa('Vigia do Pomar', [
+  const p = promptEstrategiasFofa('Olho na Safra', [
     { quadrante: 'QI', interno: 'Agrônoma na equipe', externo: 'Cooperativas buscam tecnologia', nota: 3 },
     { quadrante: 'QIV', interno: 'Sem capital', externo: 'Concorrente com drone', nota: 2 },
   ]);
@@ -22,7 +22,7 @@ test('coerência, sumário e riscos proíbem inventar dados', () => {
 });
 
 test('coerência: compara o briefing com os módulos e não reescreve o texto da pessoa', () => {
-  const p = promptCoerencia('Vigia do Pomar', 'Alertas de pragas para produtores de laranja.', 'gerenciais.mercadologica: cooperativas pagam');
+  const p = promptCoerencia('Olho na Safra', 'Alertas de pragas para produtores de laranja.', 'gerenciais.mercadologica: cooperativas pagam');
   assert.match(p, /Alertas de pragas para produtores de laranja/);
   assert.match(p, /cooperativas pagam/);
   assert.match(p, /Não reescreva o briefing/);
