@@ -1450,3 +1450,5 @@ div.teste__itens { padding-left: 0; }
 .fin-checklist legend { font-weight: 600; padding: 0 var(--sp-2); }
 .fin-checklist__item { display: grid; grid-template-columns: 1fr minmax(160px, 220px); gap: var(--sp-3); align-items: center; }
 .fin-checklist--pacto .fin-checklist__item { grid-template-columns: auto 1fr; align-items: start; }
+.fin-tabela { width: 100%; border-collapse: collapse; margin: var(--sp-3) 0; }
+.fin-tabela th, .fin-tabela td { text-align: left; padding: var(--sp-2) var(--sp-3); border-bottom: 1px solid var(--rule, #d9d4c7); }

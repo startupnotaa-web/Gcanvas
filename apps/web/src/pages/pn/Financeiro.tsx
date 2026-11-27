@@ -9,6 +9,7 @@ import { ModuleLayout } from '../../components/ModuleLayout';
 import { useProjectStore } from '../../store/useProjectStore';
 import { Premissas } from './financeiro/Premissas';
 import { CaptacaoChecklists } from './financeiro/CaptacaoChecklists';
+import { InstrumentosCaptacao } from './financeiro/Instrumentos';
 import { Resultado } from './financeiro/Resultado';
 import { Balanco, Dre, FluxoCaixa, Indicadores } from './financeiro/Relatorios';
 import { UnitEconomicsView, ValuationView } from './financeiro/UnitValuation';
@@ -156,6 +157,7 @@ export function Financeiro() {
         {abaAtual === 'balanco' && <Balanco r={r} />}
         {abaAtual === 'indicadores' && <Indicadores r={r} />}
         {abaAtual === 'valuation' && <ValuationView modelo={modelo} resultado={resultado} mudar={mudar} />}
+        {abaAtual === 'valuation' && <InstrumentosCaptacao modelo={modelo} mudar={mudar} />}
         {abaAtual === 'valuation' && <CaptacaoChecklists modelo={modelo} mudar={mudar} />}
       </div>
 
