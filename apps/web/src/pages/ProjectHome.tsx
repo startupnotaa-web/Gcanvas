@@ -10,6 +10,8 @@ import { Button, buttonClass } from '../components/Button';
 import { HexLoader } from '../components/HexLoader';
 import { STATUS_LABEL } from '../components/Badge';
 import { EstagioStartup } from '../components/EstagioStartup';
+import { ProjetoConfig } from '../components/ProjetoConfig';
+import { EixosCerne } from '../components/EixosCerne';
 
 function StepHeading({ step, id }: { step: StepProgress; id: string }) {
   return (
@@ -160,6 +162,10 @@ export function ProjectHome() {
           </p>
         </div>
       </div>
+
+      <EixosCerne />
+
+      <ProjetoConfig projectId={projectId} />
     </>
   );
 }
