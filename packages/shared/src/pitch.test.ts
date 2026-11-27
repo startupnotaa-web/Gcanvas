@@ -74,3 +74,24 @@ test('formatos: ids únicos, numeração contínua, seções conhecidas e duraç
   assert.equal(enumDoFormato('banca'), 'KAWASAKI');
   assert.equal(enumDoFormato('desconhecido'), 'SEQUOIA');
 });
+
+test('estratégia, VRIO e forças entram como fatos, sem nota', () => {
+  const e = resumirEvidenciasPitch({
+    pn_marketing: { campos: { estrategia_generica: 'Diferenciação' } },
+    pn_empresa: { campos: { vrio_valioso: 'Sim', vrio_raro: 'Sim', vrio_imitacao: 'Não', vrio_organizacao: 'Sim' } },
+    pn_mercado: { campos: { forca_rivalidade: 'Alta', forca_entrantes: 'Baixa' } },
+  });
+  const fatos = fatosDoPitch(e).join('\n');
+  assert.match(fatos, /Estratégia genérica escolhida: Diferenciação\./);
+  assert.match(fatos, /VRIO\) atendidos: 3 de 4\./);
+  assert.match(fatos, /alta intensidade \(Porter\): 1 de 5\./);
+  assert.equal(e.lacunas.some((l) => l.destino === 'pn/pn_marketing' || l.destino === 'pn/pn_empresa'), false);
+});
+
+test('sem estratégia e sem VRIO, o pitch aponta as lacunas nas páginas certas', () => {
+  const e = resumirEvidenciasPitch({});
+  assert.ok(e.lacunas.some((l) => l.destino === 'pn/pn_marketing'));
+  assert.ok(e.lacunas.some((l) => l.destino === 'pn/pn_empresa'));
+  assert.equal(e.vrioAtendidos, null);
+  assert.equal(e.forcasAltas, null);
+});

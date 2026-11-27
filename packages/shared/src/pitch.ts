@@ -40,7 +40,7 @@ export type DestinoLacuna =
   | 'hipoteses'
   | 'mercado'
   | `canvas/${'ideacao' | 'gerenciais' | 'kpi' | 'canvas'}`
-  | `pn/${'pn_mercado' | 'pn_financeiro'}`;
+  | `pn/${'pn_mercado' | 'pn_financeiro' | 'pn_marketing' | 'pn_empresa'}`;
 
 export interface LacunaPitch {
   secao: SecaoPitch;
@@ -59,8 +59,18 @@ export interface EvidenciasPitch {
   metricaPrincipal: string;
   briefing: string;
   concorrentes: number;
+  /** Estratégia genérica escolhida no Plano de marketing (vazio se não escolhida). */
+  estrategia: string;
+  /** Critérios VRIO atendidos (de 4), ou null se ainda não respondidos. */
+  vrioAtendidos: number | null;
+  /** Forças de Porter em alta intensidade (de 5), ou null se ainda não avaliadas. */
+  forcasAltas: number | null;
   lacunas: LacunaPitch[];
 }
+
+/** Chaves das avaliações estratégicas (páginas pn_mercado, pn_empresa e pn_marketing). */
+export const FORCAS_PORTER = ['forca_rivalidade', 'forca_entrantes', 'forca_substitutos', 'forca_fornecedores', 'forca_clientes'] as const;
+export const CRITERIOS_VRIO = ['vrio_valioso', 'vrio_raro', 'vrio_imitacao', 'vrio_organizacao'] as const;
 
 type Modulos = Record<string, { campos?: unknown } | undefined>;
 
@@ -98,6 +108,12 @@ export function resumirEvidenciasPitch(modulos: Modulos): EvidenciasPitch {
   const mercado = lerMercado(modulos.mercado?.campos);
   const concorrentes = mercado.concorrentes.filter((c) => c.nome?.trim()).length;
 
+  const estrategia = txt(modulos, 'pn_marketing', 'estrategia_generica');
+  const vrioRespondidos = CRITERIOS_VRIO.filter((k) => txt(modulos, 'pn_empresa', k)).length;
+  const vrioAtendidos = vrioRespondidos ? CRITERIOS_VRIO.filter((k) => txt(modulos, 'pn_empresa', k) === 'Sim').length : null;
+  const forcasRespondidas = FORCAS_PORTER.filter((k) => txt(modulos, 'pn_mercado', k)).length;
+  const forcasAltas = forcasRespondidas ? FORCAS_PORTER.filter((k) => txt(modulos, 'pn_mercado', k) === 'Alta').length : null;
+
   const metricaPrincipal = txt(modulos, 'kpi', 'metricaPrincipal');
   const briefing = txt(modulos, 'canvas', 'briefing');
 
@@ -112,6 +128,8 @@ export function resumirEvidenciasPitch(modulos: Modulos): EvidenciasPitch {
   else if (r.validadasPorCategoria.solucao === 0) falta('solucao', 'Que evidência mostra que a solução funciona para o cliente? Nenhuma hipótese de solução foi validada.', 'hipoteses');
   if (!txt(modulos, 'pn_mercado', 'tamanho')) falta('mercado', 'Qual é o tamanho do mercado? TAM, SAM e SOM ainda não foram informados.', 'pn/pn_mercado');
   if (concorrentes < 2 && !txt(modulos, 'pn_mercado', 'concorrentes')) falta('concorrencia', 'Quem mais resolve esse problema hoje? Menos de dois concorrentes ou alternativas foram mapeados.', 'mercado');
+  if (!estrategia) falta('concorrencia', 'Qual estratégia de competição vocês seguem: custo, diferenciação ou foco? Ainda não foi escolhida.', 'pn/pn_marketing');
+  if (vrioAtendidos === null) falta('concorrencia', 'O que vocês têm que o concorrente não copia facilmente? A vantagem competitiva ainda não foi avaliada.', 'pn/pn_empresa');
   if (!txt(modulos, 'gerenciais', 'fontesReceita')) falta('modelo', 'Como o negócio ganha dinheiro? "Como o dinheiro entra?" está sem resposta.', 'canvas/gerenciais');
   if (!metricaPrincipal) falta('tracao', 'Que número mostra que o negócio está dando certo? A métrica principal não foi definida.', 'canvas/kpi');
   if (registros.entrevistas === 0 && registros.testes === 0 && registros.vendas === 0) falta('tracao', 'Com quantos clientes vocês já conversaram ou testaram? Nenhuma evidência foi registrada no Quadro de Hipóteses.', 'hipoteses');
@@ -138,6 +156,9 @@ export function resumirEvidenciasPitch(modulos: Modulos): EvidenciasPitch {
     metricaPrincipal,
     briefing,
     concorrentes,
+    estrategia,
+    vrioAtendidos,
+    forcasAltas,
     lacunas,
   };
 }
@@ -162,6 +183,9 @@ export function fatosDoPitch(e: EvidenciasPitch): string[] {
   for (const v of e.validadas) f.push(`Hipótese validada (${v.categoria}): ${v.texto}`);
   for (const p of e.pivos) f.push(`Pivô: a hipótese "${p.hipotese}" foi invalidada; aprendizado: ${p.aprendizado}`);
   if (e.metricaPrincipal) f.push(`Métrica principal e meta: ${e.metricaPrincipal}`);
+  if (e.estrategia) f.push(`Estratégia genérica escolhida: ${e.estrategia}.`);
+  if (e.vrioAtendidos !== null) f.push(`Critérios de vantagem competitiva (VRIO) atendidos: ${e.vrioAtendidos} de ${CRITERIOS_VRIO.length}.`);
+  if (e.forcasAltas !== null) f.push(`Forças do setor em alta intensidade (Porter): ${e.forcasAltas} de ${FORCAS_PORTER.length}.`);
   if (e.concorrentes > 0) f.push(`${plural(e.concorrentes, 'concorrente ou alternativa mapeada', 'concorrentes ou alternativas mapeados')}.`);
   return f;
 }

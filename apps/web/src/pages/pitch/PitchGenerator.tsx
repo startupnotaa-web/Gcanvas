@@ -69,6 +69,8 @@ const NOME_DESTINO: Record<string, string> = {
   'canvas/ideacao': 'Ideação',
   'canvas/gerenciais': 'Estrutura de gestão',
   'canvas/kpi': 'Indicadores-chave',
+  'pn/pn_marketing': 'Plano de marketing',
+  'pn/pn_empresa': 'A empresa',
   'canvas/canvas': 'Síntese do negócio',
   'pn/pn_mercado': 'Análise de mercado',
   'pn/pn_financeiro': 'Plano financeiro',
