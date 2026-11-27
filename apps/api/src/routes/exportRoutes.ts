@@ -1,3 +1,4 @@
+import { formatoPitch } from '@gcanvas/shared';
 import { FastifyInstance } from 'fastify';
 import { prisma } from '../lib/prisma';
 import { checkProjectAccess } from '../lib/projectAccess';
@@ -67,25 +68,39 @@ export async function exportRoutes(app: FastifyInstance) {
     if (!hasAccess || !project) return reply.status(404).send({ error: { code: 'NOT_FOUND', message: 'Projeto não encontrado' } });
 
     const pres = new pptxgen();
+    pres.layout = 'LAYOUT_WIDE';
+    const TINTA = '14110F';
+    const CINZA = '5C554C';
 
-    const slide = pres.addSlide();
-    slide.addText(`Pitch Deck: ${project.nome}`, { x: 1, y: 1, fontSize: 24, bold: true, color: '363636' });
-    slide.addText(`Setor: ${project.setor}`, { x: 1, y: 2, fontSize: 18, color: '666666' });
-    slide.addText(`Estágio: ${project.estagio}`, { x: 1, y: 2.5, fontSize: 18, color: '666666' });
+    // Último pitch gerado na página Pitch: slides, tópicos e roteiro (vai nas anotações do apresentador).
+    const ultimo = await prisma.pitch.findFirst({ where: { project_id: id }, orderBy: { created_at: 'desc' } });
+    const conteudo = (ultimo?.conteudo ?? {}) as any;
+    const formato = formatoPitch(conteudo.formatoId ?? ultimo?.formato);
+    const slides: any[] = Array.isArray(conteudo.slides) ? conteudo.slides : [];
 
-    // Try to get pitch data if available
-    const modules = await prisma.moduleData.findMany({ where: { project_id: id } });
-    const pitchModule = modules.find(m => m.modulo === 'pitch_gerado');
-    
-    if (pitchModule && pitchModule.campos) {
-      const pitchData = pitchModule.campos as any;
-      if (pitchData.slides && Array.isArray(pitchData.slides)) {
-        pitchData.slides.forEach((s: any) => {
-          const newSlide = pres.addSlide();
-          newSlide.addText(s.titulo || 'Slide', { x: 1, y: 0.5, fontSize: 24, bold: true });
-          newSlide.addText(s.topicos?.join('\n') || '', { x: 1, y: 1.5, fontSize: 18 });
-        });
+    const capa = pres.addSlide();
+    capa.addText(project.nome, { x: 0.8, y: 2.2, w: 11.7, fontSize: 40, bold: true, color: TINTA, fontFace: 'Arial' });
+    capa.addText(
+      formato ? `Pitch · ${formato.nome}` : 'Pitch',
+      { x: 0.8, y: 3.3, w: 11.7, fontSize: 20, color: CINZA, fontFace: 'Arial' },
+    );
+    if (typeof conteudo.elevatorPitch === 'string' && conteudo.elevatorPitch) capa.addNotes(conteudo.elevatorPitch);
+
+    if (slides.length === 0) {
+      const aviso = pres.addSlide();
+      aviso.addText('Gere o pitch na página Pitch da plataforma para exportar os slides.', { x: 0.8, y: 3, w: 11.7, fontSize: 20, color: CINZA, fontFace: 'Arial' });
+    }
+    for (const s of slides) {
+      const sl = pres.addSlide();
+      sl.addText(String(s.titulo || 'Slide'), { x: 0.8, y: 0.5, w: 11.7, h: 1, fontSize: 32, bold: true, color: TINTA, fontFace: 'Arial' });
+      const bullets: string[] = Array.isArray(s.bullets) ? s.bullets : [];
+      if (bullets.length) {
+        sl.addText(
+          bullets.map((t) => ({ text: String(t), options: { bullet: true, breakLine: true } })),
+          { x: 0.8, y: 1.7, w: 11.7, h: 5, fontSize: 22, color: TINTA, fontFace: 'Arial', valign: 'top', paraSpaceAfter: 10 },
+        );
       }
+      if (s.notas) sl.addNotes(String(s.notas));
     }
 
     const buffer = await pres.write({ outputType: 'nodebuffer' }) as Buffer;

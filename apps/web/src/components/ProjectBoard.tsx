@@ -9,12 +9,12 @@ import { findItem, stepOf } from '../lib/journey';
 /** Cada moldura do quadro impresso é um módulo do painel. */
 const FRAME_MODULE: Record<string, string> = {
   ideacao: 'ideacao',
-  descricao: 'canvas',
   ideario: 'ideario',
   avaliacao: 'swot',
   inovacao: 'inovacao',
   acoes: 'gerenciais',
   kpi: 'kpi',
+  descricao: 'canvas',
 };
 
 const STRIP_H = 38;
@@ -47,7 +47,9 @@ interface ProjectBoardProps {
  * Em telas estreitas vira uma lista (as caixas ficariam pequenas demais para ler e tocar).
  */
 export function ProjectBoard({ projectId, progress, playing }: ProjectBoardProps) {
-  const moduleIds = Object.values(FRAME_MODULE);
+  /** Módulos na ordem das etapas do quadro (a mesma da jornada). */
+  const moduleIds = [...strips].sort((a, b) => a.order - b.order).map((s) => FRAME_MODULE[s.id]);
+  const stepNumber = (moduleId: string) => strips.find((s) => FRAME_MODULE[s.id] === moduleId)?.order;
 
   return (
     <div className="board-wrap">
@@ -116,14 +118,17 @@ export function ProjectBoard({ projectId, progress, playing }: ProjectBoardProps
               to={routes.canvas(projectId, moduleId)}
               className="board__frame-link"
               style={{ left: pct(f.x, BOARD_W), top: pct(f.y, BOARD_H), width: pct(f.w, BOARD_W), height: pct(f.h, BOARD_H) }}
-              aria-label={`${item?.name ?? strip.title}: ${STATUS_LABEL[status].toLowerCase()}, ${value}%`}
+              aria-label={`Etapa ${strip.order}, ${item?.name ?? strip.title}: ${STATUS_LABEL[status].toLowerCase()}, ${value}%`}
             >
               <span className="board__tint" />
               <span
                 className="board__strip-text"
                 style={{ top: pct(strip.y - f.y, f.h), height: pct(STRIP_H, f.h) }}
               >
-                <span>{strip.title}</span>
+                <span className="board__strip-title">
+                  <span className="board__step num" aria-hidden="true">{strip.order}</span>
+                  {strip.title}
+                </span>
                 {status === 'concluido' ? (
                   <span className={`seal ${playing.includes(moduleId) ? 'seal--pop' : ''}`} aria-hidden="true">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M5 12.5l5 5 9-11" stroke="#fff" strokeWidth="3" strokeLinecap="square" /></svg>
@@ -159,7 +164,7 @@ export function ProjectBoard({ projectId, progress, playing }: ProjectBoardProps
               <Link to={item.to(projectId)} className="module-row" data-stage={stepOf(id)?.number}>
                 <StatusMark status={status} />
                 <span className="module-row__text">
-                  <span className="module-row__name">{item.name}</span>
+                  <span className="module-row__name">{stepNumber(id)}. {item.name}</span>
                   <span className="module-row__meta">{STATUS_LABEL[status]} · <span className="num">{value}%</span></span>
                 </span>
                 <span className="module-row__bar"><ProgressBar value={value} label={`${item.name}: ${value}%`} /></span>

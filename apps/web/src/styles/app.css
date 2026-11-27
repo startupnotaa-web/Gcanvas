@@ -619,7 +619,28 @@
 .module__progress { display: flex; align-items: center; gap: var(--sp-4); max-width: var(--app-measure); }
 .module__progress .progress { flex: 1; }
 .module__intro { max-width: var(--app-measure); color: var(--ink-2); padding-left: var(--sp-4); border-left: 3px solid var(--rule-strong); }
-.module__framework { display: block; margin-top: var(--sp-1); font-size: var(--app-fs-small); color: var(--ink-3); }
+.module__intro > p { margin: 0; }
+
+/* Metodologia e referências do módulo (MetodoReferencias.tsx) */
+.metodo { margin-top: var(--sp-2); font-size: var(--app-fs-small); color: var(--ink-2); max-width: var(--app-measure); }
+.metodo--simples { display: block; color: var(--ink-3); }
+.metodo summary { cursor: pointer; list-style: none; display: inline; }
+.metodo summary::-webkit-details-marker { display: none; }
+.metodo summary::before { content: '▸'; display: inline-block; width: 1em; color: var(--ink-3); transition: transform .15s; }
+.metodo[open] summary::before { transform: rotate(90deg); }
+.metodo summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 2px; }
+.metodo__rotulo { font-weight: 700; color: var(--ink); text-transform: uppercase; letter-spacing: .04em; font-size: .85em; margin-right: var(--sp-1); }
+.metodo__abrir { color: var(--ink-3); text-decoration: underline; text-underline-offset: 2px; }
+.metodo__corpo { margin-top: var(--sp-2); padding: var(--sp-3) var(--sp-4); background: var(--paper-2, rgba(0,0,0,.03)); border: 1px solid var(--rule); border-radius: var(--radius-sm, 4px); }
+.metodo__corpo > p { margin: 0 0 var(--sp-2); }
+.metodo__lista { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-2); }
+.metodo__lista li { display: grid; grid-template-columns: 4.5em 1fr; gap: var(--sp-2); }
+.metodo__tipo { color: var(--ink-3); font-size: .85em; text-transform: uppercase; letter-spacing: .04em; padding-top: .1em; }
+.metodo__lista cite { font-style: italic; color: var(--ink); }
+.metodo__grupo + .metodo__grupo { margin-top: var(--sp-3); }
+.metodo__grupo-titulo { margin: 0 0 var(--sp-2); font-size: .85em; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--ink); }
+.metodo__link { white-space: nowrap; color: var(--ink); text-underline-offset: 2px; }
+.metodo__dica { margin: var(--sp-3) 0 0; color: var(--ink-2); }
 .module__fields { margin-top: var(--sp-8); }
 .module__foot {
   display: flex;
@@ -712,6 +733,24 @@
   font-size: max(12px, 1.5cqw);
   white-space: nowrap;
   overflow: hidden;
+}
+.board__strip-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8cqw;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.board__step {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: max(18px, 2.1cqw);
+  height: max(18px, 2.1cqw);
+  border: 1px solid currentColor;
+  font-size: max(11px, 1.25cqw);
+  line-height: 1;
 }
 .board__box-label {
   position: absolute;
@@ -920,7 +959,7 @@
 .kpi__label { font-size: var(--app-fs-small); color: var(--ink-2); }
 .kpi__value { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 28px; font-weight: 500; line-height: 1.2; }
 
-/* ── Resumo dos módulos (Descrição do negócio) ───────────────── */
+/* ── Resumo dos módulos (Síntese do negócio) ───────────────── */
 .summary-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: var(--sp-4); list-style: none; }
 .summary-card { display: flex; flex-direction: column; gap: var(--sp-2); height: 100%; padding: var(--sp-4); background: var(--paper-2); border: 1px solid var(--rule); border-radius: 2px; color: var(--ink); text-decoration: none; }
 :where(.app) a.summary-card:hover { background: var(--paper-3); text-decoration: none; }
@@ -1257,3 +1296,153 @@ fieldset.ff { border: 0; padding: 0; margin: 0; min-width: 0; }
 }
 .mentor-pagina .page-head__text { flex: 1 1 auto; }
 .mentor-modo__linha { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--sp-3); align-self: stretch; }
+
+/* ---------- FOFA: cruzamento pontuado ---------- */
+.fofa-table th, .fofa-table td { vertical-align: top; }
+.fofa-table thead th { min-width: 7.5rem; text-align: left; font-weight: 600; }
+.fofa-table tbody th { min-width: 12rem; text-align: left; font-weight: 400; }
+.fofa-lado { display: block; font-family: var(--font-num); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
+.fofa-col--ameaca, .fofa-row--fraqueza th { background: var(--paper-2); }
+.fofa-nota { width: 100%; min-width: 4rem; max-width: 6rem; }
+.fofa-quadrantes { list-style: none; margin: var(--sp-4) 0; padding: 0; display: grid; gap: var(--sp-4); }
+@media (min-width: 900px) { .fofa-quadrantes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.fofa-quadrante { border: 1px solid var(--rule); border-left: 3px solid var(--ink); padding: var(--sp-4); background: var(--paper); }
+.fofa-quadrante p { margin: 0 0 var(--sp-1); }
+.fofa-quadrante__id { font-weight: 600; }
+.fofa-quadrante__pontos { font-family: var(--font-num); }
+.fofa-estrategias { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--sp-3); }
+.fofa-estrategias p { margin: 0; }
+
+/* Referência ao que já foi respondido em outro módulo */
+.ja-respondido { margin: 0 0 var(--sp-2); padding: var(--sp-2) var(--sp-3); border-left: 3px solid var(--ink-3); background: var(--paper-2); font-size: var(--app-fs-small); color: var(--ink-2); }
+.ja-respondido a { color: var(--ink); }
+.field-acao { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-2); margin: calc(-1 * var(--sp-2)) 0 var(--sp-4); }
+.field-acao .ff__hint { margin: 0; }
+.module__fields > .ai-card { margin-bottom: var(--sp-4); }
+
+/* Teste seu entendimento (TesteEntendimento.tsx), última etapa da trilha */
+.teste { display: grid; gap: var(--sp-3); max-width: 60ch; }
+.teste__intro { margin: 0; color: var(--ink-2); }
+.teste__pos { margin: 0; }
+.teste__selo { margin: 0; justify-self: start; padding: 2px var(--sp-2); border: 1px dashed var(--rule-strong); border-radius: var(--radius-sm, 4px); font-size: var(--app-fs-small); color: var(--ink-2); }
+.teste__contexto { margin: 0; line-height: 1.6; }
+.teste__itens { margin: 0; padding-left: var(--sp-5); display: grid; gap: var(--sp-2); line-height: 1.6; }
+div.teste__itens { padding-left: 0; }
+.teste__itens p { margin: 0; }
+.teste__porque { font-weight: 700; letter-spacing: .04em; }
+.teste__alternativas { border: 0; margin: 0; padding: 0; display: grid; gap: var(--sp-2); }
+.teste__alternativas legend { padding: 0; margin-bottom: var(--sp-2); font-weight: 600; line-height: 1.5; }
+.teste__alt { display: grid; grid-template-columns: auto auto 1fr; gap: var(--sp-2); align-items: start; padding: var(--sp-2) var(--sp-3); border: 1px solid var(--rule); border-radius: var(--radius-sm, 4px); cursor: pointer; line-height: 1.5; }
+.teste__alt input { margin-top: .3em; }
+.teste__alt:has(input:checked) { border-color: var(--ink); }
+.teste__alt:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
+.teste__alternativas:disabled .teste__alt { cursor: default; }
+.teste__alt[data-estado='certa'], .teste__alt[data-estado='certa']:has(input:checked) { border-color: var(--ok, #2E7D32); border-width: 2px; }
+.teste__alt[data-estado='errada'], .teste__alt[data-estado='errada']:has(input:checked) { border-color: var(--danger, #B3261E); border-style: dashed; }
+.teste__letra { font-weight: 700; }
+.teste__resultado { padding: var(--sp-3) var(--sp-4); background: var(--paper-2); border: 1px solid var(--rule); border-radius: var(--radius-sm, 4px); display: grid; gap: var(--sp-2); }
+.teste__resultado p { margin: 0; line-height: 1.6; }
+.teste__veredito { font-weight: 700; }
+.teste__nav { display: flex; gap: var(--sp-2); flex-wrap: wrap; }
+.teste__resumo { margin: 0; padding-top: var(--sp-2); border-top: 1px solid var(--rule); }
+.link-button { background: none; border: 0; padding: 0; font: inherit; color: var(--ink); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+
+/* ── Briefing da Síntese do negócio, mostrado no Sumário executivo ── */
+.briefing-ref {
+  display: grid;
+  gap: var(--sp-2);
+  justify-items: start;
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid var(--rule-strong);
+  background: var(--paper-2, transparent);
+  margin-bottom: var(--sp-4);
+}
+.briefing-ref__title {
+  font-weight: 600;
+  margin: 0;
+}
+.briefing-ref p { margin: 0; }
+
+/* ── Ponte "Do seu gcanvas" nos capítulos do Planejamento ── */
+.ponte {
+  border: 1px solid var(--rule-strong);
+  border-left-width: 4px;
+  padding: var(--sp-3) var(--sp-4);
+  margin-bottom: var(--sp-5);
+}
+.ponte__summary {
+  display: grid;
+  gap: 2px;
+  cursor: pointer;
+}
+.ponte__title { font-weight: 600; }
+.ponte__sub { color: var(--ink-3); font-size: 0.9375rem; }
+.ponte__lista { display: grid; gap: var(--sp-3); margin: var(--sp-3) 0 0; }
+.ponte__item dt { font-size: 0.875rem; color: var(--ink-3); }
+.ponte__item dd { margin: 2px 0 0; white-space: pre-wrap; }
+.ponte__vazio, .ponte__falta { margin: var(--sp-3) 0 0; font-size: 0.9375rem; color: var(--ink-3); }
+
+/* ── Blocos de seção nos módulos do quadro (Estrutura de gestão, Indicadores-chave) ── */
+.gestao {
+  border-top: 2px solid var(--ink);
+  padding-top: var(--sp-3);
+  margin-bottom: var(--sp-6, 2.5rem);
+}
+.gestao__head { margin-bottom: var(--sp-3); }
+.gestao__head h2 { margin: 0; font-size: 1.25rem; }
+.gestao__cap { margin: 4px 0 0; font-size: 0.875rem; color: var(--ink-3); }
+.gestao__campos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: var(--sp-4);
+  align-items: start;
+}
+
+/* ── Mensagem orientadora e jornada dentro da faixa de estágio ── */
+.estagio__mensagem { margin: 0 0 var(--sp-3); max-width: 75ch; color: var(--ink-2); }
+.estagio__jornada { margin-top: var(--sp-4); border-top: 1px solid var(--rule); padding-top: var(--sp-3); }
+.estagio__jornada > summary { cursor: pointer; font-weight: 600; }
+.estagio__jornada[open] > summary { margin-bottom: var(--sp-4); }
+
+/* ── Pitch: formatos por grupo, evidências e lacunas ── */
+.pitch-grupo { border: 0; padding: 0; margin: 0 0 var(--sp-4); min-width: 0; }
+.pitch-grupo > legend { font-weight: 600; margin-bottom: var(--sp-2); }
+.choice__ref { font-style: italic; }
+.pitch-base { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: var(--sp-4); }
+.pitch-base__col { border: 1px solid var(--rule-strong); padding: var(--sp-4); background: var(--paper); }
+.pitch-base__col h3 { margin: 0 0 var(--sp-3); font-size: 1rem; }
+.pitch-fatos, .pitch-lacunas { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-3); }
+.pitch-fatos li { display: flex; gap: var(--sp-2); align-items: baseline; }
+.pitch-fatos li svg { flex: none; color: var(--ok, #2e7d32); }
+.pitch-lacunas li { display: grid; gap: 2px; padding-left: var(--sp-3); border-left: 3px solid var(--rule-strong); }
+.pitch-lacunas__secao { font-size: var(--app-fs-small); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-3); }
+.pitch-lacunas a { font-size: var(--app-fs-small); }
+.slide-card h4 { margin: 0; font-size: 1.125rem; }
+.slide-card li.a-completar { background: var(--paper-2, #efe9de); outline: 1px dashed var(--ink-3); outline-offset: 2px; }
+
+/* ── Cronômetro de ensaio na apresentação ── */
+.deck__tempo { font-size: var(--app-fs-small); }
+.deck__tempo .num { font-weight: 600; }
+.deck__tempo--estourou, .deck__tempo--estourou .num { color: var(--danger, #b3261e); }
+.deck__pausado { font-weight: 600; }
+.deck__notes ol { margin: 0; padding-left: var(--sp-5); display: grid; gap: var(--sp-1); }
+@media (max-width: 720px) { .deck__tempo-slide { display: none; } }
+
+/* Eixos CERNE (página inicial do projeto) */
+.eixos-cerne { margin-top: var(--sp-8); display: flex; flex-direction: column; gap: var(--sp-3); }
+.eixos-cerne__lista { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-4); }
+.eixos-cerne__linha { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-3); }
+.eixos-cerne__nome { font-weight: 600; }
+.eixos-cerne__modulos { margin: 0; font-size: 14px; color: var(--ink-2); }
+
+/* Glossário de captação (plano financeiro) */
+.glossario-investidor { margin-top: var(--sp-8); display: flex; flex-direction: column; gap: var(--sp-3); }
+.glossario-investidor__lista { display: grid; gap: var(--sp-3); margin: 0; }
+.glossario-investidor__item dt { font-weight: 600; }
+.glossario-investidor__item dd { margin: 0; color: var(--ink-2); }
+.glossario-investidor__formula, .glossario-investidor__fonte { display: block; font-size: 13px; }
+
+/* Uso dos recursos (rodada, plano financeiro) */
+.uso-recursos { display: flex; flex-direction: column; gap: var(--sp-3); margin-top: var(--sp-4); }
+.uso-recursos__linha { display: grid; grid-template-columns: 1fr 1fr auto; gap: var(--sp-3); align-items: end; }
+.uso-recursos__alerta { color: var(--warn, #b45309); font-weight: 600; }

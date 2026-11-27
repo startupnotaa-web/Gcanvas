@@ -135,6 +135,8 @@ export interface ModeloFinanceiro {
   unit: UnitEconomicsPremissas;
   valuation: ValuationPremissas;
   rodada: RodadaPremissas;
+  /** Destinos do valor captado (uso dos recursos). A soma deve fechar com valorCaptado. */
+  usoRecursos: { nome: string; valor: number }[];
 }
 
 export const MESES = 60;
@@ -170,6 +172,7 @@ export function modeloVazio(): ModeloFinanceiro {
       berkus: { ideia: 0, prototipo: 0, equipe: 0, parcerias: 0, vendas: 0 },
     },
     rodada: { valorCaptado: 0, valuationPreMoney: 0 },
+    usoRecursos: [],
   };
 }
 
@@ -195,6 +198,7 @@ export function normalizarModelo(bruto: unknown): ModeloFinanceiro {
       berkus: { ...base.valuation.berkus, ...(m.valuation?.berkus ?? {}) },
     },
     rodada: { ...base.rodada, ...(m.rodada ?? {}) },
+    usoRecursos: Array.isArray(m.usoRecursos) ? m.usoRecursos : base.usoRecursos,
   };
 }
 
@@ -708,7 +712,7 @@ export function alertas(modelo: ModeloFinanceiro, meses: Mes[], s: Saude): Alert
     out.push({ nivel: 'critico', texto: `O caixa fica negativo no mês ${s.mesCaixaNegativo}. Antes disso é preciso captar ou cortar custos.` });
   }
   if (s.runwaySimples !== null && s.runwaySimples < 6) {
-    out.push({ nivel: 'atencao', texto: `O caixa inicial cobre só ${s.runwaySimples.toFixed(1).replace('.', ',')} meses de queima. Startups costumam buscar pelo menos 12 a 18 meses.` });
+    out.push({ nivel: 'atencao', texto: `O caixa inicial cobre só ${s.runwaySimples.toFixed(1).replace('.', ',')} meses de queima. Quantos meses de caixa a rodada precisa cobrir depende do estágio e do plano; confirme a referência com o seu mentor.` });
   }
   if (s.mesEquilibrioOperacional === null && meses.some((m) => m.receitaBruta > 0)) {
     out.push({ nivel: 'atencao', texto: 'A operação não chega ao equilíbrio (EBITDA positivo) em 5 anos com essas premissas.' });

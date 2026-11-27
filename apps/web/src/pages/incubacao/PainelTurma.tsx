@@ -87,6 +87,7 @@ export function PainelTurma() {
         <div className="kpi"><span className="kpi__label">Precisam de atenção</span><span className="kpi__value">{resumo.atencao}</span></div>
         <div className="kpi"><span className="kpi__label">Mentorias este mês</span><span className="kpi__value">{turma.mentoriasNoMes}</span></div>
       </div>
+      <p className="muted">A meta do semestre é uma regra da plataforma (50, 60, 70 e 80%), não um parâmetro do Modelo CERNE 2025.</p>
 
       <div className="inc-grid">
         <section aria-labelledby="inc-tabela">

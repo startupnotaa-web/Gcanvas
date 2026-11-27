@@ -1,11 +1,21 @@
 import { FastifyInstance } from 'fastify';
 import { prisma } from '../lib/prisma';
-import { trails } from '../data/trails';
+import { trails, type Trail } from '../data/trails';
+import { metodologiaDe, textoReferenciasTrilha } from '@gcanvas/shared';
 import { z } from 'zod';
 
 const updateProgressSchema = z.object({
   progresso: z.number().min(0).max(100)
 });
+
+/** A última etapa ("Ir além") vem do catálogo de metodologias, a fonte única das referências. */
+export function comReferencias(trail: Trail): Trail {
+  const m = metodologiaDe(trail.id);
+  if (!m) return trail;
+  const etapa = { title: 'Metodologia e referências', content: textoReferenciasTrilha(m) };
+  const semIrAlem = trail.steps.filter((s) => s.title !== 'Ir além');
+  return { ...trail, steps: [...semIrAlem, etapa] };
+}
 
 export async function trailRoutes(app: FastifyInstance) {
   app.addHook('onRequest', async (request, reply) => {
@@ -20,7 +30,7 @@ export async function trailRoutes(app: FastifyInstance) {
     return trails.map(t => ({
       id: t.id,
       modulo: t.modulo,
-      stepCount: t.steps.length
+      stepCount: comReferencias(t).steps.length
     }));
   });
 
@@ -37,7 +47,7 @@ export async function trailRoutes(app: FastifyInstance) {
     });
     
     return {
-      ...trail,
+      ...comReferencias(trail),
       progresso: progress?.progresso || 0
     };
   });

@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { Download, File, FileText, Presentation } from 'lucide-react';
+import { Download, File, FileText, Presentation, Printer } from 'lucide-react';
 import { api } from '../../lib/api';
-import { Badge } from '../../components/Badge';
-import { Button } from '../../components/Button';
+import { Button, buttonClass } from '../../components/Button';
 import { Notice } from '../../components/Notice';
 import { PageLayout } from '../../components/PageLayout';
 import { useToast } from '../../components/Toast';
@@ -50,8 +49,8 @@ export function ExportCenter() {
   return (
     <PageLayout title="Exportar" lede="Baixe o seu projeto para compartilhar com parceiros, professores ou investidores.">
       <div className="stack">
-        <Notice kind="warn" title="Por enquanto os arquivos trazem só os dados básicos do projeto.">
-          Os módulos preenchidos e os slides do pitch ainda não entram nos arquivos. Para mostrar o pitch completo, use a apresentação na página Pitch.
+        <Notice kind="warn" title="O plano de negócios em Word ainda traz só os dados básicos do projeto.">
+          Os módulos preenchidos ainda não entram no arquivo. O pitch em PowerPoint já sai completo, com os slides do último pitch gerado.
         </Notice>
 
         <ul className="cards-grid">
@@ -66,16 +65,27 @@ export function ExportCenter() {
           <li className="card stack stack--sm">
             <Presentation size={28} aria-hidden="true" />
             <h2>Pitch (PPTX)</h2>
-            <p className="muted">Apresentação do PowerPoint com um slide de título do projeto.</p>
+            <p className="muted">Os slides do último pitch gerado, com os tópicos e o roteiro de fala nas anotações do apresentador. Abre no PowerPoint e no Google Slides.</p>
             <div><Button variant="primary" onClick={() => exportar('pptx')} disabled={busy !== null}>
               <Download size={18} aria-hidden="true" /> {busy === 'pptx' ? 'Gerando arquivo…' : 'Exportar pitch (PPTX)'}
             </Button></div>
           </li>
           <li className="card stack stack--sm">
             <File size={28} aria-hidden="true" />
-            <h2>Quadro do projeto (PDF) <Badge variant="soon">em breve</Badge></h2>
-            <p className="muted">O quadro do projeto em formato A4, para imprimir. Ainda não está disponível.</p>
-            <div><Button disabled><Download size={18} aria-hidden="true" /> PDF em breve</Button></div>
+            <h2>Quadro em branco, para imprimir</h2>
+            <p className="muted">
+              O quadro gcanvas com as sete etapas numeradas, para preencher à mão em sala. Abra a folha e use
+              Imprimir do navegador (ou Salvar como PDF). O quadro já preenchido com as respostas do projeto
+              ainda não está disponível.
+            </p>
+            <div className="cluster">
+              <a className={buttonClass('primary')} href="/quadro-impresso" target="_blank" rel="noreferrer">
+                <Printer size={18} aria-hidden="true" /> Folha A4
+              </a>
+              <a className={buttonClass('ghost')} href="/quadro-impresso?a3" target="_blank" rel="noreferrer">
+                Folha A3
+              </a>
+            </div>
           </li>
         </ul>
       </div>

@@ -130,8 +130,10 @@ async function mockApi(page, flags = {}) {
     if (p.endsWith('/activity')) return json(atividade);
     if (p.endsWith('/investor-matching')) return json(investidores);
     if (p === '/settings') return flags.settingsOk ? json({ nome: 'Jó Silva', telefone: '(11) 99999-0000', cargo: 'Fundador' }) : json({ message: 'Erro ao buscar configurações' }, 500);
-    if (p.endsWith('/pn_sumario/generate')) return json({ sumario: 'Texto fixo de demonstração para o sumário executivo.' });
-    if (p.endsWith('/pn_risco/identify')) return json({ riscos: [{ risco: 'Mudança regulatória não prevista', g: 5, u: 3, t: 4 }] });
+    if (p.endsWith('/metodo/sumario')) return json({ sumario: 'Rascunho simulado do sumário executivo. [a completar: tamanho do mercado]' });
+    if (p.endsWith('/metodo/riscos')) return json({ riscos: [{ risco: 'Mudança regulatória não prevista', motivo: 'Simulado.' }] });
+    if (p.endsWith('/metodo/sintese')) return json({ sintese: 'Síntese simulada.', incoerencias: [], lacunas: [] });
+    if (p.endsWith('/metodo/fofa/estrategias')) return json({ estrategias: ['Estratégia simulada.'] });
     if (p.endsWith('/pmf/evaluate')) return json({ veredito: 'Ainda sem ajuste claro ao mercado', confianca: 62, leitura: 'A retenção e o NPS são promissores, mas a amostra é pequena.', acoes: ['O produto agrada a uma parte do público.'], proximosPassos: ['Coletar pelo menos 40 respostas.'] });
     if (p === '/pitch/formats') return json(formats);
     if (p === '/pitch/pitch-1') return json(pitch);

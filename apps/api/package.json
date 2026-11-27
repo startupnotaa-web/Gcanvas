@@ -8,7 +8,7 @@
     "start": "prisma migrate deploy && tsx dist/server.js",
     "seed": "tsx prisma/seed.ts",
     "typecheck": "tsc --noEmit",
-    "test": "node --import tsx --test src/lib/llm.test.ts src/lib/aprofundar.test.ts src/lib/mentor.test.ts src/lib/hipotesesIa.test.ts",
+    "test": "node --import tsx --test src/lib/llm.test.ts src/lib/aprofundar.test.ts src/lib/mentor.test.ts src/lib/hipotesesIa.test.ts src/lib/metodoIa.test.ts src/lib/pitchIa.test.ts",
     "lint": "eslint \"src/**/*.ts\"",
     "postinstall": "prisma generate",
     "build:vercel": "prisma generate && DATABASE_URL=\"${DATABASE_URL_UNPOOLED:-$DATABASE_URL}\" prisma db push --skip-generate && esbuild src/app.ts --bundle --platform=node --target=node20 --format=cjs --outfile=dist-vercel/app.js --packages=external --alias:@gcanvas/shared=../../packages/shared/src/index.ts"

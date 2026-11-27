@@ -7,6 +7,7 @@ import '../../styles/board-tints.css';
 import './landing.css';
 import './sections.css';
 import { Hero } from './Hero';
+import { Hipotese } from './sections/Hipotese';
 import { StageCurve } from './sections/StageCurve';
 import { Audiences } from './sections/Audiences';
 import { Evidence } from './sections/Evidence';
@@ -70,6 +71,7 @@ export function Landing() {
 
       <main id="conteudo" tabIndex={-1}>
         <Hero />
+        <Hipotese />
         <StageCurve />
         <Audiences />
         <Evidence />

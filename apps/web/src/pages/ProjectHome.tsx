@@ -10,6 +10,8 @@ import { Button, buttonClass } from '../components/Button';
 import { HexLoader } from '../components/HexLoader';
 import { STATUS_LABEL } from '../components/Badge';
 import { EstagioStartup } from '../components/EstagioStartup';
+import { ProjetoConfig } from '../components/ProjetoConfig';
+import { EixosCerne } from '../components/EixosCerne';
 
 function StepHeading({ step, id }: { step: StepProgress; id: string }) {
   return (
@@ -103,7 +105,7 @@ export function ProjectHome() {
         <div className="page-head__text">
           <h1>{store.projectName}</h1>
           <p className="page-head__lede">
-            Este é o quadro do projeto. Cada caixa é um módulo: clique para abrir e preencher.
+            Este é o quadro do projeto: a síntese inicial do negócio, em sete etapas. Cada caixa é um módulo: clique para abrir e preencher. Depois, os capítulos do Planejamento aprofundam cada parte.
           </p>
         </div>
       </div>
@@ -160,6 +162,10 @@ export function ProjectHome() {
           </p>
         </div>
       </div>
+
+      <EixosCerne />
+
+      <ProjetoConfig projectId={projectId} />
     </>
   );
 }

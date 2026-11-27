@@ -18,7 +18,15 @@ export type {
 };
 
 export * from './financas';
+export * from './investidor';
+export * from './glossarioInvestidor';
 export * from './hipoteses';
 export * from './mercado';
 export * from './estagio';
 export * from './incubacao';
+export * from './cerne';
+export * from './fofa';
+export * from './metodologias';
+export * from './questoes';
+export * from './pitch';
+export * from './pitchFormatos';

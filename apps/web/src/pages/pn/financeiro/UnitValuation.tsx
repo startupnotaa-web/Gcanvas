@@ -1,6 +1,7 @@
 import { useId } from 'react';
-import type { ModeloFinanceiro, ResultadoFinanceiro } from '@gcanvas/shared';
+import { recorrencia, usoDosRecursos, type ModeloFinanceiro, type ResultadoFinanceiro } from '@gcanvas/shared';
 import { CampoNum, fmtBrl, fmtNum, fmtPct } from './campos';
+import { Button } from '../../../components/Button';
 
 interface Props {
   modelo: ModeloFinanceiro;
@@ -13,6 +14,11 @@ export function UnitEconomicsView({ modelo, resultado, mudar }: Props) {
   const u = resultado.unit;
   const unit = modelo.unit;
   const semRecorrente = !modelo.produtos.some((p) => p.recorrente) && !unit.ticketMensal;
+  // A projeção não separa receita recorrente de não recorrente: MRR só é mostrado quando todos os produtos são assinatura.
+  const todosRecorrentes = modelo.produtos.length > 0 && modelo.produtos.every((p) => p.recorrente);
+  const mes12 = resultado.cenarios.base.meses[11];
+  const rec = todosRecorrentes && mes12 ? recorrencia([mes12.receitaBruta]) : null;
+  const retencao = unit.churnMensal > 0 && unit.churnMensal <= 100 ? 100 - unit.churnMensal : null;
   return (
     <section className="module__section" aria-labelledby={id}>
       <h2 id={id}>Indicadores de unidade (unit economics)</h2>
@@ -36,9 +42,19 @@ export function UnitEconomicsView({ modelo, resultado, mudar }: Props) {
           <div className="kpi"><span className="kpi__label">Valor do cliente no tempo (LTV)</span><span className="kpi__value">{fmtBrl(u.ltv)}</span></div>
           <div className="kpi"><span className="kpi__label">LTV ÷ CAC</span><span className="kpi__value">{u.ltvSobreCac === null ? '—' : `${fmtNum(u.ltvSobreCac, 1)}×`}</span></div>
           <div className="kpi"><span className="kpi__label">Meses para recuperar o CAC</span><span className="kpi__value">{u.paybackCacMeses === null ? '—' : fmtNum(u.paybackCacMeses)}</span></div>
+          <div className="kpi"><span className="kpi__label">Retenção mensal de clientes</span><span className="kpi__value">{retencao === null ? '—' : fmtPct(retencao)}</span></div>
+          {rec && (
+            <>
+              <div className="kpi"><span className="kpi__label">MRR no mês 12</span><span className="kpi__value">{fmtBrl(rec.mrr)}</span></div>
+              <div className="kpi"><span className="kpi__label">ARR no mês 12</span><span className="kpi__value">{fmtBrl(rec.arr)}</span></div>
+            </>
+          )}
         </div>
       )}
-      <p className="muted">Referência de mercado, não regra: investidores costumam procurar LTV pelo menos 3 vezes maior que o CAC e recuperação do CAC em até 12 meses.</p>
+      {!todosRecorrentes && !semRecorrente && (
+        <p className="muted">MRR e ARR só aparecem quando todos os produtos são assinatura, porque a projeção não separa receita recorrente da pontual.</p>
+      )}
+      <p className="muted">Referências de mercado, não regras, e variam por fonte e por modelo de negócio: LTV de 3 vezes o CAC é a referência mais citada; o payback do CAC mais citado é de até 12 meses, e a mediana de SaaS medida em 2024 passou de 14 para 18 meses.</p>
     </section>
   );
 }
@@ -100,6 +116,7 @@ export function ValuationView({ modelo, resultado, mudar }: Props) {
           <div className="kpi"><span className="kpi__label">Participação do investidor</span><span className="kpi__value">{fmtPct(r.participacaoInvestidor)}</span></div>
           <div className="kpi"><span className="kpi__label">Participação dos sócios depois</span><span className="kpi__value">{fmtPct(r.participacaoSocios)}</span></div>
         </div>
+        <UsoRecursosEditor modelo={modelo} mudar={mudar} />
         {resultado.cenarios.base.saude.necessidadeCapital > 0 && (
           <p className="muted">
             Pela projeção, o negócio precisa de {fmtBrl(resultado.cenarios.base.saude.necessidadeCapital)} no pior momento (mês {resultado.cenarios.base.saude.mesPiorCaixa}).
@@ -108,5 +125,46 @@ export function ValuationView({ modelo, resultado, mudar }: Props) {
         )}
       </section>
     </>
+  );
+}
+
+/** Uso dos recursos: divide o valor captado por destino. Só mostra se fecha; não avalia a qualidade do plano. */
+function UsoRecursosEditor({ modelo, mudar }: { modelo: ModeloFinanceiro; mudar: (p: Partial<ModeloFinanceiro>) => void }) {
+  const itens = modelo.usoRecursos ?? [];
+  const r = usoDosRecursos(modelo.rodada.valorCaptado, itens);
+  const set = (novos: { nome: string; valor: number }[]) => mudar({ usoRecursos: novos });
+
+  return (
+    <div className="uso-recursos">
+      <h3>Uso dos recursos</h3>
+      <p className="muted">Para onde vai cada real captado. A soma precisa fechar com o valor que você quer captar.</p>
+      {itens.map((item, i) => (
+        <div key={i} className="uso-recursos__linha">
+          <input
+            aria-label={`Destino ${i + 1}`}
+            type="text"
+            placeholder="Ex.: equipe, marketing, produto"
+            value={item.nome}
+            onChange={(e) => set(itens.map((x, j) => (j === i ? { ...x, nome: e.target.value } : x)))}
+          />
+          <CampoNum label="Valor" prefix="R$" value={item.valor} onChange={(valor) => set(itens.map((x, j) => (j === i ? { ...x, valor } : x)))} />
+          <Button variant="ghost" size="sm" onClick={() => set(itens.filter((_, j) => j !== i))}>
+            Remover
+          </Button>
+        </div>
+      ))}
+      <Button size="sm" onClick={() => set([...itens, { nome: '', valor: 0 }])}>
+        Adicionar destino
+      </Button>
+      <p className={r.fecha ? 'muted' : 'uso-recursos__alerta'} role="status">
+        {r.totalCaptado === 0
+          ? 'Informe o valor que você quer captar para conferir a divisão.'
+          : r.fecha
+            ? `Os destinos somam ${fmtBrl(r.alocado)}, igual ao valor captado.`
+            : r.diferenca > 0
+              ? `Faltam ${fmtBrl(r.diferenca)} para alocar.`
+              : `Os destinos somam ${fmtBrl(-r.diferenca)} a mais que o valor captado.`}
+      </p>
+    </div>
   );
 }

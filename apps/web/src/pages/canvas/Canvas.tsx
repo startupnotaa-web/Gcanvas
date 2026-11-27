@@ -6,13 +6,15 @@ import { findItem } from '../../lib/journey';
 import { ModuleLayout } from '../../components/ModuleLayout';
 import { useProjectStore } from '../../store/useProjectStore';
 import { Button, buttonClass } from '../../components/Button';
-import { Badge, StatusBadge, statusFromPct } from '../../components/Badge';
+import { StatusBadge, statusFromPct } from '../../components/Badge';
 import { Notice } from '../../components/Notice';
 import { ProgressBar } from '../../components/ProgressHex';
-import { useToast } from '../../components/Toast';
 import { api } from '../../lib/api';
+import { Field } from '../../components/Field';
+import { useModule } from '../../lib/useModule';
 
 const SUMMARY = ['ideacao', 'ideario', 'swot', 'inovacao', 'gerenciais', 'kpi'];
+const MIN_BRIEFING = 20;
 
 /** Primeiro campo preenchido do módulo, cortado em 80 caracteres. */
 function excerpt(campos?: Record<string, unknown>) {
@@ -24,18 +26,24 @@ function excerpt(campos?: Record<string, unknown>) {
 export function Canvas() {
   const { id } = useParams<{ id: string }>();
   const modules = useProjectStore((s) => s.modules);
-  const toast = useToast();
-  const [sintese, setSintese] = useState<string | null>(null);
+  // Um campo só: o briefing que a pessoa escreve. Ele define o % do módulo.
+  const { campos, set } = useModule('canvas', 1);
+  const briefing: string = campos.briefing || '';
+  const podeConferir = briefing.trim().length >= MIN_BRIEFING;
+  const [conferencia, setConferencia] = useState<{ incoerencias: string[]; lacunas: string[] } | null>(null);
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
 
-  const handleSintese = async () => {
+  // A IA não escreve o briefing: só compara o texto da pessoa com os módulos e aponta o que não combina.
+  const handleConferir = async () => {
     setLoading(true);
     setFailed(false);
     try {
-      const res = await api.post(`/projects/${id}/modules/canvas/sintese`, { modules });
-      setSintese(res.data.sintese);
-      toast.show({ kind: 'info', text: 'Síntese gerada (demonstração).' });
+      const res = await api.post(`/projects/${id}/metodo/coerencia`, { briefing });
+      setConferencia({
+        incoerencias: Array.isArray(res.data?.incoerencias) ? res.data.incoerencias : [],
+        lacunas: Array.isArray(res.data?.lacunas) ? res.data.lacunas : [],
+      });
     } catch (e) {
       console.error(e);
       setFailed(true);
@@ -48,9 +56,9 @@ export function Canvas() {
     <ModuleLayout
       projectId={id!}
       moduleId="canvas"
-      moduleName="Descrição do negócio"
-      framework="Síntese integrada"
-      bannerText="Este módulo não tem campos para preencher. Ele reúne os seis módulos anteriores numa visão só, para você conferir se as respostas combinam entre si."
+      moduleName="Síntese do negócio"
+      framework="Síntese integrada do modelo"
+      bannerText="Última etapa do quadro. Releia os seis módulos anteriores, que aparecem resumidos abaixo, e escreva o briefing do negócio com as suas palavras. Depois, confira se o briefing e os módulos contam a mesma história."
     >
       <ul className="summary-grid" aria-label="Resumo dos módulos">
         {SUMMARY.map((key) => {
@@ -72,29 +80,52 @@ export function Canvas() {
         })}
       </ul>
 
-      <section className="module__section" aria-labelledby="sintese-title">
+      <Field
+        label="Briefing do negócio"
+        hint="Em até cinco linhas, com as suas palavras: o que é o negócio, para quem, que problema resolve, como ganha dinheiro e por que a sua equipe. Use o que você já respondeu nos módulos acima. Este texto é o ponto de partida do Sumário executivo, no Planejamento."
+        rows={6}
+        value={briefing}
+        onChange={(v) => set('briefing', v)}
+      />
+
+      <section className="module__section" aria-labelledby="coerencia-title">
         <div className="module__section-head">
-          <h2 id="sintese-title">Síntese do modelo de negócio</h2>
+          <h2 id="coerencia-title">Conferir a coerência</h2>
           <div className="cluster">
-            <Button onClick={handleSintese} disabled={loading}>
-              <Sparkles size={16} aria-hidden="true" /> {loading ? 'Gerando síntese…' : 'Gerar síntese'}
+            <Button onClick={handleConferir} disabled={loading || !podeConferir}>
+              <Sparkles size={16} aria-hidden="true" /> {loading ? 'Conferindo…' : 'Conferir com IA'}
             </Button>
-            <Badge variant="demo" title="O texto devolvido é um exemplo fixo, igual para todos os projetos.">Demonstração</Badge>
             <Link to={routes.diagnostico(id!)} className={buttonClass('ghost')}>Gerar diagnóstico</Link>
           </div>
         </div>
+        <p className="ff__hint">
+          {podeConferir
+            ? 'A IA compara o seu briefing com os módulos e aponta o que não combina ou o que falta. Ela não reescreve o seu texto: quem decide o que mudar é você.'
+            : 'Escreva o briefing para poder conferir a coerência com os módulos.'}
+        </p>
         {failed && (
-          <Notice title="Não foi possível gerar a síntese." action={<Button size="sm" onClick={handleSintese}>Tentar de novo</Button>}>
-            A conexão pode ter caído. Seus módulos continuam salvos.
+          <Notice title="Não foi possível conferir agora." action={<Button size="sm" onClick={handleConferir}>Tentar de novo</Button>}>
+            A IA não respondeu. O seu briefing e os módulos continuam salvos.
           </Notice>
         )}
-        {sintese && (
-          <div className="demo-box">
-            <div className="demo-box__head">
-              <Badge variant="demo">Demonstração</Badge>
-              <p className="muted">Texto de exemplo, igual para todos os projetos. A síntese de verdade ainda não existe.</p>
-            </div>
-            <p>{sintese}</p>
+        {conferencia && (
+          <div className="ai-card" aria-live="polite">
+            <p className="hip-ia__title"><span className="ai-mark">Conferência da IA</span>, feita só com o que você escreveu</p>
+            {conferencia.incoerencias.length === 0 && conferencia.lacunas.length === 0 && (
+              <p>Não encontrei pontos em que o briefing e os módulos se contradizem, nem perguntas sem resposta. Releia mesmo assim: a decisão é sua.</p>
+            )}
+            {conferencia.incoerencias.length > 0 && (
+              <>
+                <p className="hip-ia__title">O que não combina</p>
+                <ul>{conferencia.incoerencias.map((t) => <li key={t}>{t}</li>)}</ul>
+              </>
+            )}
+            {conferencia.lacunas.length > 0 && (
+              <>
+                <p className="hip-ia__title">O que o briefing ainda não responde</p>
+                <ul>{conferencia.lacunas.map((t) => <li key={t}>{t}</li>)}</ul>
+              </>
+            )}
           </div>
         )}
       </section>

@@ -1,6 +1,8 @@
 /**
- * Modo Incubação: acompanhamento de uma turma nos cinco eixos do modelo CERNE
- * (empreendedor, tecnologia, mercado, gestão e capital).
+ * Modo Incubação: acompanhamento de uma turma nos cinco eixos do Modelo CERNE 2025, no nível
+ * Empreendimento (empreendedor, tecnologia, mercado, gestão e capital). Os níveis de maturidade
+ * CERNE 1 a 4 se referem ao ambiente de inovação, não ao empreendimento. A meta por semestre e a
+ * escala de notas são regras deste módulo; não encontrei esses valores no regulamento do CERNE 2025.
  *
  * Regras que valem para dados reais e de demonstração:
  * - a maturidade de um eixo vem só de notas lançadas por mentores (1 a 5);
@@ -246,7 +248,7 @@ export function turmaDemonstracao(): Turma {
     mentoriasNoMes: 11,
     projetos: [
       {
-        id: 'safra-atenta', nome: 'Safra Atenta', setor: 'AgriTech',
+        id: 'olho-na-safra', nome: 'Olho na Safra', setor: 'AgriTech',
         resumo: 'IA que detecta pragas em fotos da lavoura feitas no celular, vendida a cooperativas.',
         hipoteses: { validadas: 3, descartadas: 1, emTeste: 2 }, entrevistas: 12, entregaveis: ent(2), ultimaMentoria: '2026-11-07',
         duvidasMentorIa: ['como precificar a assinatura', 'como precificar a assinatura', 'como precificar a assinatura', 'LGPD em fotos de propriedades'],
@@ -283,7 +285,7 @@ export function turmaDemonstracao(): Turma {
       },
     ],
     notas: [
-      ...notasDe('safra-atenta', [
+      ...notasDe('olho-na-safra', [
         ['empreendedor', 4, 'Equipe complementar: agrônoma e desenvolvedor dedicados meio período.', ['Termo de dedicação da equipe', 'Currículos no módulo Equipe'], M.emp, '2026-11-18'],
         ['tecnologia', 3, 'Protótipo reconhece três pragas com fotos de teste; falta testar em campo.', ['Relatório do protótipo', 'Hipótese de solução em teste'], M.tec, '2026-11-19'],
         ['mercado', 3, 'Problema validado com produtores; cooperativas ainda não receberam proposta.', ['3 hipóteses validadas', '12 entrevistas registradas'], M.mer, '2026-11-21'],
