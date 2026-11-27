@@ -1,6 +1,8 @@
 /**
- * Modo Incubação: acompanhamento de uma turma nos cinco eixos do modelo CERNE
- * (empreendedor, tecnologia, mercado, gestão e capital).
+ * Modo Incubação: acompanhamento de uma turma nos cinco eixos do Modelo CERNE 2025, no nível
+ * Empreendimento (empreendedor, tecnologia, mercado, gestão e capital). Os níveis de maturidade
+ * CERNE 1 a 4 se referem ao ambiente de inovação, não ao empreendimento. A meta por semestre e a
+ * escala de notas são regras deste módulo; não encontrei esses valores no regulamento do CERNE 2025.
  *
  * Regras que valem para dados reais e de demonstração:
  * - a maturidade de um eixo vem só de notas lançadas por mentores (1 a 5);

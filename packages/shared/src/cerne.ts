@@ -1,7 +1,7 @@
 import { EIXOS, type Eixo } from './incubacao';
 
 /**
- * Ligação entre os módulos do gcanvas e os cinco eixos do modelo CERNE (Anprotec/Sebrae).
+ * Ligação entre os módulos do gcanvas e os cinco eixos do Modelo CERNE 2025 (Anprotec/Sebrae), no nível Empreendimento.
  * Um módulo pode alimentar mais de um eixo. A ligação é uma proposta de trabalho, sujeita a revisão
  * da equipe do programa. Os módulos sem eixo (Síntese do negócio, Sumário executivo, Pitch) não entram.
  */
