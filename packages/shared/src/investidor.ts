@@ -76,10 +76,3 @@ export function churnMensal(clientesNoInicio: number, cancelamentos: number) {
   const churn = Math.min(100, (cancelamentos / clientesNoInicio) * 100);
   return { churnPct: churn, retencaoPct: 100 - churn };
 }
-
-/** Cenários: o aluno informa o fator de cada cenário sobre a projeção base. Nenhum valor padrão é imposto. */
-export function cenarios(baseMensal: number[], fatores: { nome: string; fator: number }[]) {
-  return fatores
-    .filter((f) => finito(f.fator) && f.fator >= 0)
-    .map((f) => ({ nome: f.nome, valores: baseMensal.map((v) => (finito(v) ? v * f.fator : 0)) }));
-}

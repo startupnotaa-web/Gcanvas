@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import { usoDosRecursos, type ModeloFinanceiro, type ResultadoFinanceiro } from '@gcanvas/shared';
+import { recorrencia, usoDosRecursos, type ModeloFinanceiro, type ResultadoFinanceiro } from '@gcanvas/shared';
 import { CampoNum, fmtBrl, fmtNum, fmtPct } from './campos';
 import { Button } from '../../../components/Button';
 
@@ -14,6 +14,11 @@ export function UnitEconomicsView({ modelo, resultado, mudar }: Props) {
   const u = resultado.unit;
   const unit = modelo.unit;
   const semRecorrente = !modelo.produtos.some((p) => p.recorrente) && !unit.ticketMensal;
+  // A projeção não separa receita recorrente de não recorrente: MRR só é mostrado quando todos os produtos são assinatura.
+  const todosRecorrentes = modelo.produtos.length > 0 && modelo.produtos.every((p) => p.recorrente);
+  const mes12 = resultado.cenarios.base.meses[11];
+  const rec = todosRecorrentes && mes12 ? recorrencia([mes12.receitaBruta]) : null;
+  const retencao = unit.churnMensal > 0 && unit.churnMensal <= 100 ? 100 - unit.churnMensal : null;
   return (
     <section className="module__section" aria-labelledby={id}>
       <h2 id={id}>Indicadores de unidade (unit economics)</h2>
@@ -37,7 +42,17 @@ export function UnitEconomicsView({ modelo, resultado, mudar }: Props) {
           <div className="kpi"><span className="kpi__label">Valor do cliente no tempo (LTV)</span><span className="kpi__value">{fmtBrl(u.ltv)}</span></div>
           <div className="kpi"><span className="kpi__label">LTV ÷ CAC</span><span className="kpi__value">{u.ltvSobreCac === null ? '—' : `${fmtNum(u.ltvSobreCac, 1)}×`}</span></div>
           <div className="kpi"><span className="kpi__label">Meses para recuperar o CAC</span><span className="kpi__value">{u.paybackCacMeses === null ? '—' : fmtNum(u.paybackCacMeses)}</span></div>
+          <div className="kpi"><span className="kpi__label">Retenção mensal de clientes</span><span className="kpi__value">{retencao === null ? '—' : fmtPct(retencao)}</span></div>
+          {rec && (
+            <>
+              <div className="kpi"><span className="kpi__label">MRR no mês 12</span><span className="kpi__value">{fmtBrl(rec.mrr)}</span></div>
+              <div className="kpi"><span className="kpi__label">ARR no mês 12</span><span className="kpi__value">{fmtBrl(rec.arr)}</span></div>
+            </>
+          )}
         </div>
+      )}
+      {!todosRecorrentes && !semRecorrente && (
+        <p className="muted">MRR e ARR só aparecem quando todos os produtos são assinatura, porque a projeção não separa receita recorrente da pontual.</p>
       )}
       <p className="muted">Referências de mercado, não regras, e variam por fonte e por modelo de negócio: LTV de 3 vezes o CAC é a referência mais citada; o payback do CAC mais citado é de até 12 meses, e a mediana de SaaS medida em 2024 passou de 14 para 18 meses.</p>
     </section>

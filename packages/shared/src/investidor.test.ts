@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { usoDosRecursos, diluicaoEquity, participacaoSafeTeto, queimaMensal, recorrencia, churnMensal, cenarios } from './investidor';
+import { usoDosRecursos, diluicaoEquity, participacaoSafeTeto, queimaMensal, recorrencia, churnMensal } from './investidor';
 
 test('uso dos recursos confere se fecha com o valor captado', () => {
   const r = usoDosRecursos(100000, [{ nome: 'Equipe', valor: 60000 }, { nome: 'Marketing', valor: 40000 }]);
@@ -36,10 +36,4 @@ test('MRR e ARR, churn e retenção', () => {
   assert.equal(c.churnPct, 5);
   assert.equal(c.retencaoPct, 95);
   assert.equal(churnMensal(0, 0).churnPct, null);
-});
-
-test('cenários aplicam só os fatores informados', () => {
-  const r = cenarios([100, 200], [{ nome: 'Pessimista', fator: 0.5 }, { nome: 'Base', fator: 1 }]);
-  assert.deepEqual(r[0].valores, [50, 100]);
-  assert.deepEqual(r[1].valores, [100, 200]);
 });
