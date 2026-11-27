@@ -12,7 +12,7 @@ export function StageCurve() {
         <p className="gl-label">Onde o gcanvas atua</p>
         <h2 id="curva-title" className="gl-h2">Da ideia à escala, com evidências em cada passo.</h2>
         <p className="gl-lede">{MENSAGEM_GCANVAS}</p>
-        <JornadaGcanvas comCabecalho={false} />
+        <JornadaGcanvas comCabecalho={false} compacto />
       </div>
     </section>
   );

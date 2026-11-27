@@ -34,6 +34,24 @@ interface Props {
   atual?: number;
   /** Mostra título e mensagem orientadora (a página inicial já tem os seus). */
   comCabecalho?: boolean;
+  /**
+   * Versão enxuta (página inicial): estágios com o laço de aprendizagem, a seta do pivô e as fontes de
+   * recursos. Sem a faixa "o que o gcanvas oferece" e sem o quadro do ciclo.
+   */
+  compacto?: boolean;
+}
+
+/** Laço dentro de cada estágio: avança-se por ciclos de teste, não em linha reta. */
+function Laco() {
+  return (
+    <span className="jg__laco">
+      <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M20 12a8 8 0 1 1-2.34-5.66" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+        <path d="M20 4v5h-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+      testar · aprender · decidir
+    </span>
+  );
 }
 
 /**
@@ -41,7 +59,7 @@ interface Props {
  * em cada estágio e o ciclo de aprendizagem (avançar, pivotar, testar novamente), que não é linear.
  * Estágios e fontes de recursos: referência do modelo de maturidade da Lean VC, publicado pelo Sebrae Startups.
  */
-export function JornadaGcanvas({ atual, comCabecalho = true }: Props) {
+export function JornadaGcanvas({ atual, comCabecalho = true, compacto = false }: Props) {
   const uid = useId();
   return (
     <div className="jg">
@@ -53,6 +71,10 @@ export function JornadaGcanvas({ atual, comCabecalho = true }: Props) {
       )}
 
       <div className="jg__grade" role="group" aria-label="Jornada de evolução e maturidade dos negócios">
+        <div className="jg__pivo" aria-hidden="true">
+          <span className="jg__pivo-arco" />
+          <span className="jg__pivo-texto"><strong>Pivô:</strong> mudar a proposta, o público ou a solução pode levar o negócio de volta a um estágio anterior</span>
+        </div>
         <ol className="jg__estagios">
           {ESTAGIOS_STARTUP.map((e, i) => (
             <li
@@ -65,10 +87,17 @@ export function JornadaGcanvas({ atual, comCabecalho = true }: Props) {
               {atual === i && <span className="jg__voce">Seu negócio está aqui</span>}
               <span className="jg__marco">{DETALHE[i].marco}</span>
               <span className="jg__desc">{DETALHE[i].descricao}</span>
+              <Laco />
             </li>
           ))}
         </ol>
 
+        <p className="sr-only">
+          Os estágios seguem em sequência, mas em cada um o negócio avança por ciclos de teste, aprendizagem e
+          decisão. Um pivô (mudar a proposta, o público ou a solução) pode levar o negócio de volta a um estágio anterior.
+        </p>
+
+        {!compacto && (<>
         <p className="jg__faixa-titulo">O que o gcanvas oferece em cada estágio</p>
         <ul className="jg__faixa">
           {DETALHE.map((d, i) => (
@@ -78,6 +107,7 @@ export function JornadaGcanvas({ atual, comCabecalho = true }: Props) {
             </li>
           ))}
         </ul>
+        </>)}
 
         <p className="jg__faixa-titulo jg__faixa-titulo--recursos">Fontes de recursos associadas</p>
         <ul className="jg__recursos">
@@ -90,6 +120,7 @@ export function JornadaGcanvas({ atual, comCabecalho = true }: Props) {
         </ul>
       </div>
 
+      {!compacto && (
       <div className="jg__ciclo">
         <svg className="jg__ciclo-svg" viewBox="0 0 330 220" role="img" aria-labelledby={`${uid}-ciclo`}>
           <title id={`${uid}-ciclo`}>Ciclo de aprendizagem: testar, aprender e decidir entre avançar, pivotar ou testar novamente</title>
@@ -143,6 +174,7 @@ export function JornadaGcanvas({ atual, comCabecalho = true }: Props) {
           </dl>
         </div>
       </div>
+      )}
 
       <p className="jg__nota">
         Representação ilustrativa e não linear. Os estágios e as fontes de recursos são referências do modelo de

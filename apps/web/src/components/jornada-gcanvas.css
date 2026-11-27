@@ -36,8 +36,9 @@
 }
 .jg__estagio {
   position: relative;
-  display: grid;
-  align-content: start;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
   gap: 4px;
   padding: 14px 14px 16px;
   border: 1px solid var(--jg-tinta);
@@ -69,9 +70,61 @@
 }
 .jg__estagio.is-atual .jg__num { background: var(--jg-grad); }
 .jg__nome { font-weight: 700; font-size: 1.0625rem; text-transform: uppercase; letter-spacing: 0.03em; }
-.jg__voce { justify-self: start; padding: 2px 6px; font-size: 0.75rem; font-weight: 600; color: #fff; background: var(--jg-cor); }
+.jg__voce { padding: 2px 6px; font-size: 0.75rem; font-weight: 600; color: #fff; background: var(--jg-cor); }
 .jg__marco { font-weight: 600; font-size: 0.875rem; }
-.jg__desc { font-size: 0.875rem; color: var(--jg-cinza); line-height: 1.4; }
+.jg__desc { font-size: 0.875rem; color: var(--jg-cinza); line-height: 1.4; margin-bottom: 10px; }
+
+/* Laço de aprendizagem em cada estágio */
+.jg__laco {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px dashed var(--jg-linha);
+  align-self: stretch;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--jg-cinza);
+}
+.jg__estagio.is-atual .jg__laco { color: var(--jg-cor); }
+
+/* Seta do pivô: de Tração de volta a Validação, desenhada acima dos cartões (colunas 2 e 3). */
+.jg__pivo {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  align-items: end;
+  margin-bottom: -2px;
+}
+.jg__pivo-arco {
+  grid-column: 2 / 4;
+  position: relative;
+  height: 22px;
+  /* do centro da coluna 2 ao centro da coluna 3 */
+  margin: 0 25%;
+  border: 2px dashed var(--jg-tinta);
+  border-bottom: 0;
+  border-radius: 10px 10px 0 0;
+}
+/* ponta da seta: na extremidade esquerda, apontando para baixo (volta à Validação) */
+.jg__pivo-arco::after {
+  content: '';
+  position: absolute;
+  left: -7px;
+  bottom: -8px;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-top: 9px solid var(--jg-tinta);
+}
+.jg__pivo-texto {
+  grid-column: 4 / 6;
+  align-self: center;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  color: var(--jg-cinza);
+}
+.jg__pivo-texto strong { color: var(--jg-tinta); }
 
 .jg__faixa-titulo { margin: 8px 0 0; font-size: 0.8125rem; font-weight: 600; color: var(--jg-cinza); }
 .jg__faixa li {
@@ -126,6 +179,9 @@
 .jg__nota { margin: 0; font-size: 0.8125rem; color: var(--jg-cinza); max-width: 90ch; }
 
 @media (max-width: 860px) {
+  .jg__pivo { display: block; margin-bottom: 4px; }
+  .jg__pivo-arco { display: none; }
+  .jg__pivo-texto { display: block; padding-left: 12px; border-left: 2px dashed var(--jg-tinta); }
   .jg__estagios,
   .jg__faixa,
   .jg__recursos { grid-template-columns: 1fr; }
