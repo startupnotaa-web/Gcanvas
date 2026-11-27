@@ -1446,3 +1446,7 @@ div.teste__itens { padding-left: 0; }
 .uso-recursos { display: flex; flex-direction: column; gap: var(--sp-3); margin-top: var(--sp-4); }
 .uso-recursos__linha { display: grid; grid-template-columns: 1fr 1fr auto; gap: var(--sp-3); align-items: end; }
 .uso-recursos__alerta { color: var(--warn, #b45309); font-weight: 600; }
+.fin-checklist { border: 1px solid var(--rule, #d9d4c7); padding: var(--sp-3); margin: var(--sp-3) 0; display: grid; gap: var(--sp-2); list-style: none; }
+.fin-checklist legend { font-weight: 600; padding: 0 var(--sp-2); }
+.fin-checklist__item { display: grid; grid-template-columns: 1fr minmax(160px, 220px); gap: var(--sp-3); align-items: center; }
+.fin-checklist--pacto .fin-checklist__item { grid-template-columns: auto 1fr; align-items: start; }
