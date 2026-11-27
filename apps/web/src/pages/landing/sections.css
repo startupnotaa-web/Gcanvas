@@ -387,8 +387,7 @@
 @media (max-width: 559px) { .gl-hip__dados div { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
 
 /* Curva de estágios */
-.gl-curva__scroll { overflow-x: auto; margin-top: var(--space-32); }
-.gl-curva__svg { display: block; width: 100%; min-width: 720px; height: auto; font-family: var(--font-mono); }
+.gl-curva .jg { margin-top: var(--space-32); }
 .gl .gl-note { margin-top: var(--space-16); font-size: 12px; line-height: 1.5; color: var(--ink-2); max-width: 70ch; }
 
 /* Públicos */

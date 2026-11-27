@@ -1,0 +1,146 @@
+/* Jornada de maturidade e ciclo de aprendizagem. Cores próprias (iguais às do site), para funcionar
+   tanto na página inicial quanto dentro da plataforma. */
+.jg {
+  --jg-tinta: #14110f;
+  --jg-cinza: #5c554c;
+  --jg-linha: #d8d0c2;
+  --jg-fundo: #f6f2ea;
+  --jg-cor: #c4267e;
+  --jg-grad: linear-gradient(90deg, #ed1e5a, #c4267e 50%, #9b2aa0);
+  display: grid;
+  gap: 28px;
+  color: var(--jg-tinta);
+  font-family: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+.jg__rotulo {
+  margin: 0 0 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #a3215f;
+}
+.jg__mensagem { margin: 0; max-width: 70ch; font-size: 1.125rem; line-height: 1.5; }
+
+/* Grade de cinco colunas: estágios, o que o gcanvas oferece e recursos ficam alinhados. */
+.jg__grade { display: grid; gap: 10px; }
+.jg__estagios,
+.jg__faixa,
+.jg__recursos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+.jg__estagio {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 14px 14px 16px;
+  border: 1px solid var(--jg-tinta);
+  background: #fff;
+}
+/* seta "avançar" entre estágios */
+.jg__estagio:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 26px;
+  right: -11px;
+  width: 0;
+  height: 0;
+  border-top: 6px solid transparent;
+  border-bottom: 6px solid transparent;
+  border-left: 9px solid var(--jg-tinta);
+  z-index: 1;
+}
+.jg__estagio.is-feito { background: var(--jg-fundo); }
+.jg__estagio.is-atual { border-width: 2px; border-color: var(--jg-cor); box-shadow: 0 0 0 3px rgba(196, 38, 126, 0.12); }
+.jg__num {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  background: var(--jg-tinta);
+  color: #fff;
+  font: 600 0.8125rem/1 'IBM Plex Mono', ui-monospace, monospace;
+}
+.jg__estagio.is-atual .jg__num { background: var(--jg-grad); }
+.jg__nome { font-weight: 700; font-size: 1.0625rem; text-transform: uppercase; letter-spacing: 0.03em; }
+.jg__voce { justify-self: start; padding: 2px 6px; font-size: 0.75rem; font-weight: 600; color: #fff; background: var(--jg-cor); }
+.jg__marco { font-weight: 600; font-size: 0.875rem; }
+.jg__desc { font-size: 0.875rem; color: var(--jg-cinza); line-height: 1.4; }
+
+.jg__faixa-titulo { margin: 8px 0 0; font-size: 0.8125rem; font-weight: 600; color: var(--jg-cinza); }
+.jg__faixa li {
+  padding: 10px 12px;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  background: var(--jg-fundo);
+  border-top: 4px solid transparent;
+  border-image: var(--jg-grad) 1;
+}
+.jg__recursos li {
+  padding: 8px 12px;
+  font-size: 0.8125rem;
+  color: var(--jg-cinza);
+  border: 1px dashed var(--jg-linha);
+  text-align: center;
+}
+
+/* Ciclo de aprendizagem */
+.jg__ciclo {
+  display: grid;
+  grid-template-columns: minmax(240px, 360px) 1fr;
+  gap: 24px 32px;
+  align-items: center;
+  padding: 20px;
+  border: 1px solid var(--jg-linha);
+  background: #fff;
+}
+.jg__ciclo-svg { width: 100%; height: auto; display: block; font-family: 'IBM Plex Sans', system-ui, sans-serif; }
+.jg__ciclo-texto { margin: 6px 0 12px; font-size: 0.9375rem; line-height: 1.5; }
+.jg__movimentos dl { display: grid; gap: 10px; margin: 0; }
+.jg__mov { display: grid; grid-template-columns: 10.5rem 1fr; gap: 12px; align-items: baseline; }
+.jg__mov dt { font-weight: 700; }
+.jg__mov dd { margin: 0; font-size: 0.9375rem; line-height: 1.45; color: var(--jg-cinza); }
+.jg__mov--avancar dt { color: #9b2aa0; }
+.jg__mov dt::before { display: inline-block; width: 1.4em; font-weight: 700; }
+.jg__mov--avancar dt::before { content: '→'; }
+.jg__mov--pivotar dt::before { content: '↷'; }
+.jg__mov--testar dt::before { content: '↻'; }
+
+/* Nome do estágio em cada item das faixas: só para leitor de tela no computador (as colunas já
+   alinham), visível no celular, onde as faixas viram listas. */
+.jg__qual {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.jg__nota { margin: 0; font-size: 0.8125rem; color: var(--jg-cinza); max-width: 90ch; }
+
+@media (max-width: 860px) {
+  .jg__estagios,
+  .jg__faixa,
+  .jg__recursos { grid-template-columns: 1fr; }
+  .jg__recursos li { grid-column: auto !important; }
+  .jg__estagio:not(:last-child)::after {
+    top: auto;
+    bottom: -11px;
+    right: 50%;
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+    border-top: 9px solid var(--jg-tinta);
+    border-bottom: 0;
+  }
+  .jg__qual { position: static; width: auto; height: auto; clip: auto; overflow: visible; font-weight: 600; color: var(--jg-tinta); }
+  .jg__recursos li { text-align: left; }
+  .jg__ciclo { grid-template-columns: 1fr; }
+  .jg__mov { grid-template-columns: 1fr; gap: 2px; }
+}

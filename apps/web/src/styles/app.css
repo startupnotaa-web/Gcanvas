@@ -1397,3 +1397,9 @@ div.teste__itens { padding-left: 0; }
   gap: var(--sp-4);
   align-items: start;
 }
+
+/* ── Mensagem orientadora e jornada dentro da faixa de estágio ── */
+.estagio__mensagem { margin: 0 0 var(--sp-3); max-width: 75ch; color: var(--ink-2); }
+.estagio__jornada { margin-top: var(--sp-4); border-top: 1px solid var(--rule); padding-top: var(--sp-3); }
+.estagio__jornada > summary { cursor: pointer; font-weight: 600; }
+.estagio__jornada[open] > summary { margin-bottom: var(--sp-4); }
