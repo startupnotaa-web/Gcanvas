@@ -137,6 +137,10 @@ export interface ModeloFinanceiro {
   rodada: RodadaPremissas;
   /** Destinos do valor captado (uso dos recursos). A soma deve fechar com valorCaptado. */
   usoRecursos: { nome: string; valor: number }[];
+  /** Marcações do checklist de captação (data room e temas do pacto). Não avaliam os documentos. */
+  checklists: { dataRoom: Record<string, string>; pacto: Record<string, boolean> };
+  /** Parâmetros para comparar instrumentos de captação (SAFE e dívida conversível). Zero = não informado. */
+  instrumentos: { tetoSafe: number; tetoDivida: number; jurosDividaAno: number; prazoDividaMeses: number };
 }
 
 export const MESES = 60;
@@ -173,6 +177,8 @@ export function modeloVazio(): ModeloFinanceiro {
     },
     rodada: { valorCaptado: 0, valuationPreMoney: 0 },
     usoRecursos: [],
+    checklists: { dataRoom: {}, pacto: {} },
+    instrumentos: { tetoSafe: 0, tetoDivida: 0, jurosDividaAno: 0, prazoDividaMeses: 0 },
   };
 }
 
@@ -199,6 +205,11 @@ export function normalizarModelo(bruto: unknown): ModeloFinanceiro {
     },
     rodada: { ...base.rodada, ...(m.rodada ?? {}) },
     usoRecursos: Array.isArray(m.usoRecursos) ? m.usoRecursos : base.usoRecursos,
+    checklists: {
+      dataRoom: { ...(m.checklists?.dataRoom ?? {}) },
+      pacto: { ...(m.checklists?.pacto ?? {}) },
+    },
+    instrumentos: { ...base.instrumentos, ...(m.instrumentos ?? {}) },
   };
 }
 
