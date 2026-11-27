@@ -1434,3 +1434,10 @@ div.teste__itens { padding-left: 0; }
 .eixos-cerne__linha { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-3); }
 .eixos-cerne__nome { font-weight: 600; }
 .eixos-cerne__modulos { margin: 0; font-size: 14px; color: var(--ink-2); }
+
+/* Glossário de captação (plano financeiro) */
+.glossario-investidor { margin-top: var(--sp-8); display: flex; flex-direction: column; gap: var(--sp-3); }
+.glossario-investidor__lista { display: grid; gap: var(--sp-3); margin: 0; }
+.glossario-investidor__item dt { font-weight: 600; }
+.glossario-investidor__item dd { margin: 0; color: var(--ink-2); }
+.glossario-investidor__formula, .glossario-investidor__fonte { display: block; font-size: 13px; }

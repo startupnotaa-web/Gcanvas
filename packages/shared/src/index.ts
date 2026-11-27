@@ -18,6 +18,8 @@ export type {
 };
 
 export * from './financas';
+export * from './investidor';
+export * from './glossarioInvestidor';
 export * from './hipoteses';
 export * from './mercado';
 export * from './estagio';

@@ -1,3 +1,4 @@
+import { GlossarioInvestidor } from '../../components/GlossarioInvestidor';
 import { useId, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import {
@@ -160,6 +161,7 @@ export function Financeiro() {
         Projeções para planejamento, calculadas a partir das suas premissas. Impostos são simplificados como percentual sobre a
         receita. Não substituem as demonstrações e a orientação tributária de um contador.
       </p>
+      <GlossarioInvestidor />
     </ModuleLayout>
   );
 }
