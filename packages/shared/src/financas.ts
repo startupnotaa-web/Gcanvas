@@ -135,6 +135,8 @@ export interface ModeloFinanceiro {
   unit: UnitEconomicsPremissas;
   valuation: ValuationPremissas;
   rodada: RodadaPremissas;
+  /** Destinos do valor captado (uso dos recursos). A soma deve fechar com valorCaptado. */
+  usoRecursos: { nome: string; valor: number }[];
 }
 
 export const MESES = 60;
@@ -170,6 +172,7 @@ export function modeloVazio(): ModeloFinanceiro {
       berkus: { ideia: 0, prototipo: 0, equipe: 0, parcerias: 0, vendas: 0 },
     },
     rodada: { valorCaptado: 0, valuationPreMoney: 0 },
+    usoRecursos: [],
   };
 }
 
@@ -195,6 +198,7 @@ export function normalizarModelo(bruto: unknown): ModeloFinanceiro {
       berkus: { ...base.valuation.berkus, ...(m.valuation?.berkus ?? {}) },
     },
     rodada: { ...base.rodada, ...(m.rodada ?? {}) },
+    usoRecursos: Array.isArray(m.usoRecursos) ? m.usoRecursos : base.usoRecursos,
   };
 }
 

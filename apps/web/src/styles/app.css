@@ -1441,3 +1441,8 @@ div.teste__itens { padding-left: 0; }
 .glossario-investidor__item dt { font-weight: 600; }
 .glossario-investidor__item dd { margin: 0; color: var(--ink-2); }
 .glossario-investidor__formula, .glossario-investidor__fonte { display: block; font-size: 13px; }
+
+/* Uso dos recursos (rodada, plano financeiro) */
+.uso-recursos { display: flex; flex-direction: column; gap: var(--sp-3); margin-top: var(--sp-4); }
+.uso-recursos__linha { display: grid; grid-template-columns: 1fr 1fr auto; gap: var(--sp-3); align-items: end; }
+.uso-recursos__alerta { color: var(--warn, #b45309); font-weight: 600; }

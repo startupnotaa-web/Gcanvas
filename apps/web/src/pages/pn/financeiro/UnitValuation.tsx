@@ -1,6 +1,7 @@
 import { useId } from 'react';
-import type { ModeloFinanceiro, ResultadoFinanceiro } from '@gcanvas/shared';
+import { usoDosRecursos, type ModeloFinanceiro, type ResultadoFinanceiro } from '@gcanvas/shared';
 import { CampoNum, fmtBrl, fmtNum, fmtPct } from './campos';
+import { Button } from '../../../components/Button';
 
 interface Props {
   modelo: ModeloFinanceiro;
@@ -100,6 +101,7 @@ export function ValuationView({ modelo, resultado, mudar }: Props) {
           <div className="kpi"><span className="kpi__label">Participação do investidor</span><span className="kpi__value">{fmtPct(r.participacaoInvestidor)}</span></div>
           <div className="kpi"><span className="kpi__label">Participação dos sócios depois</span><span className="kpi__value">{fmtPct(r.participacaoSocios)}</span></div>
         </div>
+        <UsoRecursosEditor modelo={modelo} mudar={mudar} />
         {resultado.cenarios.base.saude.necessidadeCapital > 0 && (
           <p className="muted">
             Pela projeção, o negócio precisa de {fmtBrl(resultado.cenarios.base.saude.necessidadeCapital)} no pior momento (mês {resultado.cenarios.base.saude.mesPiorCaixa}).
@@ -108,5 +110,46 @@ export function ValuationView({ modelo, resultado, mudar }: Props) {
         )}
       </section>
     </>
+  );
+}
+
+/** Uso dos recursos: divide o valor captado por destino. Só mostra se fecha; não avalia a qualidade do plano. */
+function UsoRecursosEditor({ modelo, mudar }: { modelo: ModeloFinanceiro; mudar: (p: Partial<ModeloFinanceiro>) => void }) {
+  const itens = modelo.usoRecursos ?? [];
+  const r = usoDosRecursos(modelo.rodada.valorCaptado, itens);
+  const set = (novos: { nome: string; valor: number }[]) => mudar({ usoRecursos: novos });
+
+  return (
+    <div className="uso-recursos">
+      <h3>Uso dos recursos</h3>
+      <p className="muted">Para onde vai cada real captado. A soma precisa fechar com o valor que você quer captar.</p>
+      {itens.map((item, i) => (
+        <div key={i} className="uso-recursos__linha">
+          <input
+            aria-label={`Destino ${i + 1}`}
+            type="text"
+            placeholder="Ex.: equipe, marketing, produto"
+            value={item.nome}
+            onChange={(e) => set(itens.map((x, j) => (j === i ? { ...x, nome: e.target.value } : x)))}
+          />
+          <CampoNum label="Valor" prefix="R$" value={item.valor} onChange={(valor) => set(itens.map((x, j) => (j === i ? { ...x, valor } : x)))} />
+          <Button variant="ghost" size="sm" onClick={() => set(itens.filter((_, j) => j !== i))}>
+            Remover
+          </Button>
+        </div>
+      ))}
+      <Button size="sm" onClick={() => set([...itens, { nome: '', valor: 0 }])}>
+        Adicionar destino
+      </Button>
+      <p className={r.fecha ? 'muted' : 'uso-recursos__alerta'} role="status">
+        {r.totalCaptado === 0
+          ? 'Informe o valor que você quer captar para conferir a divisão.'
+          : r.fecha
+            ? `Os destinos somam ${fmtBrl(r.alocado)}, igual ao valor captado.`
+            : r.diferenca > 0
+              ? `Faltam ${fmtBrl(r.diferenca)} para alocar.`
+              : `Os destinos somam ${fmtBrl(-r.diferenca)} a mais que o valor captado.`}
+      </p>
+    </div>
   );
 }
