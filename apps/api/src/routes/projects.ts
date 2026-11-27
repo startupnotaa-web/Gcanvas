@@ -1,8 +1,9 @@
 import { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { prisma } from '../lib/prisma';
-import { createProjectSchema, updateProjectSchema, updateModuleDataSchema } from '@gcanvas/shared';
+import { createProjectSchema, updateProjectSchema, updateModuleDataSchema, formatoPitch, enumDoFormato, resumirEvidenciasPitch, fatosDoPitch } from '@gcanvas/shared';
+import { numerosSemOrigem } from '../lib/pitchIa';
 import { z } from 'zod';
-import { runDiagnostics, evaluatePmf, generatePitch, runMarketResearch, aprofundarCampo } from '../services/ai';
+import { runDiagnostics, evaluatePmf, gerarPitch, runMarketResearch, aprofundarCampo } from '../services/ai';
 import { montarContexto, LIMITE_TEXTO_CAMPO } from '../lib/aprofundar';
 
 import { checkProjectAccess } from '../lib/projectAccess';
@@ -205,6 +206,8 @@ export async function projectRoutes(app: FastifyInstance) {
     const userId = (request.user as any).sub;
     const { id } = request.params as { id: string };
     const { formatId } = request.body as { formatId: string };
+    const formato = formatoPitch(formatId);
+    if (!formato) return reply.status(400).send({ error: { code: 'BAD_REQUEST', message: 'Formato de pitch desconhecido' } });
 
     const { hasAccess, project } = await checkProjectAccess(id, userId, 'EDITOR');
     if (!hasAccess || !project) return reply.status(404).send({ error: { code: 'NOT_FOUND', message: 'Projeto não encontrado' } });
@@ -215,23 +218,28 @@ export async function projectRoutes(app: FastifyInstance) {
     });
     if (!projectWithModules) return reply.status(404).send();
 
-    const formatMap: Record<string, string> = {
-      'sequoia': 'SEQUOIA',
-      'yc': 'YC',
-      'airbnb': 'AIRBNB',
-      'kawasaki': 'KAWASAKI',
-      'a16z': 'A16Z',
-      'esg': 'ESG'
-    };
-    const enumFmt = formatMap[formatId] as any || 'SEQUOIA';
+    // Evidências e lacunas são calculadas aqui, sem IA; a IA só recebe esses números.
+    const porModulo = Object.fromEntries(projectWithModules.modules.map((m) => [m.modulo, { campos: m.campos }]));
+    const evidencias = resumirEvidenciasPitch(porModulo);
+    const fatos = fatosDoPitch(evidencias);
+    const contexto = montarContexto(projectWithModules.modules);
 
-    const conteudo = await generatePitch(projectWithModules as any, formatId);
+    const gerado = await gerarPitch(projectWithModules.nome, formato, contexto, fatos, evidencias.lacunas);
+    const textos = [gerado.elevatorPitch, ...gerado.slides.flatMap((s) => [s.titulo, ...s.bullets, s.notas])];
+    const fontes = [contexto, ...fatos, ...formato.estrutura.map((p) => `${p.titulo} ${p.descricao}`), formato.nome];
+    const conteudo = {
+      ...gerado,
+      formatoId: formato.id,
+      duracaoMin: formato.duracaoMin,
+      fatos,
+      numerosParaConferir: numerosSemOrigem(textos, fontes),
+    };
 
     const pitch = await prisma.pitch.create({
       data: {
         project_id: id,
-        formato: enumFmt,
-        conteudo
+        formato: enumDoFormato(formato.id) as any,
+        conteudo: conteudo as any,
       }
     });
 

@@ -797,7 +797,7 @@ export const METODOLOGIAS: Record<string, Metodologia> = {
   },
   pitch: {
     metodo: 'Pitch deck e apresentação',
-    comoAplica: 'Monta os slides a partir do que o projeto já respondeu; a fala e o ensaio ficam com a equipe.',
+    comoAplica: 'Monta os slides e o roteiro a partir do que o projeto já respondeu, usando como tração só as evidências registradas (entrevistas, hipóteses validadas, pivôs, métrica principal). Mostra o que a banca vai perguntar e ainda não tem resposta; o ensaio, com cronômetro, e a avaliação ficam com a equipe e a banca.',
     referencias: [
       {
         autores: 'Carmine Gallo',

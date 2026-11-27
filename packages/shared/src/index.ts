@@ -25,3 +25,5 @@ export * from './incubacao';
 export * from './fofa';
 export * from './metodologias';
 export * from './questoes';
+export * from './pitch';
+export * from './pitchFormatos';

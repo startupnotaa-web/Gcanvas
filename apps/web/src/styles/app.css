@@ -1403,3 +1403,27 @@ div.teste__itens { padding-left: 0; }
 .estagio__jornada { margin-top: var(--sp-4); border-top: 1px solid var(--rule); padding-top: var(--sp-3); }
 .estagio__jornada > summary { cursor: pointer; font-weight: 600; }
 .estagio__jornada[open] > summary { margin-bottom: var(--sp-4); }
+
+/* ── Pitch: formatos por grupo, evidências e lacunas ── */
+.pitch-grupo { border: 0; padding: 0; margin: 0 0 var(--sp-4); min-width: 0; }
+.pitch-grupo > legend { font-weight: 600; margin-bottom: var(--sp-2); }
+.choice__ref { font-style: italic; }
+.pitch-base { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: var(--sp-4); }
+.pitch-base__col { border: 1px solid var(--rule-strong); padding: var(--sp-4); background: var(--paper); }
+.pitch-base__col h3 { margin: 0 0 var(--sp-3); font-size: 1rem; }
+.pitch-fatos, .pitch-lacunas { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-3); }
+.pitch-fatos li { display: flex; gap: var(--sp-2); align-items: baseline; }
+.pitch-fatos li svg { flex: none; color: var(--ok, #2e7d32); }
+.pitch-lacunas li { display: grid; gap: 2px; padding-left: var(--sp-3); border-left: 3px solid var(--rule-strong); }
+.pitch-lacunas__secao { font-size: var(--app-fs-small); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-3); }
+.pitch-lacunas a { font-size: var(--app-fs-small); }
+.slide-card h4 { margin: 0; font-size: 1.125rem; }
+.slide-card li.a-completar { background: var(--paper-2, #efe9de); outline: 1px dashed var(--ink-3); outline-offset: 2px; }
+
+/* ── Cronômetro de ensaio na apresentação ── */
+.deck__tempo { font-size: var(--app-fs-small); }
+.deck__tempo .num { font-weight: 600; }
+.deck__tempo--estourou, .deck__tempo--estourou .num { color: var(--danger, #b3261e); }
+.deck__pausado { font-weight: 600; }
+.deck__notes ol { margin: 0; padding-left: var(--sp-5); display: grid; gap: var(--sp-1); }
+@media (max-width: 720px) { .deck__tempo-slide { display: none; } }

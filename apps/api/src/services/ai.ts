@@ -4,6 +4,8 @@ import { withFallback, LlmInvalidOutputError } from '../lib/llm';
 import { montarPrompt, type PedidoAprofundar } from '../lib/aprofundar';
 import { montarPromptMentor, type PedidoMentor } from '../lib/mentor';
 import { CATEGORIAS_IA, promptResumirEvidencias, promptRoteiro, promptSugerirHipoteses } from '../lib/hipotesesIa';
+import { promptPitch } from '../lib/pitchIa';
+import type { FormatoPitch, LacunaPitch } from '@gcanvas/shared';
 import { promptEstrategiasFofa, promptRiscos, promptCoerencia, promptSumario, type ParFofa } from '../lib/metodoIa';
 
 if (!process.env.GEMINI_API_KEY) {
@@ -122,25 +124,28 @@ ${JSON.stringify(projectData, null, 2)}
   }
 }
 
-export async function generatePitch(projectData: any, formatId: string) {
-  try {
+export interface PitchGeradoIa {
+  elevatorPitch: string;
+  slides: { numero: number; titulo: string; bullets: string[]; notas: string; dica?: string }[];
+  perguntasBanca: string[];
+}
+
+/**
+ * Monta os slides, o roteiro e as perguntas prováveis da banca. Sem nota: quem avalia é a banca.
+ * Os números de tração vêm dos fatos calculados (pitch.ts); a rota confere os números do resultado.
+ */
+export function gerarPitch(
+  nomeProjeto: string,
+  formato: FormatoPitch,
+  contexto: string,
+  fatos: string[],
+  lacunas: LacunaPitch[],
+): Promise<PitchGeradoIa> {
+  return comLog('gerarPitch', async () => {
     const schema: Schema = {
       type: Type.OBJECT,
       properties: {
-        score: { type: Type.INTEGER, description: "Nota geral de 0 a 100" },
-        dimensoes: {
-          type: Type.OBJECT,
-          properties: {
-            clareza: { type: Type.INTEGER },
-            mercado: { type: Type.INTEGER },
-            tracao: { type: Type.INTEGER },
-            defensabilidade: { type: Type.INTEGER },
-            time: { type: Type.INTEGER }
-          },
-          required: ["clareza", "mercado", "tracao", "defensabilidade", "time"]
-        },
         elevatorPitch: { type: Type.STRING },
-        slidesGap: { type: Type.ARRAY, items: { type: Type.STRING }, description: "Críticas sobre informações faltando (max 3)" },
         slides: {
           type: Type.ARRAY,
           items: {
@@ -149,28 +154,31 @@ export async function generatePitch(projectData: any, formatId: string) {
               numero: { type: Type.INTEGER },
               titulo: { type: Type.STRING },
               bullets: { type: Type.ARRAY, items: { type: Type.STRING } },
-              notas: { type: Type.STRING, description: "Notas para o apresentador" },
-              critica: { type: Type.STRING, description: "Crítica construtiva do IA sobre o slide" }
+              notas: { type: Type.STRING, description: 'Roteiro de fala do slide' },
+              dica: { type: Type.STRING, description: 'Sugestão curta para fortalecer o slide' },
             },
-            required: ["numero", "titulo", "bullets", "notas"]
-          }
-        }
+            required: ['numero', 'titulo', 'bullets', 'notas'],
+          },
+        },
+        perguntasBanca: lista,
       },
-      required: ["score", "dimensoes", "elevatorPitch", "slidesGap", "slides"]
+      required: ['elevatorPitch', 'slides', 'perguntasBanca'],
     };
-
-    const prompt = `Você é um especialista em Pitch Deck para startups. Crie um pitch deck no formato '${formatId}' baseado nos dados do projeto abaixo. 
-Retorne um JSON estruturado seguindo o esquema fornecido.
-
-Dados do Projeto:
-${JSON.stringify(projectData, null, 2)}
-`;
-
-    return await generateJson('generatePitch', prompt, schema);
-  } catch (err) {
-    logger.error({ op: 'generatePitch', reason: (err as Error)?.message?.slice(0, 200) }, 'ia: falhou');
-    throw err;
-  }
+    const r = await generateJson('gerarPitch', promptPitch(nomeProjeto, formato, contexto, fatos, lacunas), schema);
+    const slides = Array.isArray(r?.slides) ? r.slides : [];
+    if (slides.length === 0) throw new LlmInvalidOutputError('pitch sem slides');
+    return {
+      elevatorPitch: typeof r?.elevatorPitch === 'string' ? r.elevatorPitch.trim().slice(0, 800) : '',
+      slides: slides.slice(0, formato.slidesCount).map((s: any, i: number) => ({
+        numero: i + 1,
+        titulo: String(s?.titulo ?? formato.estrutura[i]?.titulo ?? '').slice(0, 120),
+        bullets: textos(s?.bullets, 5).map((t) => t.slice(0, 220)),
+        notas: String(s?.notas ?? '').trim().slice(0, 1500),
+        dica: typeof s?.dica === 'string' && s.dica.trim() ? s.dica.trim().slice(0, 400) : undefined,
+      })),
+      perguntasBanca: textos(r?.perguntasBanca, 6).map((t) => t.slice(0, 300)),
+    };
+  });
 }
 
 export async function runMarketResearch(setor: string, mercadoAlvo: string, projectData: any) {
