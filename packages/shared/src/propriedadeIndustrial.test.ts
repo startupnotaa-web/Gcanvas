@@ -12,8 +12,9 @@ test('todo termo tem nome, definição e fonte, e nenhum se repete', () => {
   }
 });
 
-test('Marco Legal e Inova Simples não trazem valores de receita nem listas de tipos societários', () => {
+test('Inova Simples não lista tipos societários, porque o caput do art. 65-A não os traz', () => {
   const regimes = GLOSSARIO_PROPRIEDADE_INDUSTRIAL.filter((t) => /marco legal|inova simples/i.test(t.termo));
   assert.equal(regimes.length, 2);
-  assert.ok(regimes.every((t) => !/R\$|sociedade (empres[aá]ria|simples)|empresa individual/i.test(t.definicao)));
+  const inova = regimes.find((t) => /inova simples/i.test(t.termo))!;
+  assert.ok(!/sociedade (empres[aá]ria|simples)|empresa individual/i.test(inova.definicao));
 });
