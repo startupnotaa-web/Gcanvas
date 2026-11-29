@@ -15,5 +15,5 @@ test('todo termo tem nome, definição e fonte, e nenhum se repete', () => {
 test('Marco Legal e Inova Simples não trazem valores de receita nem listas de tipos societários', () => {
   const regimes = GLOSSARIO_PROPRIEDADE_INDUSTRIAL.filter((t) => /marco legal|inova simples/i.test(t.termo));
   assert.equal(regimes.length, 2);
-  assert.ok(regimes.every((t) => !/R\$|tipos? societ/i.test(t.definicao)));
+  assert.ok(regimes.every((t) => !/R\$|sociedade (empres[aá]ria|simples)|empresa individual/i.test(t.definicao)));
 });
