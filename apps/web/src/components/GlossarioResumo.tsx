@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { termosDoModulo } from '@gcanvas/shared';
+import { TermoLink } from './GlossarioContexto';
 
 /** Resumo dos termos de um módulo, recolhido por padrão para não interromper a leitura. Lê a fonte única do glossário. */
 export function GlossarioResumo({ moduleId }: { moduleId: string }) {
@@ -12,7 +13,7 @@ export function GlossarioResumo({ moduleId }: { moduleId: string }) {
       <dl className="glossario-investidor__lista">
         {termos.map((t) => (
           <div key={t.termo} className="glossario-investidor__item">
-            <dt>{t.termo}</dt>
+            <dt><TermoLink nome={t.termo} /></dt>
             <dd>
               {t.definicao}
               {t.formula && <span className="glossario-investidor__formula"> Fórmula: {t.formula}.</span>}

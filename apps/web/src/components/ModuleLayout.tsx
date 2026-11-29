@@ -27,7 +27,7 @@ interface ModuleLayoutProps {
   /** Legado do tema escuro; não é mais usado. */
   color?: string;
   framework: string;
-  bannerText: string;
+  bannerText: React.ReactNode;
   /** Ação de IA do módulo como um todo. */
   onSocraticGlobal?: () => void;
   globalActionLabel?: string;

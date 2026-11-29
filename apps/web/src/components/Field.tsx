@@ -1,9 +1,12 @@
+import type { ReactNode } from 'react';
 import { useEffect, useId } from 'react';
 import { useModuleFocus } from './moduleFocus';
 
 interface FieldProps {
   label: string;
   hint?: string;
+  /** Texto de ajuda com links de termo. Quando existe, substitui o texto simples de hint na tela. */
+  hintNode?: ReactNode;
   rows?: number;
   value: string;
   onChange: (val: string) => void;
@@ -17,7 +20,7 @@ interface FieldProps {
  * ligado ao campo por htmlFor), a dica explica como responder. Avisa o painel Aprofundar
  * qual campo está em foco. Linha de leitura limitada a 72 caracteres.
  */
-export function Field({ label, hint, rows = 4, value, onChange, placeholder }: FieldProps) {
+export function Field({ label, hint, hintNode, rows = 4, value, onChange, placeholder }: FieldProps) {
   const id = useId();
   const focus = useModuleFocus();
   const filled = value.trim().length > 0;
@@ -36,7 +39,7 @@ export function Field({ label, hint, rows = 4, value, onChange, placeholder }: F
       </div>
       {hint && (
         <p className="field__hint" id={`${id}-hint`}>
-          {hint}
+          {hintNode ?? hint}
         </p>
       )}
       <div className="field__control">

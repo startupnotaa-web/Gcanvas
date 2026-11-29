@@ -1,5 +1,6 @@
 import { lazy, Suspense, type ComponentType } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { GlossarioProvider } from './components/GlossarioContexto';
 import { Landing } from './pages/landing/Landing';
 
 // Code splitting: a landing (rota "/") vai no bundle principal; todo o resto do app
@@ -50,6 +51,7 @@ const AdvancedSettings = named(() => import('./pages/settings/AdvancedSettings')
 function App() {
   return (
     <BrowserRouter>
+      <GlossarioProvider>
       <Suspense fallback={null}>
       <Routes>
         <Route path="/" element={<Landing />} />
@@ -117,6 +119,7 @@ function App() {
         <Route path="*" element={<Navigate to="/404" replace />} />
       </Routes>
       </Suspense>
+      </GlossarioProvider>
     </BrowserRouter>
   );
 }
