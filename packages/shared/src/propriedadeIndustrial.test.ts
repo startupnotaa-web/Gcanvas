@@ -12,7 +12,8 @@ test('todo termo tem nome, definição e fonte, e nenhum se repete', () => {
   }
 });
 
-test('não inclui termos do Marco Legal ou do Inova Simples, que ainda aguardam validação', () => {
-  const termos = GLOSSARIO_PROPRIEDADE_INDUSTRIAL.map((t) => t.termo.toLowerCase());
-  assert.ok(!termos.some((t) => t.includes('marco legal') || t.includes('inova simples')));
+test('Marco Legal e Inova Simples não trazem valores de receita nem listas de tipos societários', () => {
+  const regimes = GLOSSARIO_PROPRIEDADE_INDUSTRIAL.filter((t) => /marco legal|inova simples/i.test(t.termo));
+  assert.equal(regimes.length, 2);
+  assert.ok(regimes.every((t) => !/R\$|tipos? societ/i.test(t.definicao)));
 });

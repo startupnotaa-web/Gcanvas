@@ -4,6 +4,7 @@ import type { TermoGlossario } from './glossarioInvestidor';
  * Glossário de propriedade industrial e de inovação (marcas, patentes, Lei de Inovação, ICT e NIT).
  * Termos de referência jurídica: cada `fonte` aponta para o texto da lei ou para a fonte consultada.
  * Não é aconselhamento jurídico. Prazos e artigos devem ser conferidos na versão consolidada antes de publicar.
+ * Marco Legal e Inova Simples não trazem valores nem listas de tipos societários, que seguem pendentes de validação.
  */
 export const GLOSSARIO_PROPRIEDADE_INDUSTRIAL: TermoGlossario[] = [
   { termo: 'Propriedade industrial', definicao: 'Conjunto de direitos sobre criações e sinais distintivos que podem ser registrados ou patenteados.', fonte: 'Lei 9.279/1996 (LPI), art. 2º (planalto.gov.br/ccivil_03/LEIS/L9279.htm), com a redação dada pela Lei 14.852/2024' },
@@ -14,4 +15,6 @@ export const GLOSSARIO_PROPRIEDADE_INDUSTRIAL: TermoGlossario[] = [
   { termo: 'Lei de Inovação', definicao: 'Lei que estabelece medidas de incentivo à inovação e à pesquisa científica e tecnológica no ambiente produtivo, incluindo a cooperação entre empresas e instituições de pesquisa.', fonte: 'Lei 10.973/2004, art. 1º, com a redação da Lei 13.243/2016 (planalto.gov.br/ccivil_03/_Ato2004-2006/2004/Lei/L10.973compilado.htm)' },
   { termo: 'ICT', definicao: 'Instituição Científica, Tecnológica e de Inovação: órgão público ou entidade privada sem fins lucrativos que pesquisa ou desenvolve produtos, serviços ou processos. Universidades e institutos de pesquisa costumam ser ICTs.', fonte: 'Lei 10.973/2004, art. 2º, inciso V (planalto.gov.br/ccivil_03/_Ato2004-2006/2004/Lei/L10.973compilado.htm)' },
   { termo: 'NIT', definicao: 'Núcleo de Inovação Tecnológica: estrutura de uma ou mais ICTs que gere a política institucional de inovação, incluindo patentes, marcas e transferência de tecnologia.', fonte: 'Lei 10.973/2004, art. 2º, inciso VI (planalto.gov.br/ccivil_03/_Ato2004-2006/2004/Lei/L10.973compilado.htm)' },
+  { termo: 'Marco Legal das Startups', definicao: 'Lei que define o que é uma startup para fins legais e cria medidas de fomento ao ambiente de negócios e à oferta de capital. Os critérios de enquadramento (receita, prazo de CNPJ e declaração de inovação) devem ser conferidos na versão consolidada.', fonte: 'Lei Complementar 182/2021, art. 4º (planalto.gov.br/ccivil_03/leis/lcp/lcp182.htm)' },
+  { termo: 'Inova Simples', definicao: 'Regime especial da LC 123/2006, criado pela LC 167/2019, para iniciativas inovadoras que se declaram empresas de inovação. A lista de tipos societários admitidos e a regulamentação devem ser conferidas antes de uso.', fonte: 'Lei Complementar 167/2019, art. 13, que inclui o art. 65-A na LC 123/2006 (planalto.gov.br/ccivil_03/leis/lcp/lcp167.htm)' },
 ];
