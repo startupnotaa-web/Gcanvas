@@ -4,8 +4,8 @@ import { GLOSSARIO_PROPRIEDADE_INDUSTRIAL } from '@gcanvas/shared';
 export function GlossarioPropriedadeIndustrial() {
   return (
     <section className="glossario-investidor" aria-labelledby="glossario-pi-titulo">
-      <h2 id="glossario-pi-titulo">Propriedade industrial e inovação</h2>
-      <p className="muted">Termos de marcas, patentes e da Lei de Inovação. Não é aconselhamento jurídico: consulte um advogado ou o NIT da sua instituição antes de decidir.</p>
+      <h2 id="glossario-pi-titulo">Propriedade industrial, inovação e tributos</h2>
+      <p className="muted">Termos de marcas, patentes, da Lei de Inovação e da reforma tributária do consumo. Não é aconselhamento jurídico: consulte um advogado ou o NIT da sua instituição antes de decidir.</p>
       <dl className="glossario-investidor__lista">
         {GLOSSARIO_PROPRIEDADE_INDUSTRIAL.map((t) => (
           <div key={t.termo} className="glossario-investidor__item">
