@@ -1439,6 +1439,11 @@ div.teste__itens { padding-left: 0; }
 .glossario-investidor { margin-top: var(--sp-8); display: flex; flex-direction: column; gap: var(--sp-3); }
 .glossario-investidor__lista { display: grid; gap: var(--sp-3); margin: 0; }
 .glossario-investidor__item dt { font-weight: 600; }
+.glossario-resumo { margin: 0 0 var(--sp-4); }
+.glossario-resumo > summary { cursor: pointer; font-weight: 600; }
+.glossario-resumo[open] > summary { margin-bottom: var(--sp-3); }
+.glossario-pagina { display: flex; flex-direction: column; gap: var(--sp-3); }
+.glossario-pagina__busca input { width: 100%; padding: var(--sp-2) var(--sp-3); font: inherit; }
 .glossario-investidor__item dd { margin: 0; color: var(--ink-2); }
 .glossario-investidor__formula, .glossario-investidor__fonte { display: block; font-size: 13px; }
 
@@ -1452,3 +1457,5 @@ div.teste__itens { padding-left: 0; }
 .fin-checklist--pacto .fin-checklist__item { grid-template-columns: auto 1fr; align-items: start; }
 .fin-tabela { width: 100%; border-collapse: collapse; margin: var(--sp-3) 0; }
 .fin-tabela th, .fin-tabela td { text-align: left; padding: var(--sp-2) var(--sp-3); border-bottom: 1px solid var(--rule, #d9d4c7); }
+.glossario-termo { display: inline; padding: 0; margin: 0; border: 0; background: none; font: inherit; color: inherit; text-decoration: underline dotted; text-underline-offset: 3px; cursor: pointer; }
+.glossario-termo:hover, .glossario-termo:focus-visible { text-decoration-style: solid; }

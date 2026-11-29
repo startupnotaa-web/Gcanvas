@@ -1,5 +1,5 @@
 import { PnPage } from './PnPage';
-import { GlossarioPropriedadeIndustrial } from '../../components/GlossarioPropriedadeIndustrial';
+import { GlossarioResumo } from '../../components/GlossarioResumo';
 
 const SIM_NAO = ['Escolha uma opção', 'Sim', 'Não'];
 const CRITERIOS = [
@@ -11,6 +11,7 @@ const CRITERIOS = [
 
 export const Empresa = () => (
   <>
+  <GlossarioResumo moduleId="pn_empresa" />
   <PnPage
     moduleId="pn_empresa"
     framework="Matriz estrutural e VRIO"
@@ -37,6 +38,5 @@ export const Empresa = () => (
       );
     }}
   />
-  <GlossarioPropriedadeIndustrial />
   </>
 );

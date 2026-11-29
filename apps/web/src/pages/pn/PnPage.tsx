@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { useParams } from 'react-router-dom';
 import { ModuleLayout } from '../../components/ModuleLayout';
 import { Field } from '../../components/Field';
+import { TextoComTermos } from '../../components/GlossarioContexto';
 import { findItem } from '../../lib/journey';
 import { useModule } from '../../lib/useModule';
 
@@ -26,13 +27,13 @@ interface PnPageProps {
 }
 
 /** Escolha entre opções fixas, com o mesmo cabeçalho de pergunta e dica dos campos de texto. */
-function CampoEscolha({ id, label, hint, opcoes, value, onChange }: { id: string; label: string; hint?: string; opcoes: string[]; value: string; onChange: (v: string) => void }) {
+function CampoEscolha({ id, label, hint, hintNode, opcoes, value, onChange }: { id: string; label: string; hint?: string; hintNode?: ReactNode; opcoes: string[]; value: string; onChange: (v: string) => void }) {
   return (
     <div className="field">
       <div className="field__head">
         <label className="field__label" htmlFor={id}>{label}</label>
       </div>
-      {hint && <p className="field__hint" id={`${id}-hint`}>{hint}</p>}
+      {hint && <p className="field__hint" id={`${id}-hint`}>{hintNode ?? hint}</p>}
       <div className="field__control">
         <select id={id} value={value} aria-describedby={hint ? `${id}-hint` : undefined} onChange={(e) => onChange(e.target.value)}>
           {opcoes.map((o) => (
@@ -59,7 +60,7 @@ export function PnPage({ moduleId, framework, banner, fields, resumo }: PnPagePr
       moduleId={moduleId}
       moduleName={findItem(moduleId)?.name ?? moduleId}
       framework={framework}
-      bannerText={banner}
+      bannerText={<TextoComTermos texto={banner} moduleId={moduleId} />}
       basePath="pn"
     >
       {fields.map((f) =>
@@ -69,6 +70,7 @@ export function PnPage({ moduleId, framework, banner, fields, resumo }: PnPagePr
             id={`pn-${moduleId}-${f.key}`}
             label={f.label}
             hint={f.hint}
+            hintNode={f.hint && <TextoComTermos texto={f.hint} moduleId={moduleId} />}
             opcoes={f.opcoes}
             value={campos[f.key] || ''}
             onChange={(v) => set(f.key, v)}
@@ -78,6 +80,7 @@ export function PnPage({ moduleId, framework, banner, fields, resumo }: PnPagePr
             key={f.key}
             label={f.label}
             hint={f.hint}
+            hintNode={f.hint && <TextoComTermos texto={f.hint} moduleId={moduleId} />}
             rows={f.rows ?? 4}
             value={campos[f.key] || ''}
             onChange={(v) => set(f.key, v)}

@@ -1,5 +1,6 @@
 import { lazy, Suspense, type ComponentType } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { GlossarioProvider } from './components/GlossarioContexto';
 import { Landing } from './pages/landing/Landing';
 
 // Code splitting: a landing (rota "/") vai no bundle principal; todo o resto do app
@@ -23,6 +24,7 @@ const NewProject = named(() => import('./pages/NewProject'), 'NewProject');
 const OAuthCallback = named(() => import('./pages/OAuthCallback'), 'OAuthCallback');
 const CanvasRouter = named(() => import('./pages/CanvasRouter'), 'CanvasRouter');
 const PnRouter = named(() => import('./pages/PnRouter'), 'PnRouter');
+const GlossarioPagina = named(() => import('./pages/GlossarioPagina'), 'GlossarioPagina');
 const PmfValidation = named(() => import('./pages/pmf/PmfValidation'), 'PmfValidation');
 const PitchGenerator = named(() => import('./pages/pitch/PitchGenerator'), 'PitchGenerator');
 const PitchPresentation = named(() => import('./pages/pitch/PitchPresentation'), 'PitchPresentation');
@@ -49,6 +51,7 @@ const AdvancedSettings = named(() => import('./pages/settings/AdvancedSettings')
 function App() {
   return (
     <BrowserRouter>
+      <GlossarioProvider>
       <Suspense fallback={null}>
       <Routes>
         <Route path="/" element={<Landing />} />
@@ -68,6 +71,7 @@ function App() {
             <Route path="/app/projetos" element={<Projects />} />
             <Route path="/app/projetos/novo" element={<NewProject />} />
             <Route path="/app/incubacao" element={<PainelTurma />} />
+            <Route path="/app/glossario" element={<GlossarioPagina />} />
             
             {/* Telas Contextuais */}
             <Route path="/app/projeto/:id" element={<ProjectHome />} />
@@ -115,6 +119,7 @@ function App() {
         <Route path="*" element={<Navigate to="/404" replace />} />
       </Routes>
       </Suspense>
+      </GlossarioProvider>
     </BrowserRouter>
   );
 }
