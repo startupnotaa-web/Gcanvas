@@ -23,6 +23,7 @@ const NewProject = named(() => import('./pages/NewProject'), 'NewProject');
 const OAuthCallback = named(() => import('./pages/OAuthCallback'), 'OAuthCallback');
 const CanvasRouter = named(() => import('./pages/CanvasRouter'), 'CanvasRouter');
 const PnRouter = named(() => import('./pages/PnRouter'), 'PnRouter');
+const GlossarioPagina = named(() => import('./pages/GlossarioPagina'), 'GlossarioPagina');
 const PmfValidation = named(() => import('./pages/pmf/PmfValidation'), 'PmfValidation');
 const PitchGenerator = named(() => import('./pages/pitch/PitchGenerator'), 'PitchGenerator');
 const PitchPresentation = named(() => import('./pages/pitch/PitchPresentation'), 'PitchPresentation');
@@ -68,6 +69,7 @@ function App() {
             <Route path="/app/projetos" element={<Projects />} />
             <Route path="/app/projetos/novo" element={<NewProject />} />
             <Route path="/app/incubacao" element={<PainelTurma />} />
+            <Route path="/app/glossario" element={<GlossarioPagina />} />
             
             {/* Telas Contextuais */}
             <Route path="/app/projeto/:id" element={<ProjectHome />} />
