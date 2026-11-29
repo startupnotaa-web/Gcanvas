@@ -20,6 +20,7 @@ export type {
 export * from './financas';
 export * from './investidor';
 export * from './glossarioInvestidor';
+export * from './propriedadeIndustrial';
 export * from './captacao';
 export * from './instrumentos';
 export * from './hipoteses';
