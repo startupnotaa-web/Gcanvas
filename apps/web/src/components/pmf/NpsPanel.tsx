@@ -89,7 +89,7 @@ export function NpsPanel({ data, onChange }: Props) {
             </tbody>
           </table>
         )}
-        <p className="muted">NPS = parcela de promotores menos parcela de detratores.</p>
+        <p className="muted nps-donut__caption">NPS = parcela de promotores menos parcela de detratores.</p>
       </div>
     </div>
   );

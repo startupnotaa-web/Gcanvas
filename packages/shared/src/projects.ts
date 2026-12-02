@@ -1,5 +1,8 @@
 import { z } from 'zod';
 
+export const PROJECT_SECTORS = ['SaaS', 'E-commerce', 'Healthtech', 'Fintech', 'Edtech', 'Agtech', 'Hardware', 'Serviços', 'Outro'] as const;
+export const PROJECT_STAGES = ['Ideacao', 'Validacao', 'Tracao', 'Crescimento', 'Escala'] as const;
+
 export const createProjectSchema = z.object({
   nome: z.string().min(2, 'O nome do projeto deve ter pelo menos 2 caracteres'),
   setor: z.string().min(2, 'O setor é obrigatório'),

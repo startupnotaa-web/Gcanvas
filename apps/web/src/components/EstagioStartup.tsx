@@ -4,6 +4,7 @@ import { Check, Circle } from 'lucide-react';
 import { ESTAGIOS_STARTUP, MODULO_ESTAGIO, avaliarEstagio, type ChaveDeclarada } from '@gcanvas/shared';
 import { useProjectStore } from '../store/useProjectStore';
 import { routes } from '../lib/routes';
+import { JornadaGcanvas, MENSAGEM_GCANVAS } from './JornadaGcanvas';
 
 const EMPTY: Record<string, any> = {};
 
@@ -29,6 +30,7 @@ export function EstagioStartup({ projectId }: { projectId: string }) {
   return (
     <section className="estagio" aria-labelledby={id}>
       <h2 id={id} className="sr-only">Estágio da startup</h2>
+      <p className="estagio__mensagem">{MENSAGEM_GCANVAS}</p>
       <ol className="estagio__trilha">
         {ESTAGIOS_STARTUP.map((e, i) => (
           <li key={e.id} className={i < a.indice ? 'is-done' : i === a.indice ? 'is-current' : ''} aria-current={i === a.indice ? 'step' : undefined}>
@@ -65,6 +67,10 @@ export function EstagioStartup({ projectId }: { projectId: string }) {
       ) : (
         <p className="estagio__falta">Estágio final da curva. Recursos típicos: {atual.recursos}.</p>
       )}
+      <details className="estagio__jornada">
+        <summary>Como o gcanvas acompanha o seu negócio</summary>
+        <JornadaGcanvas atual={a.indice} comCabecalho={false} />
+      </details>
     </section>
   );
 }

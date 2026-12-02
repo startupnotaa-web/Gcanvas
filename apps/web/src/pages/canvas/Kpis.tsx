@@ -1,4 +1,6 @@
-import { useParams } from 'react-router-dom';
+import type { ReactNode } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { routes } from '../../lib/routes';
 import { ModuleLayout } from '../../components/ModuleLayout';
 import { Field } from '../../components/Field';
 import { Badge } from '../../components/Badge';
@@ -18,9 +20,24 @@ const firstNumber = (text: unknown) => {
 const nf = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 });
 const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
 
+/** Uma caixa do quadro (bloco 6), com as perguntas que a compõem. */
+function Caixa({ titulo, id, children }: { titulo: string; id: string; children: ReactNode }) {
+  return (
+    <section className="gestao" aria-labelledby={`kpi-${id}`}>
+      <div className="gestao__head"><h2 id={`kpi-${id}`}>{titulo}</h2></div>
+      <div className="gestao__campos fields-aligned">{children}</div>
+    </section>
+  );
+}
+
+/**
+ * Indicadores-chave do quadro: três números de viabilidade inicial e a métrica principal, o número que
+ * mostra se o negócio está funcionando. Ponto de equilíbrio e prazo de retorno não são perguntados aqui:
+ * o Plano financeiro os calcula. Os campos antigos mantêm os nomes, para preservar o que já foi salvo.
+ */
 export function Kpis() {
   const { id } = useParams<{ id: string }>();
-  const { campos, set } = useModule('kpi', 4);
+  const { campos, set } = useModule('kpi', 5);
 
   const inv = firstNumber(campos.investimentos);
   const fatur = firstNumber(campos.faturamento);
@@ -43,37 +60,55 @@ export function Kpis() {
       projectId={id!}
       moduleId="kpi"
       moduleName="Indicadores-chave"
-      framework="Unit Economics + Ponto de Equilíbrio"
-      bannerText="Métrica de vaidade sobe sempre e não ajuda a decidir. Métrica acionável muda conforme o que você faz. Prefira as segundas."
+      framework="Métricas acionáveis (Lean Analytics) e viabilidade inicial"
+      bannerText="Quatro números resumem o negócio no quadro: quanto custa começar, quanto custa entregar e quanto sobra, quanto você espera faturar e qual métrica mostra que o negócio está dando certo. Prefira métricas acionáveis, que mudam conforme o que você faz, às de vaidade, que sobem sempre. Ponto de equilíbrio e prazo de retorno são calculados no Plano financeiro."
     >
-      <Field
-        label="Quanto dinheiro você precisa para começar e em quê?"
-        hint="Use preços de cotação reais, não estimativas otimistas."
-        rows={3}
-        value={campos.investimentos || ''}
-        onChange={(v) => set('investimentos', v)}
-      />
-      <Field
-        label="Quais são os seus custos?"
-        hint="Separe os fixos dos variáveis e diga quanto custa cada unidade entregue."
-        rows={3}
-        value={campos.custos || ''}
-        onChange={(v) => set('custos', v)}
-      />
-      <Field
-        label="Quanto você espera faturar por mês?"
-        hint="Explique de onde vem o número de vendas."
-        rows={3}
-        value={campos.faturamento || ''}
-        onChange={(v) => set('faturamento', v)}
-      />
-      <Field
-        label="Que margem de lucro você espera?"
-        hint="Pode incluir o ponto de equilíbrio e em quanto tempo o investimento volta."
-        rows={3}
-        value={campos.lucro || ''}
-        onChange={(v) => set('lucro', v)}
-      />
+      <Caixa titulo="Investimento inicial" id="investimento">
+        <Field
+          label="Quanto dinheiro você precisa para começar e em quê?"
+          hint="Use preços de cotação reais, não estimativas otimistas."
+          rows={3}
+          value={campos.investimentos || ''}
+          onChange={(v) => set('investimentos', v)}
+        />
+      </Caixa>
+
+      <Caixa titulo="Custos e margem" id="custos">
+        <Field
+          label="Quanto custa operar e entregar cada venda?"
+          hint="Separe os custos fixos (por mês) dos variáveis (por unidade entregue)."
+          rows={3}
+          value={campos.custos || ''}
+          onChange={(v) => set('custos', v)}
+        />
+        <Field
+          label="Quanto sobra de cada venda?"
+          hint="A margem: em reais por mês ou em porcentagem do faturamento."
+          rows={3}
+          value={campos.lucro || ''}
+          onChange={(v) => set('lucro', v)}
+        />
+      </Caixa>
+
+      <Caixa titulo="Faturamento esperado" id="faturamento">
+        <Field
+          label="Quanto você espera faturar por mês?"
+          hint="Explique de onde vem o número: quantas vendas, a que preço."
+          rows={3}
+          value={campos.faturamento || ''}
+          onChange={(v) => set('faturamento', v)}
+        />
+      </Caixa>
+
+      <Caixa titulo="Métrica principal" id="metrica">
+        <Field
+          label="Que número mostra que o negócio está dando certo, e qual a meta em 12 meses?"
+          hint="Uma métrica acionável, que muda com o que vocês fazem. Ex.: produtores que usam o app toda semana, de 0 para 300. Downloads e seguidores costumam ser métricas de vaidade."
+          rows={3}
+          value={campos.metricaPrincipal || ''}
+          onChange={(v) => set('metricaPrincipal', v)}
+        />
+      </Caixa>
 
       {showPanel && (
         <section className="module__section" aria-labelledby="kpi-calc">
@@ -82,9 +117,10 @@ export function Kpis() {
             <Badge variant="info">Estimativa</Badge>
           </div>
           <p className="muted">
-            O painel usa o primeiro número de cada resposta acima. Se uma resposta tem vários números, confira o cálculo à mão.
+            Conta rápida com o primeiro número de cada resposta acima; confira à mão se uma resposta tem vários números.
+            O cálculo completo, mês a mês, fica no <Link to={routes.pn(id!, 'pn_financeiro')}>Plano financeiro</Link>.
           </p>
-          <div className="kpis">
+          <div className="kpis modelagem-kpis">
             <div className="kpi"><span className="kpi__label">Margem</span><span className="kpi__value">{margem}</span></div>
             <div className="kpi"><span className="kpi__label">Ponto de equilíbrio</span><span className="kpi__value">{equilibrio}</span></div>
             <div className="kpi"><span className="kpi__label">Prazo para recuperar o investimento</span><span className="kpi__value">{payback}</span></div>

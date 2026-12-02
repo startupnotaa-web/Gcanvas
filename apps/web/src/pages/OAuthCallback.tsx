@@ -4,7 +4,7 @@ import { routes } from '../lib/routes';
 import { useAuthStore } from '../store/authStore';
 import { api } from '../lib/api';
 import { AuthShell } from '../components/AuthShell';
-import { HexLoader } from '../components/HexLoader';
+import { LatticeLoader } from '../components/LatticeLoader';
 
 export function OAuthCallback() {
   const location = useLocation();
@@ -35,7 +35,7 @@ export function OAuthCallback() {
           headers: { Authorization: `Bearer ${accessToken}` },
         });
         setAuth(response.data, accessToken, refreshToken || '');
-        navigate(routes.dashboard());
+        navigate(routes.projetos());
       } catch (e: any) {
         console.error('Error in OAuthCallback:', e?.response?.status);
         navigate('/login?error=oauth_failed_profile_load');
@@ -47,7 +47,7 @@ export function OAuthCallback() {
 
   return (
     <AuthShell title="Entrando…" lede="Estamos confirmando seu acesso com o Google. Leva alguns segundos." center>
-      <HexLoader size={40} label="Entrando…" />
+      <LatticeLoader size={40} label="Entrando…" />
     </AuthShell>
   );
 }

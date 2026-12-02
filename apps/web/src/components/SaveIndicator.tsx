@@ -1,6 +1,7 @@
-import { AlertTriangle, Check, Loader2 } from 'lucide-react';
+import { AlertTriangle, Check } from 'lucide-react';
 import { useProjectStore } from '../store/useProjectStore';
 import { Button } from './Button';
+import { LatticeLoader } from './LatticeLoader';
 
 /** Indicador discreto no topo: "Salvando…", "Salvo" ou "Não salvo: sem conexão" (com "Tentar de novo"). */
 export function SaveIndicator() {
@@ -21,8 +22,8 @@ export function SaveIndicator() {
   }
   if (status === 'saving') {
     return (
-      <div className="save-state save-state--saving" role="status">
-        <Loader2 size={16} aria-hidden="true" />
+      <div className="save-state" role="status">
+        <LatticeLoader size={16} label="" />
         <span className="save-state__text">Salvando…</span>
       </div>
     );

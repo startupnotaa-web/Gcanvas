@@ -4,7 +4,7 @@ import { prisma } from '../lib/prisma';
 import { redis } from '../lib/redis';
 import { checkProjectAccess } from '../lib/projectAccess';
 import { montarContexto } from '../lib/aprofundar';
-import { conversarComMentor } from '../services/ai';
+import { conversarComMentor, conversarComMentorInicial } from '../services/ai';
 import {
   MODOS_MENTOR,
   LIMITE_MENSAGEM,
@@ -23,6 +23,14 @@ const conversaSchema = z.object({
 
 const naoEncontrado = { error: { code: 'NOT_FOUND', message: 'Projeto não encontrado' } };
 
+const conversaInicialSchema = z.object({
+  mensagem: z.string().trim().min(1).max(LIMITE_MENSAGEM),
+  historico: z.array(z.object({
+    papel: z.enum(['aluno', 'mentor']),
+    texto: z.string().min(1).max(6000),
+  })).max(10).default([]),
+});
+
 /**
  * Mentor IA: conversa sobre o projeto inteiro. Resposta completa (sem streaming).
  * Prefixo /api/projects: POST/GET/DELETE /:id/mentor.
@@ -33,6 +41,18 @@ export async function mentorRoutes(app: FastifyInstance) {
       await request.jwtVerify();
     } catch {
       reply.status(401).send({ error: { code: 'UNAUTHORIZED', message: 'Não autorizado' } });
+    }
+  });
+
+  app.post('/mentor/inicial', { config: { rateLimit: { max: 10, timeWindow: '1 minute' } } }, async (request) => {
+    const userId = (request.user as { sub: string }).sub;
+    const { mensagem, historico } = conversaInicialSchema.parse(request.body);
+    const reserva = await reservarMensagem(redis, userId);
+    try {
+      return await conversarComMentorInicial(mensagem, historico);
+    } catch (error) {
+      await reserva.devolver();
+      throw error;
     }
   });
 

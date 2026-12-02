@@ -116,11 +116,11 @@ export const trails: Trail[] = [
   },
   {
     id: 'gerenciais',
-    modulo: 'Ações Gerenciais',
+    modulo: 'Estrutura de Gestão',
     steps: [
       {
         title: 'Conceito',
-        content: 'O Business Model Canvas (BMC) descreve como a empresa cria, entrega e captura valor. Os 9 blocos formam um sistema interdependente: mudar o segmento de cliente exige mudar os canais e o relacionamento.',
+        content: 'No gcanvas, o modelo de negócio é organizado em seis gestões: mercadológica, da produção, de pessoas, da tecnologia, socioambiental e financeira. Dentro delas ficam os blocos do Business Model Canvas (BMC), que descreve como a empresa cria, entrega e captura valor. Aqui você escreve a síntese de cada gestão; os capítulos do Planejamento aprofundam cada uma. As partes formam um sistema: mudar o cliente exige revisar canais, relacionamento e receitas.',
       },
       {
         title: 'Caso Real',
@@ -132,7 +132,7 @@ export const trails: Trail[] = [
       },
       {
         title: 'Checklist',
-        content: '- Os blocos estão coerentes entre si (ex: canais de luxo para segmento de alta renda).\n- A estrutura de custos reflete as atividades e recursos chave.\n- O modelo demonstra viabilidade.',
+        content: '- As seis gestões têm pelo menos uma resposta.\n- As respostas são coerentes entre si (ex.: canais de luxo para um cliente de alta renda).\n- A gestão socioambiental cita também o impacto negativo.\n- Você sabe qual capítulo do Planejamento aprofunda cada gestão.',
       },
       {
         title: 'Ir além',
@@ -142,11 +142,11 @@ export const trails: Trail[] = [
   },
   {
     id: 'kpi',
-    modulo: 'KPIs',
+    modulo: 'Indicadores-chave',
     steps: [
       {
         title: 'Conceito',
-        content: 'Unit Economics é a base financeira. Métricas de vaidade (como total de downloads) não ajudam a decidir. KPIs acionáveis (Custo de Aquisição de Clientes, Lifetime Value, Margem) indicam a saúde real do negócio.',
+        content: 'No quadro, quatro números resumem o negócio: investimento inicial, custos e margem, faturamento esperado e a métrica principal. A métrica principal é acionável: muda conforme o que a equipe faz e mostra se o negócio está funcionando. Métricas de vaidade, como total de downloads, sobem sempre e não ajudam a decidir. Ponto de equilíbrio e prazo de retorno são calculados no Plano financeiro.',
       },
       {
         title: 'Caso Real',
@@ -158,7 +158,7 @@ export const trails: Trail[] = [
       },
       {
         title: 'Checklist',
-        content: '- Os custos fixos e variáveis estão separados.\n- A margem de contribuição é positiva.\n- O ponto de equilíbrio é realista e alcançável.',
+        content: '- O investimento inicial usa preços de cotação.\n- Os custos fixos e variáveis estão separados, e a margem é positiva.\n- O faturamento esperado diz de onde vêm as vendas.\n- A métrica principal é acionável e tem meta para 12 meses.',
       },
       {
         title: 'Ir além',
@@ -168,27 +168,27 @@ export const trails: Trail[] = [
   },
   {
     id: 'canvas',
-    modulo: 'Pitch do Modelo',
+    modulo: 'Síntese do Negócio',
     steps: [
       {
         title: 'Conceito',
-        content: 'A síntese amarra todos os módulos em um pitch coeso. Um bom modelo de negócio tem um fio condutor lógico que vai desde a dor do cliente (Ideação) até a viabilidade financeira (KPIs).',
+        content: 'A Síntese do negócio fecha o quadro. Você escreve o briefing do negócio com as suas palavras, usando o que respondeu nos seis módulos anteriores: o que é, para quem, que problema resolve, como ganha dinheiro e por que a sua equipe. Um bom modelo tem um fio condutor que vai da dor do cliente (Ideação) até a viabilidade financeira (Indicadores).',
       },
       {
         title: 'Caso Real',
-        content: 'Consultorias de ponta estruturam diagnósticos estratégicos de forma iterativa: testam a coerência do modelo completo (BMC, SWOT, KPIs) antes de redigir a narrativa final para investidores ou conselhos.',
+        content: 'No plano de negócio, o sumário executivo é escrito por último, porque resume o que já foi construído. Aqui vale o mesmo: o briefing só faz sentido depois que os outros módulos existem, e ele vira o ponto de partida do Sumário executivo no Planejamento.',
       },
       {
         title: 'Reflexão',
-        content: 'Se você tivesse 30 segundos no elevador com um investidor, os 6 módulos anteriores sustentariam a sua história de forma inquestionável?',
+        content: 'Se alguém lesse só o seu briefing, chegaria às mesmas respostas que estão nos seis módulos? Onde o briefing conta uma história e os módulos contam outra?',
       },
       {
         title: 'Checklist',
-        content: '- Todos os módulos anteriores estão preenchidos.\n- A síntese flui logicamente.\n- O diagnóstico aponta para os próximos passos da execução.',
+        content: '- Os seis módulos anteriores estão preenchidos.\n- O briefing tem até cinco linhas e foi escrito por você.\n- O público do briefing é o mesmo da Ideação e da Estrutura de gestão.\n- Você conferiu a coerência e decidiu o que ajustar.',
       },
       {
         title: 'Ir além',
-        content: '- Livro: "Pitch Anything" (Oren Klaff)',
+        content: '- Conferir a coerência de novo depois de mudar algum módulo.',
       }
     ]
   },

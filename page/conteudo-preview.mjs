@@ -219,14 +219,25 @@ export function editableCopy() {
               mapa.ferramentas.some((item) => ![item?.nome, item?.descricao].every(textoValido))) {
             throw new Error('Preencha os textos e as doze ferramentas em mapaProjeto.');
           }
-          const modalidades = copy.modalidades;
-          if (!modalidades || ![modalidades.titulo, modalidades.descricao, modalidades.pausar, modalidades.retomar].every(textoValido) ||
-              !Array.isArray(modalidades.opcoes) || modalidades.opcoes.length !== 2 ||
-              modalidades.opcoes.some((item) => ![item?.nome, item?.publico, item?.texto, item?.botao].every(textoValido))) {
-            throw new Error('Preencha os textos e as duas opções em modalidades.');
+          const briefing = copy.briefing;
+          if (![briefing?.chamada, briefing?.titulo].every(textoValido)) {
+            throw new Error('Preencha a chamada e o título em briefing.');
           }
-          const jornada = { titulo: copy.tituloJornada, etapas: copy.jornada, mapa, modalidades };
-          const componentes = await Promise.all(['Jornada.jsx', 'MapaProjeto.jsx', 'Modalidades.jsx'].map((file) =>
+          const formas = copy.formasDeUsar;
+          if (![formas?.chamada, formas?.titulo].every(textoValido) ||
+              !Array.isArray(formas.opcoes) || formas.opcoes.length !== 2 ||
+              formas.opcoes.some((opcao) => ![opcao?.nome, opcao?.titulo, opcao?.descricao, opcao?.botao].every(textoValido) ||
+                !Array.isArray(opcao.topicos) || !opcao.topicos.length || !opcao.topicos.every(textoValido))) {
+            throw new Error('Preencha as duas opções em formasDeUsar.');
+          }
+          const mentor = copy.mentorSafraLink;
+          if (![mentor?.titulo, mentor?.introducao, mentor?.proposta].every(textoValido) ||
+              !Array.isArray(mentor.modos) || mentor.modos.length !== 2 ||
+              mentor.modos.some((modo) => ![modo?.nome, modo?.descricao, modo?.resposta, modo?.pergunta].every(textoValido))) {
+            throw new Error('Preencha a proposta da SafraLink e os dois modos do Mentor.');
+          }
+          const jornada = { titulo: copy.tituloJornada, etapas: copy.jornada, mapa, briefing, mentor, formas };
+          const componentes = await Promise.all(['Jornada.jsx', 'MapaProjeto.jsx', 'MentorSafraLink.jsx', 'Briefing.jsx', 'FormasDeUsar.jsx'].map((file) =>
             readFile(new URL(file, directory), 'utf8')));
           const { code: jornadaCode } = await transformWithEsbuild(componentes.join('\n'), 'JornadaComMapa.jsx', { loader: 'jsx', jsx: 'transform' });
           // A mesma estrutura gera o HTML inicial e assume a interação no React.
@@ -237,13 +248,13 @@ export function editableCopy() {
             const markup = renderToString(React.createElement(JornadaComMapa, { React, ...jornada }));
             body = body.replace(/<section id="how-it-works"[^>]*>[\s\S]*?<\/section>/, () => markup);
           } else {
-            const moduleBody = `17108, e => { "use strict"; const React = e.i(71645); ${jornadaCode}
+            const moduleBody = `17108, e => { "use strict"; const React = e.i(71645); const FundoOriginalDaHero = e.i(40734).f; ${jornadaCode}
               e.s(["Layers", 0, () => React.createElement(JornadaComMapa, { React, ...${JSON.stringify(jornada)} })]);
             }, 15127, e =>`;
             body = body.replace(/17108, e => \{[\s\S]*?\}, 15127, e =>/, () => moduleBody);
           }
 
-          // Retire o bloco antigo de depoimentos. As modalidades já entram antes da incubação.
+          // Retire o bloco antigo de depoimentos do template.
           body = isHtml
             ? body.replace(/<section id="customers"[^>]*>[\s\S]*?<\/section>/, '')
             : body.replace(/10719, e => \{[\s\S]*?\}, 10590, e =>/,

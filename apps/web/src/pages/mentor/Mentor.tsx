@@ -25,7 +25,7 @@ import { Button } from '../../components/Button';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { EmptyState } from '../../components/EmptyState';
 import { FormField } from '../../components/FormField';
-import { HexLoader } from '../../components/HexLoader';
+import { LatticeLoader } from '../../components/LatticeLoader';
 import { Notice } from '../../components/Notice';
 import { PageLayout } from '../../components/PageLayout';
 import { useToast } from '../../components/Toast';
@@ -48,7 +48,12 @@ function salvarModo(modo: ModoMentor) {
   }
 }
 
-const listaDe = (data: any): MensagemMentor[] => (Array.isArray(data?.mensagens) ? data.mensagens : []);
+const listaDe = (data: { mensagens?: MensagemMentor[] } | null): MensagemMentor[] =>
+  Array.isArray(data?.mensagens)
+    ? data.mensagens.filter((m) =>
+        (m?.papel === 'aluno' || m?.papel === 'mentor') &&
+        typeof m.texto === 'string' && typeof m.em === 'string')
+    : [];
 const movimento = (): ScrollBehavior =>
   window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
 const noFimDaPagina = () => window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 96;
@@ -153,8 +158,10 @@ function MentorTela({ projectId }: { projectId: string }) {
     if (!alvo) return;
     rolar.current = null;
     const fim = document.documentElement.scrollHeight;
-    if (alvo === 'inicio') return window.scrollTo({ top: fim, behavior: 'auto' });
-    if (alvo === 'fim') return window.scrollTo({ top: fim, behavior: movimento() });
+    if (alvo === 'inicio' || alvo === 'fim') {
+      window.scrollTo({ top: fim, behavior: alvo === 'inicio' ? 'auto' : movimento() });
+      return;
+    }
     // Resposta maior que o espaço visível: mostra o começo dela; senão, vai até o fim.
     const el = ultimaRef.current;
     const visivel = window.innerHeight - (composerRef.current?.offsetHeight ?? 0) - 72;
@@ -209,10 +216,14 @@ function MentorTela({ projectId }: { projectId: string }) {
         PRAZO_RESPOSTA_MS,
         saida.current?.signal,
       );
+      const resposta = data?.resposta;
+      if (typeof resposta !== 'string' || !resposta.trim()) {
+        throw new Error('Resposta inválida do Mentor IA');
+      }
       chegouResposta((atual) => [
         ...atual,
         { papel: 'aluno', texto: mensagem, em },
-        { papel: 'mentor', texto: String(data?.resposta ?? ''), em },
+        { papel: 'mentor', texto: resposta, em },
       ]);
       if (typeof data?.restantesHoje === 'number') setRestantes(data.restantesHoje);
     } catch (err) {
@@ -283,7 +294,7 @@ function MentorTela({ projectId }: { projectId: string }) {
       setConfirmarApagar(false);
       // O botão "Apagar conversa" some com as mensagens: o foco vai para o campo.
       focarCampo.current = true;
-      toast.show({ kind: 'ok', text: 'Conversa apagada.' });
+      toast.show({ kind: 'removed', text: 'Conversa apagada.' });
     } catch (err) {
       const e = erroDoMentor(err);
       if (e.tipo === 'cancelado') return;
@@ -352,7 +363,7 @@ function MentorTela({ projectId }: { projectId: string }) {
       <div className="mentor">
         {carga === 'carregando' && (
           <p className="muted" role="status">
-            <HexLoader size={20} label="Carregando a conversa…" /> Carregando a conversa…
+            <LatticeLoader size={20} label="Carregando a conversa…" /> Carregando a conversa…
           </p>
         )}
         {carga === 'erro' && (
@@ -408,7 +419,7 @@ function MentorTela({ projectId }: { projectId: string }) {
           {pendente && (
             <div className="msg msg--mentor msg--pensando" aria-live="polite">
               <span aria-hidden="true">
-                <HexLoader size={20} />
+                <LatticeLoader size={20} />
               </span>
               <p>Pensando… pode levar até 30 segundos.</p>
             </div>

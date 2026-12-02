@@ -2,14 +2,18 @@ import { useEffect, useState } from 'react';
 import { api } from '../lib/api';
 import { Button } from './Button';
 import { Drawer } from './Drawer';
-import { HexLoader } from './HexLoader';
+import { LatticeLoader } from './LatticeLoader';
 import { useToast } from './Toast';
+import { TesteEntendimento } from './TesteEntendimento';
+import { questoesDoModulo } from '@gcanvas/shared';
 
 interface TrailPanelProps {
   moduloId: string;
   isOpen: boolean;
   onClose: () => void;
 }
+
+const ETAPA_TESTE = 'Teste seu entendimento';
 
 interface Trail {
   modulo: string;
@@ -23,15 +27,18 @@ export function TrailPanel({ moduloId, isOpen, onClose }: TrailPanelProps) {
   const [trail, setTrail] = useState<Trail | null>(null);
   const [failed, setFailed] = useState(false);
   const [currentStep, setCurrentStep] = useState(0);
+  const questoes = questoesDoModulo(moduloId);
 
   const load = () => {
     setFailed(false);
     api
       .get(`/trails/${moduloId}`)
       .then((res) => {
-        setTrail(res.data);
-        const saved = res.data.progresso || 0;
-        const step = Math.min(Math.floor(saved / (100 / res.data.steps.length)), res.data.steps.length - 1);
+        const dados: Trail = res.data;
+        const steps = questoes.length > 0 ? [...dados.steps, { title: ETAPA_TESTE, content: '' }] : dados.steps;
+        setTrail({ ...dados, steps });
+        const saved = dados.progresso || 0;
+        const step = Math.min(Math.floor(saved / (100 / steps.length)), steps.length - 1);
         setCurrentStep(Math.max(0, step));
       })
       .catch(() => setFailed(true));
@@ -90,7 +97,7 @@ export function TrailPanel({ moduloId, isOpen, onClose }: TrailPanelProps) {
         </div>
       )}
       {!failed && !trail && (
-        <p><HexLoader size={20} label="Carregando a trilha…" /> Carregando a trilha…</p>
+        <p><LatticeLoader size={20} label="Carregando a trilha…" /> Carregando a trilha…</p>
       )}
       {trail && step && (
         <div className="trail">
@@ -98,7 +105,11 @@ export function TrailPanel({ moduloId, isOpen, onClose }: TrailPanelProps) {
             Etapa <span className="num">{currentStep + 1}</span> de <span className="num">{trail.steps.length}</span>
           </p>
           <h3 className="trail__title">{step.title}</h3>
-          <div className="trail__content">{step.content}</div>
+          {step.title === ETAPA_TESTE ? (
+            <TesteEntendimento moduloId={moduloId} questoes={questoes} />
+          ) : (
+            <div className="trail__content">{step.content}</div>
+          )}
         </div>
       )}
     </Drawer>

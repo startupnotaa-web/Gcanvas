@@ -3,7 +3,7 @@ import { Check, Send } from 'lucide-react';
 import { api } from '../lib/api';
 import { Button } from './Button';
 import { Drawer } from './Drawer';
-import { HexLoader } from './HexLoader';
+import { LatticeLoader } from './LatticeLoader';
 import { EmptyState } from './EmptyState';
 import { useToast } from './Toast';
 
@@ -96,7 +96,7 @@ export function CommentsDrawer({ projectId, isOpen, onClose, currentModule, curr
         </form>
       }
     >
-      {loading && <p><HexLoader size={20} label="Carregando comentários…" /> Carregando comentários…</p>}
+      {loading && <p><LatticeLoader size={20} label="Carregando comentários…" /> Carregando comentários…</p>}
       {failed && (
         <div className="notice notice--error" role="alert">
           <div className="notice__body">

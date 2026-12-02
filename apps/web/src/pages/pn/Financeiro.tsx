@@ -1,3 +1,4 @@
+import { GlossarioResumo } from '../../components/GlossarioResumo';
 import { useId, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import {
@@ -7,6 +8,8 @@ import {
 import { ModuleLayout } from '../../components/ModuleLayout';
 import { useProjectStore } from '../../store/useProjectStore';
 import { Premissas } from './financeiro/Premissas';
+import { CaptacaoChecklists } from './financeiro/CaptacaoChecklists';
+import { InstrumentosCaptacao } from './financeiro/Instrumentos';
 import { Resultado } from './financeiro/Resultado';
 import { Balanco, Dre, FluxoCaixa, Indicadores } from './financeiro/Relatorios';
 import { UnitEconomicsView, ValuationView } from './financeiro/UnitValuation';
@@ -98,6 +101,7 @@ export function Financeiro() {
       basePath="pn"
       progressText="Preencha o que você vende, os custos e o capital inicial."
     >
+      <GlossarioResumo moduleId="pn_financeiro" />
       <fieldset className="fin-nivel">
         <legend id={idNivel}>Profundidade da análise</legend>
         <div className="choices">
@@ -154,6 +158,8 @@ export function Financeiro() {
         {abaAtual === 'balanco' && <Balanco r={r} />}
         {abaAtual === 'indicadores' && <Indicadores r={r} />}
         {abaAtual === 'valuation' && <ValuationView modelo={modelo} resultado={resultado} mudar={mudar} />}
+        {abaAtual === 'valuation' && <InstrumentosCaptacao modelo={modelo} mudar={mudar} />}
+        {abaAtual === 'valuation' && <CaptacaoChecklists modelo={modelo} mudar={mudar} />}
       </div>
 
       <p className="fin-aviso">

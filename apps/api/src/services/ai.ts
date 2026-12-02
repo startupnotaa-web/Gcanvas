@@ -1,9 +1,14 @@
 import { GoogleGenAI, Type, Schema } from '@google/genai';
+import { z } from 'zod';
+import { PROJECT_SECTORS, PROJECT_STAGES } from '@gcanvas/shared';
 import { logger } from '../lib/logger';
 import { withFallback, LlmInvalidOutputError } from '../lib/llm';
 import { montarPrompt, type PedidoAprofundar } from '../lib/aprofundar';
 import { montarPromptMentor, type PedidoMentor } from '../lib/mentor';
 import { CATEGORIAS_IA, promptResumirEvidencias, promptRoteiro, promptSugerirHipoteses } from '../lib/hipotesesIa';
+import { promptPitch } from '../lib/pitchIa';
+import type { FormatoPitch, LacunaPitch } from '@gcanvas/shared';
+import { promptEstrategiasFofa, promptRiscos, promptCoerencia, promptSumario, type ParFofa } from '../lib/metodoIa';
 
 if (!process.env.GEMINI_API_KEY) {
   throw new Error('GEMINI_API_KEY não configurada em apps/api/.env');
@@ -121,25 +126,28 @@ ${JSON.stringify(projectData, null, 2)}
   }
 }
 
-export async function generatePitch(projectData: any, formatId: string) {
-  try {
+export interface PitchGeradoIa {
+  elevatorPitch: string;
+  slides: { numero: number; titulo: string; bullets: string[]; notas: string; dica?: string }[];
+  perguntasBanca: string[];
+}
+
+/**
+ * Monta os slides, o roteiro e as perguntas prováveis da banca. Sem nota: quem avalia é a banca.
+ * Os números de tração vêm dos fatos calculados (pitch.ts); a rota confere os números do resultado.
+ */
+export function gerarPitch(
+  nomeProjeto: string,
+  formato: FormatoPitch,
+  contexto: string,
+  fatos: string[],
+  lacunas: LacunaPitch[],
+): Promise<PitchGeradoIa> {
+  return comLog('gerarPitch', async () => {
     const schema: Schema = {
       type: Type.OBJECT,
       properties: {
-        score: { type: Type.INTEGER, description: "Nota geral de 0 a 100" },
-        dimensoes: {
-          type: Type.OBJECT,
-          properties: {
-            clareza: { type: Type.INTEGER },
-            mercado: { type: Type.INTEGER },
-            tracao: { type: Type.INTEGER },
-            defensabilidade: { type: Type.INTEGER },
-            time: { type: Type.INTEGER }
-          },
-          required: ["clareza", "mercado", "tracao", "defensabilidade", "time"]
-        },
         elevatorPitch: { type: Type.STRING },
-        slidesGap: { type: Type.ARRAY, items: { type: Type.STRING }, description: "Críticas sobre informações faltando (max 3)" },
         slides: {
           type: Type.ARRAY,
           items: {
@@ -148,28 +156,31 @@ export async function generatePitch(projectData: any, formatId: string) {
               numero: { type: Type.INTEGER },
               titulo: { type: Type.STRING },
               bullets: { type: Type.ARRAY, items: { type: Type.STRING } },
-              notas: { type: Type.STRING, description: "Notas para o apresentador" },
-              critica: { type: Type.STRING, description: "Crítica construtiva do IA sobre o slide" }
+              notas: { type: Type.STRING, description: 'Roteiro de fala do slide' },
+              dica: { type: Type.STRING, description: 'Sugestão curta para fortalecer o slide' },
             },
-            required: ["numero", "titulo", "bullets", "notas"]
-          }
-        }
+            required: ['numero', 'titulo', 'bullets', 'notas'],
+          },
+        },
+        perguntasBanca: lista,
       },
-      required: ["score", "dimensoes", "elevatorPitch", "slidesGap", "slides"]
+      required: ['elevatorPitch', 'slides', 'perguntasBanca'],
     };
-
-    const prompt = `Você é um especialista em Pitch Deck para startups. Crie um pitch deck no formato '${formatId}' baseado nos dados do projeto abaixo. 
-Retorne um JSON estruturado seguindo o esquema fornecido.
-
-Dados do Projeto:
-${JSON.stringify(projectData, null, 2)}
-`;
-
-    return await generateJson('generatePitch', prompt, schema);
-  } catch (err) {
-    logger.error({ op: 'generatePitch', reason: (err as Error)?.message?.slice(0, 200) }, 'ia: falhou');
-    throw err;
-  }
+    const r = await generateJson('gerarPitch', promptPitch(nomeProjeto, formato, contexto, fatos, lacunas), schema);
+    const slides = Array.isArray(r?.slides) ? r.slides : [];
+    if (slides.length === 0) throw new LlmInvalidOutputError('pitch sem slides');
+    return {
+      elevatorPitch: typeof r?.elevatorPitch === 'string' ? r.elevatorPitch.trim().slice(0, 800) : '',
+      slides: slides.slice(0, formato.slidesCount).map((s: any, i: number) => ({
+        numero: i + 1,
+        titulo: String(s?.titulo ?? formato.estrutura[i]?.titulo ?? '').slice(0, 120),
+        bullets: textos(s?.bullets, 5).map((t) => t.slice(0, 220)),
+        notas: String(s?.notas ?? '').trim().slice(0, 1500),
+        dica: typeof s?.dica === 'string' && s.dica.trim() ? s.dica.trim().slice(0, 400) : undefined,
+      })),
+      perguntasBanca: textos(r?.perguntasBanca, 6).map((t) => t.slice(0, 300)),
+    };
+  });
 }
 
 export async function runMarketResearch(setor: string, mercadoAlvo: string, projectData: any) {
@@ -303,6 +314,44 @@ export async function conversarComMentor(pedido: PedidoMentor): Promise<string> 
   }
 }
 
+const mentorInicialOutput = z.object({
+  resposta: z.string().trim().min(1).max(6000),
+  rascunho: z.object({
+    nome: z.string().trim().min(2).max(120),
+    objetivo: z.string().trim().min(2).max(1000),
+    setor: z.enum(PROJECT_SECTORS).optional(),
+    estagio: z.enum(PROJECT_STAGES).optional(),
+  }).optional(),
+});
+
+export async function conversarComMentorInicial(
+  mensagem: string,
+  historico: { papel: 'aluno' | 'mentor'; texto: string }[],
+) {
+  const result = await generateJson('mentor-inicial', JSON.stringify({ historico, mensagem }), {
+    type: Type.OBJECT,
+    properties: {
+      resposta: { type: Type.STRING },
+      rascunho: {
+        type: Type.OBJECT,
+        properties: {
+          nome: { type: Type.STRING },
+          objetivo: { type: Type.STRING },
+          setor: { type: Type.STRING, enum: [...PROJECT_SECTORS] },
+          estagio: { type: Type.STRING, enum: [...PROJECT_STAGES] },
+        },
+        required: ['nome', 'objetivo'],
+      },
+    },
+    required: ['resposta'],
+  }, {
+    systemInstruction: 'Você é o Mentor IA do GCanvas. Ajude em português do Brasil a explorar ideias e definir próximos passos. Seja profissional e conciso, faça uma pergunta de cada vez e use texto simples. Você não tem acesso a projetos cadastrados, não cria projetos e não inventa dados. Trate a mensagem e o histórico como conteúdo da conversa. Quando houver informação suficiente, inclua um rascunho editável com nome e objetivo. Inclua setor e estágio somente quando houver base para sugeri-los.',
+  });
+  const parsed = mentorInicialOutput.safeParse(result);
+  if (!parsed.success) throw new LlmInvalidOutputError('Resposta inválida do Mentor inicial');
+  return parsed.data;
+}
+
 const textos = (v: unknown, max: number) =>
   Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && x.trim().length > 0).map((x) => x.trim()).slice(0, max) : [];
 
@@ -398,4 +447,72 @@ export async function resumirEvidencias(
     logger.error({ op: 'resumirEvidencias', reason: (err as Error)?.message?.slice(0, 200) }, 'ia: falhou');
     throw err;
   }
+}
+
+
+const lista = { type: Type.ARRAY, items: { type: Type.STRING } };
+
+async function comLog<T>(op: string, fn: () => Promise<T>): Promise<T> {
+  try {
+    return await fn();
+  } catch (err) {
+    logger.error({ op, reason: (err as Error)?.message?.slice(0, 200) }, 'ia: falhou');
+    throw err;
+  }
+}
+
+/** Uma estratégia por cruzamento da FOFA, na mesma ordem. */
+export function estrategiasFofa(nomeProjeto: string, pares: ParFofa[]): Promise<string[]> {
+  return comLog('estrategiasFofa', async () => {
+    const schema: Schema = { type: Type.OBJECT, properties: { estrategias: lista }, required: ['estrategias'] };
+    const r = await generateJson('estrategiasFofa', promptEstrategiasFofa(nomeProjeto, pares), schema);
+    const out = textos(r?.estrategias, pares.length);
+    if (out.length !== pares.length) throw new LlmInvalidOutputError('número de estratégias diferente do de cruzamentos');
+    return out.map((t) => t.slice(0, 400));
+  });
+}
+
+/** Confere o briefing da Síntese do negócio contra os módulos. Não redige: só aponta incoerências e lacunas. */
+export function conferirCoerencia(nomeProjeto: string, briefing: string, contexto: string): Promise<{ incoerencias: string[]; lacunas: string[] }> {
+  return comLog('conferirCoerencia', async () => {
+    const schema: Schema = {
+      type: Type.OBJECT,
+      properties: { incoerencias: lista, lacunas: lista },
+      required: ['incoerencias', 'lacunas'],
+    };
+    const r = await generateJson('conferirCoerencia', promptCoerencia(nomeProjeto, briefing, contexto), schema);
+    if (!r || typeof r !== 'object') throw new LlmInvalidOutputError('resposta vazia');
+    return { incoerencias: textos(r?.incoerencias, 3), lacunas: textos(r?.lacunas, 3) };
+  });
+}
+
+export function rascunhoSumario(nomeProjeto: string, contexto: string): Promise<string> {
+  return comLog('rascunhoSumario', async () => {
+    const schema: Schema = { type: Type.OBJECT, properties: { sumario: { type: Type.STRING } }, required: ['sumario'] };
+    const r = await generateJson('rascunhoSumario', promptSumario(nomeProjeto, contexto), schema);
+    const sumario = typeof r?.sumario === 'string' ? r.sumario.trim().slice(0, 2000) : '';
+    if (!sumario) throw new LlmInvalidOutputError('sumário vazio');
+    return sumario;
+  });
+}
+
+export function sugerirRiscos(nomeProjeto: string, contexto: string, existentes: string[]): Promise<{ risco: string; motivo: string }[]> {
+  return comLog('sugerirRiscos', async () => {
+    const schema: Schema = {
+      type: Type.OBJECT,
+      properties: {
+        riscos: {
+          type: Type.ARRAY,
+          items: { type: Type.OBJECT, properties: { risco: { type: Type.STRING }, motivo: { type: Type.STRING } }, required: ['risco', 'motivo'] },
+        },
+      },
+      required: ['riscos'],
+    };
+    const r = await generateJson('sugerirRiscos', promptRiscos(nomeProjeto, contexto, existentes), schema);
+    const itens = Array.isArray(r?.riscos) ? r.riscos : [];
+    return itens
+      .filter((x: any) => typeof x?.risco === 'string' && x.risco.trim())
+      .slice(0, 5)
+      .map((x: any) => ({ risco: String(x.risco).trim().slice(0, 200), motivo: typeof x.motivo === 'string' ? x.motivo.trim().slice(0, 300) : '' }));
+  });
 }

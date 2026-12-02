@@ -3,7 +3,7 @@ import { api } from '../../lib/api';
 import { useAuthStore } from '../../store/authStore';
 import { Button } from '../../components/Button';
 import { FormField } from '../../components/FormField';
-import { HexLoader } from '../../components/HexLoader';
+import { LatticeLoader } from '../../components/LatticeLoader';
 import { Notice } from '../../components/Notice';
 import { useToast } from '../../components/Toast';
 
@@ -72,7 +72,7 @@ export function ProfileSettings() {
       <section className="stack stack--sm" aria-labelledby="contato-titulo">
         <h2 id="contato-titulo">Dados de contato</h2>
         {loading && (
-          <p role="status" className="muted"><HexLoader size={20} label="Carregando o perfil…" /> Carregando o perfil…</p>
+          <p role="status" className="muted"><LatticeLoader size={20} label="Carregando o perfil…" /> Carregando o perfil…</p>
         )}
         {failed && (
           <Notice title="Não foi possível carregar os dados de contato." action={<Button onClick={load}>Tentar de novo</Button>}>
@@ -85,7 +85,10 @@ export function ProfileSettings() {
             <FormField label="Telefone" hint="Com DDD.">{(a) => <input {...a} name="telefone" value={form.telefone} onChange={set('telefone')} autoComplete="tel" />}</FormField>
             <FormField label="Qual é o seu cargo ou ocupação?">{(a) => <input {...a} name="cargo" value={form.cargo} onChange={set('cargo')} autoComplete="organization-title" />}</FormField>
             <div className="form-actions">
-              <Button type="submit" variant="primary" disabled={saving}>{saving ? 'Salvando perfil…' : 'Salvar perfil'}</Button>
+              <Button type="submit" variant="primary" disabled={saving}>
+                {saving && <LatticeLoader size={16} label="" />}
+                {saving ? 'Salvando perfil…' : 'Salvar perfil'}
+              </Button>
             </div>
           </form>
         )}

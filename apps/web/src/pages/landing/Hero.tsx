@@ -16,7 +16,7 @@ export function Hero() {
             o Mentor IA faz perguntas para ajudar você a aprofundar suas decisões.
           </p>
           <div className="gl-actions">
-            <Link className="gl-btn gl-btn--primary" to={routes.registro()}>
+            <Link className="gl-btn gl-btn--primary" to={routes.registro()} target="_blank" rel="noopener">
               Começar grátis
             </Link>
             <a className="gl-btn gl-btn--secondary" href="#instituicoes">

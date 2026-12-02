@@ -5,7 +5,7 @@ import { api } from '../../lib/api';
 import { formatDate } from '../../lib/labels';
 import { Button } from '../../components/Button';
 import { FormField } from '../../components/FormField';
-import { HexLoader } from '../../components/HexLoader';
+import { LatticeLoader } from '../../components/LatticeLoader';
 import { Notice } from '../../components/Notice';
 import { PageLayout } from '../../components/PageLayout';
 import { useToast } from '../../components/Toast';
@@ -15,6 +15,7 @@ import {
   type DadosMercado, type Hipotese,
 } from '@gcanvas/shared';
 import { Concorrentes, Entrevistas, Perfis } from './MercadoAbas';
+import { MetodoReferencias } from '../../components/MetodoReferencias';
 
 const EMPTY: Record<string, any> = {};
 type Aba = 'pesquisa' | 'concorrentes' | 'perfis' | 'entrevistas';
@@ -116,6 +117,7 @@ export function PesquisaMercado() {
     <PageLayout
       title="Mercado"
       lede="Quem são seus clientes, quantos existem, com quem você compete e o que as entrevistas confirmaram."
+      meta={<MetodoReferencias moduloId="mercado" />}
     >
       <div className="tabs" role="tablist" aria-label="Partes do módulo Mercado">
         {ABAS.map((a) => (
@@ -148,7 +150,7 @@ export function PesquisaMercado() {
             </Button>
             {loading && (
               <span role="status" className="muted">
-                <HexLoader size={20} label="Pesquisando o mercado…" /> Buscando fontes e montando a análise. Pode levar até 1 minuto.
+                <LatticeLoader size={20} label="Pesquisando o mercado…" /> Buscando fontes e montando a análise. Pode levar até 1 minuto.
               </span>
             )}
           </div>

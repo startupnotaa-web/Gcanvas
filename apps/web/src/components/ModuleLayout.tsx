@@ -1,13 +1,14 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { BookOpen, Check, MessageCircleQuestion, MessageSquare, Sparkles } from 'lucide-react';
-import { Badge } from './Badge';
 import { Button, buttonClass } from './Button';
 import { Drawer } from './Drawer';
-import { HexLoader } from './HexLoader';
+import { LatticeLoader } from './LatticeLoader';
 import { ProgressBar } from './ProgressHex';
 import { ModuleNav } from './ModuleNav';
 import { TrailPanel } from './TrailPanel';
+import { MetodoReferencias } from './MetodoReferencias';
+import { DoSeuGcanvas } from './DoSeuGcanvas';
 import { CommentsDrawer } from './CommentsDrawer';
 import { AprofundarPanel } from './AprofundarPanel';
 import { ModuleFocusContext, type FieldInfo, type FocusedField, type ModuleFocusActions } from './moduleFocus';
@@ -26,8 +27,8 @@ interface ModuleLayoutProps {
   /** Legado do tema escuro; não é mais usado. */
   color?: string;
   framework: string;
-  bannerText: string;
-  /** Ação de IA do módulo como um todo (hoje é demonstração em todos os módulos que a usam). */
+  bannerText: React.ReactNode;
+  /** Ação de IA do módulo como um todo. */
   onSocraticGlobal?: () => void;
   globalActionLabel?: string;
   /** Substitui "x de N campos preenchidos" quando o total do módulo não é o número de campos desenhados (ex.: PMF tem 3 blocos). */
@@ -144,7 +145,7 @@ export function ModuleLayout({
   if (!loaded) {
     return (
       <p role="status" className="muted">
-        <HexLoader size={20} label="Carregando o módulo…" /> Carregando o módulo…
+        <LatticeLoader size={20} label="Carregando o módulo…" /> Carregando o módulo…
       </p>
     );
   }
@@ -208,19 +209,20 @@ export function ModuleLayout({
               </p>
               <ProgressBar value={pct} label={`${name}: ${pct}% preenchido`} />
             </div>
-            <p className="module__intro">
-              {bannerText}
-              <span className="module__framework">Método: {framework}</span>
-            </p>
+            <div className="module__intro">
+              <p>{bannerText}</p>
+              <MetodoReferencias moduloId={moduleId} metodo={framework} />
+            </div>
             {onSocraticGlobal && (
               <div className="module__tools">
                 <Button onClick={onSocraticGlobal}>
                   <Sparkles size={16} aria-hidden="true" /> {globalActionLabel}
                 </Button>
-                <Badge variant="demo" title="O texto gerado é um exemplo fixo, não uma análise do seu projeto.">Demonstração</Badge>
               </div>
             )}
           </header>
+
+          {basePath === 'pn' && <DoSeuGcanvas projectId={projectId} moduloId={moduleId} />}
 
           <div className="module__fields">{children}</div>
 

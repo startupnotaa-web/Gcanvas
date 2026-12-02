@@ -53,7 +53,7 @@ export function LandingV3() {
         </Link>
         <nav className="landing-v3__navigation" aria-label="Navegação principal">
           <a href="#v3-produto">Explorar</a>
-          <Link to={routes.login()} className="landing-v3__login">Entrar</Link>
+          <Link to={routes.login()} target="_blank" rel="noopener" className="landing-v3__login">Entrar</Link>
         </nav>
       </header>
 
@@ -65,7 +65,7 @@ export function LandingV3() {
               <p>Organize seu projeto, valide hipóteses e prepare o pitch com o G-Canvas.</p>
             </div>
 
-            <Link to={routes.registro()} className="landing-v3__cta">Criar meu projeto</Link>
+            <Link to={routes.registro()} target="_blank" rel="noopener" className="landing-v3__cta">Criar meu projeto</Link>
             <p className="landing-v3__scroll-hint">Role para abrir o notebook</p>
 
             <figure className="landing-v3__device">

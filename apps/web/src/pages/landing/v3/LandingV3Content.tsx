@@ -119,7 +119,7 @@ export function LandingV3Content() {
 
       <section className="landing-v3__start" aria-labelledby="v3-start-title">
         <h2 id="v3-start-title">Qual ideia você quer tirar do papel?</h2>
-        <Link to={routes.registro()} className="landing-v3__start-link">Criar meu projeto</Link>
+        <Link to={routes.registro()} target="_blank" rel="noopener" className="landing-v3__start-link">Criar meu projeto</Link>
       </section>
     </>
   );

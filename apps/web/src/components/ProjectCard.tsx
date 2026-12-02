@@ -6,6 +6,8 @@ import { ProgressBar } from './ProgressHex';
 
 export interface ProjectSummary {
   id: string;
+  user_id?: string;
+  can_delete?: boolean;
   nome: string;
   setor?: string | null;
   estagio?: string | null;
@@ -15,10 +17,11 @@ export interface ProjectSummary {
 }
 
 /** Cartão de projeto: nome (Syne 800), setor e estágio, objetivo e quantos módulos já foram concluídos. */
-export function ProjectCard({ project }: { project: ProjectSummary }) {
+export function ProjectCard({ project, cover }: { project: ProjectSummary; cover?: React.ReactNode }) {
   const done = (project.modules ?? []).filter((m) => m.pct_completo >= 100).length;
   return (
     <Link to={routes.projeto(project.id)} className="card card--link project-card">
+      {cover}
       <h2 className="project-card__name">{project.nome}</h2>
       <p className="project-card__meta">
         {project.setor || 'Setor não definido'} · {estagioLabel(project.estagio)}

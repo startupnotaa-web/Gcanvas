@@ -6,6 +6,15 @@
  */
 @import './styles/tokens-app.css';
 @import './styles/app.css';
+@import './styles/dashboard.css';
+
+@font-face {
+  font-family: Geist;
+  src: url('/fonts/geist-latin.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
 
 * {
   box-sizing: border-box;
@@ -23,14 +32,6 @@ body {
 }
 
 /* Animações usadas por componentes antigos e pela landing. */
-@keyframes hexSpin {
-  0%, 15%  { transform: rotate(0deg); }
-  20%, 35% { transform: rotate(60deg); }
-  40%, 55% { transform: rotate(120deg); }
-  60%, 75% { transform: rotate(180deg); }
-  80%, 95% { transform: rotate(240deg); }
-  100%     { transform: rotate(300deg); }
-}
 @keyframes slideIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
 @keyframes gcRise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes gcCellFill { from { opacity: 0; } to { opacity: 1; } }

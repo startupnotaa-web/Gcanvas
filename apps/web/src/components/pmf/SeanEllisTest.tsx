@@ -30,7 +30,7 @@ export function SeanEllisTest({ data, onChange }: Props) {
         <NumberField label="Quantas ficariam um pouco desapontadas?" value={data.pouco} onChange={set('pouco')} />
         <NumberField label="Quantas não ficariam desapontadas?" value={data.nada} onChange={set('nada')} />
       </div>
-      <div className="pmf-block__result">
+      <div className="pmf-block__result pmf-block__result--sean-ellis">
         <ProgressHex progress={score} size={96} />
         <p className="pmf-block__caption">
           {total === 0 ? (

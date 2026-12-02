@@ -18,6 +18,10 @@ const ramificacoes = [
 function MapaProjeto({ React, conteudo }) {
   const secao = React.useRef(null);
   const fios = React.useRef(null);
+  const arraste = React.useRef(null);
+  const redesenhar = React.useRef(null);
+  const [posicoes, definirPosicoes] = React.useState({});
+  const [arrastado, definirArrastado] = React.useState(null);
   const [selecionada, selecionar] = React.useState(null);
   const [visivel, mostrar] = React.useState(false);
 
@@ -37,10 +41,11 @@ function MapaProjeto({ React, conteudo }) {
     const movimento = window.matchMedia('(prefers-reduced-motion: no-preference)');
     const inicio = performance.now();
     const botoes = [...canvas.parentElement.querySelectorAll('.mapa-no')];
+    const centro = canvas.parentElement.querySelector('.mapa-centro');
     let frame = 0;
 
     function desenhar(agora) {
-      const { width, height } = canvas.getBoundingClientRect();
+      const { left, top, width, height } = canvas.getBoundingClientRect();
       if (width === 0 || height === 0) return;
       const escala = Math.min(window.devicePixelRatio || 1, 2);
       const pixelsX = Math.round(width * escala);
@@ -53,18 +58,29 @@ function MapaProjeto({ React, conteudo }) {
       ctx.clearRect(0, 0, width, height);
       const x = (valor) => width * valor / 100;
       const y = (valor) => height * valor / 100;
-      const meiaCaixa = canvas.parentElement.querySelector('.mapa-centro').getBoundingClientRect().width / 2;
+      const centroRect = centro.getBoundingClientRect();
+      const meiaCaixa = centroRect.width / 2;
+      const centroX = (centroRect.left + meiaCaixa - left) * 100 / width;
+      const centroY = (centroRect.top + centroRect.height / 2 - top) * 100 / height;
+      const destinos = botoes.map(botao => {
+        const caixa = botao.getBoundingClientRect();
+        return [
+          (caixa.left + caixa.width / 2 - left) * 100 / width,
+          (caixa.top + caixa.height / 2 - top) * 100 / height,
+        ];
+      });
       const animar = visivel && movimento.matches;
       const iluminados = new Set();
 
       ramificacoes.forEach(({ origem, pontos }, ramo) => {
         const fase = (agora - inicio + ramo * 740) % 4700;
         let [anteriorX, anteriorY] = origem;
-        anteriorX += (ramo < 3 ? -1 : 1) * meiaCaixa * 100 / width;
+        anteriorX += centroX - 50 + (ramo < 3 ? -1 : 1) * meiaCaixa * 100 / width;
+        anteriorY += centroY - 50;
         const conectorX = x(anteriorX);
         const conectorY = y(anteriorY);
         pontos.forEach((indice, trecho) => {
-          const [destinoX, destinoY] = nosDoMapa[indice];
+          const [destinoX, destinoY] = destinos[indice];
           const meioX = x((anteriorX + destinoX) / 2);
           const iluminado = pontos.indexOf(selecionada) >= trecho;
           ctx.beginPath();
@@ -108,10 +124,12 @@ function MapaProjeto({ React, conteudo }) {
       desenhar(performance.now());
     };
     const tamanho = new ResizeObserver(ajustar);
+    redesenhar.current = ajustar;
     tamanho.observe(canvas);
     movimento.addEventListener('change', ajustar);
     ajustar();
     return () => {
+      redesenhar.current = null;
       tamanho.disconnect();
       movimento.removeEventListener('change', ajustar);
       window.cancelAnimationFrame(frame);
@@ -119,7 +137,55 @@ function MapaProjeto({ React, conteudo }) {
     };
   }, [selecionada, visivel]);
 
-  const detalhe = selecionada === null ? '' : conteudo.ferramentas[selecionada].descricao;
+  React.useLayoutEffect(() => {
+    redesenhar.current?.();
+  }, [posicoes]);
+
+  function interacaoDoNo(indice) {
+    const posicao = posicoes[indice];
+    return {
+      'data-arrastado': arrastado === indice || undefined,
+      style: {
+        '--mapa-dx': (posicao?.x ?? 0) + 'px',
+        '--mapa-dy': (posicao?.y ?? 0) + 'px',
+      },
+      onPointerDown(evento) {
+        if (!evento.isPrimary || evento.button !== 0 || arraste.current) return;
+        const alvo = evento.currentTarget;
+        const caixa = alvo.getBoundingClientRect();
+        arraste.current = {
+          id: evento.pointerId, indice, caixa,
+          x: evento.clientX, y: evento.clientY,
+          dx: posicao?.x ?? 0, dy: posicao?.y ?? 0,
+        };
+        alvo.setPointerCapture(evento.pointerId);
+      },
+      onPointerMove(evento) {
+        const inicio = arraste.current;
+        if (inicio?.id !== evento.pointerId || inicio.indice !== indice) return;
+        const dx = evento.clientX - inicio.x;
+        const dy = evento.clientY - inicio.y;
+        if (!inicio.movendo && Math.hypot(dx, dy) < 4) return;
+        inicio.movendo = true;
+        definirArrastado(indice);
+        const rede = evento.currentTarget.parentElement.getBoundingClientRect();
+        const limitar = (valor, min, max) => Math.max(min, Math.min(max, valor));
+        definirPosicoes(anteriores => ({
+          ...anteriores,
+          [indice]: {
+            x: inicio.dx + limitar(dx, rede.left - inicio.caixa.left, rede.right - inicio.caixa.right),
+            y: inicio.dy + limitar(dy, rede.top - inicio.caixa.top, rede.bottom - inicio.caixa.bottom),
+          },
+        }));
+      },
+      onLostPointerCapture(evento) {
+        if (arraste.current?.id !== evento.pointerId) return;
+        arraste.current = null;
+        definirArrastado(null);
+      },
+    };
+  }
+
 
   return (
     <section ref={secao} className="mapa-projeto" aria-labelledby="mapa-titulo">
@@ -129,19 +195,20 @@ function MapaProjeto({ React, conteudo }) {
       </header>
       <div className="mapa-rede">
         <canvas ref={fios} className="mapa-fios" aria-hidden="true" />
-        <div className="mapa-centro">
+        <div className="mapa-centro" {...interacaoDoNo('centro')}>
           <img src="/img/simbbran.png" alt={conteudo.centro} width={1305} height={1206} loading="lazy" />
         </div>
         {conteudo.ferramentas.map(({ nome }, indice) => {
           const [x, y, simbolo] = nosDoMapa[indice];
+          const { style, ...interacao } = interacaoDoNo(indice);
           return (
             <button
               key={indice}
               className="mapa-no"
-              style={{ '--mapa-x': x + '%', '--mapa-y': y + '%' }}
+              {...interacao}
+              style={{ ...style, '--mapa-x': x + '%', '--mapa-y': y + '%' }}
               type="button"
               aria-pressed={selecionada === indice}
-              aria-controls="mapa-detalhe"
               onPointerEnter={(evento) => { if (evento.pointerType === 'mouse') selecionar(indice); }}
               onFocus={() => selecionar(indice)}
               onClick={() => selecionar(indice)}
@@ -153,17 +220,17 @@ function MapaProjeto({ React, conteudo }) {
         })}
       </div>
       <footer className="mapa-rodape">
-        <p id="mapa-detalhe" className="mapa-detalhe" aria-live="polite">{detalhe}</p>
-        <a className="mapa-cta" href="#product">{conteudo.botao}<span aria-hidden="true">→</span></a>
+        <a className="mapa-cta" href="#demonstracao-mentor">{conteudo.botao}<span aria-hidden="true">→</span></a>
       </footer>
     </section>
   );
 }
 
-function JornadaComMapa({ React, titulo, etapas, mapa, modalidades }) {
+function JornadaComMapa({ React, titulo, etapas, mapa, mentor, formas }) {
   return <>
     <Jornada React={React} titulo={titulo} etapas={etapas} />
     <MapaProjeto React={React} conteudo={mapa} />
-    <Modalidades React={React} conteudo={modalidades} />
+    <MentorSafraLink React={React} conteudo={mentor} />
+    <FormasDeUsar React={React} conteudo={formas} />
   </>;
 }

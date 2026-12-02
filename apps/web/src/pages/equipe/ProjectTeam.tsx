@@ -5,7 +5,7 @@ import { api } from '../../lib/api';
 import { Badge } from '../../components/Badge';
 import { Button } from '../../components/Button';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
-import { HexLoader } from '../../components/HexLoader';
+import { LatticeLoader } from '../../components/LatticeLoader';
 import { Notice } from '../../components/Notice';
 import { PageLayout } from '../../components/PageLayout';
 import { useToast } from '../../components/Toast';
@@ -73,7 +73,7 @@ export function ProjectTeam() {
     setBusy(true);
     try {
       await api.delete(`projects/${id}/team/${removing.id}`);
-      toast.show({ kind: 'ok', text: `${removing.email} saiu da equipe.` });
+      toast.show({ kind: 'removed', text: `${removing.email} saiu da equipe.` });
       setRemoving(null);
       void loadData();
     } catch (err) {
@@ -90,7 +90,7 @@ export function ProjectTeam() {
     <PageLayout title="Equipe" lede="Quem tem acesso a este projeto e o que mudou nele.">
       {loading && (
         <p role="status" className="muted">
-          <HexLoader size={20} label="Carregando a equipe…" /> Carregando a equipe…
+          <LatticeLoader size={20} label="Carregando a equipe…" /> Carregando a equipe…
         </p>
       )}
       {failed && (

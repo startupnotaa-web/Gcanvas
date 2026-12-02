@@ -8,7 +8,7 @@ export function Hero({ conteudo }) {
       <div className="hero-conteudo">
         <h1 id="hero-titulo">{conteudo.titulo}</h1>
         <p>{conteudo.descricao}</p>
-        <a className="hero-botao" href="http://localhost:5173/register">{conteudo.botaoPrincipal}</a>
+      <a className="hero-botao" href="http://localhost:5173/register" target="_blank" rel="noopener">{conteudo.botaoPrincipal}</a>
       </div>
     </section>
   );

@@ -75,7 +75,7 @@ export function LandingV2() {
           <a href="/#como">Como funciona</a>
           <a href="/#instituicoes">Para a coordenação</a>
           <a href="mailto:contato@gcanvas.app">Contato</a>
-          <Link to={routes.login()}>Entrar</Link>
+          <Link to={routes.login()} target="_blank" rel="noopener">Entrar</Link>
         </nav>
       </header>
 

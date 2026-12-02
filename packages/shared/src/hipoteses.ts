@@ -123,3 +123,38 @@ export function hipoteseMaisArriscada(lista: Hipotese[]): Hipotese | null {
   if (!abertas.length) return null;
   return [...abertas].sort((a, b) => a.evidencias.length - b.evidencias.length || peso[a.categoria] - peso[b.categoria] || a.criadaEm.localeCompare(b.criadaEm))[0];
 }
+
+/**
+ * Acrescenta hipóteses novas a partir de textos (ex.: cada problema da Ideação), sem repetir
+ * as que já existem com o mesmo texto. Devolve a lista nova e quantas entraram.
+ */
+export function acrescentarHipoteses(
+  atuais: Hipotese[],
+  textos: string[],
+  categoria: CategoriaHipotese,
+  origem: string,
+  hoje: string = new Date().toISOString().slice(0, 10),
+): { lista: Hipotese[]; novas: number } {
+  const existentes = new Set(atuais.map((h) => h.texto.trim().toLowerCase()));
+  const lista = [...atuais];
+  let novas = 0;
+  for (const bruto of textos) {
+    const texto = bruto.trim().slice(0, 300);
+    if (!texto || existentes.has(texto.toLowerCase())) continue;
+    existentes.add(texto.toLowerCase());
+    lista.push({
+      id: `h-${hoje}-${lista.length}-${Math.random().toString(36).slice(2, 8)}`,
+      texto,
+      categoria,
+      origem,
+      status: 'nao_testada',
+      experimento: '',
+      criterio: '',
+      meta: 0,
+      evidencias: [],
+      criadaEm: hoje,
+    });
+    novas++;
+  }
+  return { lista, novas };
+}

@@ -1,7 +1,6 @@
 import { useState, useEffect, useId } from 'react';
 import { Plus, Sparkles, X } from 'lucide-react';
 import { Button } from './Button';
-import { Badge } from './Badge';
 
 export interface RiscoGut {
   id: string;
@@ -14,7 +13,7 @@ export interface RiscoGut {
 interface GutMatrixProps {
   value: string; // JSON de RiscoGut[]
   onChange: (val: string) => void;
-  /** Identificação automática de riscos. Hoje devolve texto fixo (demonstração). */
+  /** Sugestão de riscos pela IA, a partir do que está nos módulos. */
   onAutoIdentify?: () => void;
 }
 
@@ -71,9 +70,8 @@ export function GutMatrix({ value, onChange, onAutoIdentify }: GutMatrixProps) {
           {onAutoIdentify && (
             <>
               <Button onClick={onAutoIdentify}>
-                <Sparkles size={16} aria-hidden="true" /> Adicionar riscos de exemplo
+                <Sparkles size={16} aria-hidden="true" /> Sugerir riscos com IA
               </Button>
-              <Badge variant="demo" title="Os riscos devolvidos são um exemplo fixo, iguais para todos os projetos.">Demonstração</Badge>
             </>
           )}
           <Button onClick={addRisco}>

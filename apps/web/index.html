@@ -2,9 +2,16 @@
 <html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
-    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+    <script>
+      if (/^\/(?:app|dashboard|login|register|auth)(?:\/|$)/i.test(location.pathname)) {
+        document.documentElement.setAttribute('data-panel-entry', '');
+      }
+    </script>
+    <style>
+      html[data-panel-entry]:has(#root:empty),
+      html[data-panel-entry] body:has(> #root:empty) { background: #070707; }
+    </style>
+    <link rel="icon" type="image/png" sizes="64x64" href="/img/icon-rounded.png?v=2" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.json" />
     <meta name="theme-color" content="#F7F5F0" />
