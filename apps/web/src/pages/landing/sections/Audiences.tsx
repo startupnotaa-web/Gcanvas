@@ -28,7 +28,7 @@ export function Audiences() {
             <p className="gl-card__eyebrow">Modo Incubação</p>
             <h3 className="gl-h3">Universidades, incubadoras e programas</h3>
             <p>
-              Pensado para programas de incubação que seguem o modelo CERNE: a turma organizada pelos cinco
+              Pensado para programas de incubação que seguem o Modelo CERNE 2025: a turma organizada pelos cinco
               eixos do empreendimento, com fases, entregáveis por etapa e acompanhamento contínuo.
             </p>
             <ul className="gl-list">

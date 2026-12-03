@@ -12,7 +12,7 @@ export function Institutions() {
         <p className="gl-label">Modo Incubação</p>
         <h2 id="inst-title" className="gl-h2">Veja como acompanhar os projetos de uma turma.</h2>
         <p className="gl-lede">
-          Organiza a turma pelos cinco eixos do modelo CERNE, com fases, entregáveis por etapa e acompanhamento
+          Organiza a turma pelos cinco eixos do Modelo CERNE 2025, com fases, entregáveis por etapa e acompanhamento
           contínuo. As notas são dos mentores; a plataforma mostra a evidência por trás de cada uma. Hoje o
           painel funciona com uma turma de demonstração, com dados fictícios.
         </p>

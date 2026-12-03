@@ -371,7 +371,9 @@
 .gl .gl-btn--sm { min-height: 40px; flex: none; padding-inline: var(--space-16); }
 @media (max-width: 479px) { .gl-header__acoes .gl-btn--sm { display: none; } }
 
-/* Cartão de hipótese do hero */
+/* Cartão de hipótese, seção própria depois do hero */
+.gl-hip-figura { margin: 32px 0 0; max-width: 720px; }
+
 .gl-hip { background: var(--paper); border: 1px solid var(--ink); padding: var(--space-24); box-shadow: 8px 8px 0 var(--ink); }
 .gl-hip__head { display: flex; justify-content: space-between; gap: var(--space-12); font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); }
 .gl-hip__status { color: var(--ink); border: 1px solid var(--ink); padding: 2px 8px; }
@@ -387,8 +389,7 @@
 @media (max-width: 559px) { .gl-hip__dados div { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
 
 /* Curva de estágios */
-.gl-curva__scroll { overflow-x: auto; margin-top: var(--space-32); }
-.gl-curva__svg { display: block; width: 100%; min-width: 720px; height: auto; font-family: var(--font-mono); }
+.gl-curva .jg { margin-top: var(--space-32); }
 .gl .gl-note { margin-top: var(--space-16); font-size: 12px; line-height: 1.5; color: var(--ink-2); max-width: 70ch; }
 
 /* Públicos */
@@ -446,7 +447,7 @@
 .gl-legal a { text-decoration: underline !important; }
 .gl .gl-legal__aviso { margin: var(--space-16) 0 0; padding: var(--space-12) var(--space-16); border: 1px dashed var(--ink-3, #8a8278); font-size: 14px; }
 .gl .gl-section--ink .gl-label { color: rgba(247, 245, 240, 0.78); }
-.gl .gl-etapa .gl-h3 { font-size: 20px; overflow-wrap: anywhere; }
+.gl .gl-etapa .gl-h3 { font-size: 18px; overflow-wrap: break-word; }
 #instituicoes .gl-actions .gl-btn { flex: none; }
 
 .gl-mentor__demo { min-width: 0; }
