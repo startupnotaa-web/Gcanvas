@@ -11,8 +11,12 @@ interface MenuProps {
   triggerClassName?: string;
   iconOnly?: boolean;
  nick
+ nick
   onOpen?: () => void;
 
+ main
+
+  onOpen?: () => void;
  main
   /** Recebe `close` para fechar ao escolher uma opção. */
   children: (close: () => void) => ReactNode;
@@ -20,9 +24,15 @@ interface MenuProps {
 
 /** Menu em padrão de divulgação: botão + lista de links/botões. Esc e clique fora fecham; o foco volta ao botão. */
  nick
+ nick
 export function Menu({ label, ariaLabel, end, triggerClassName = '', iconOnly, onOpen, children }: MenuProps) {
 
 export function Menu({ label, ariaLabel, end, triggerClassName = '', iconOnly, children }: MenuProps) {
+ main
+
+
+export function Menu({ label, ariaLabel, end, triggerClassName = '', iconOnly, onOpen, children }: MenuProps) {
+
  main
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
