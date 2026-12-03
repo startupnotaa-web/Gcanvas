@@ -6,8 +6,42 @@
       if (/^\/(?:app|dashboard|login|register|auth)(?:\/|$)/i.test(location.pathname)) {
         document.documentElement.setAttribute('data-panel-entry', '');
       }
+      const arrival = new URL(location.href);
+      if (/^\/(login|register)\/?$/.test(arrival.pathname) && arrival.searchParams.get('entrada') === 'home') {
+        arrival.searchParams.delete('entrada');
+        history.replaceState(history.state, '', arrival);
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          const root = document.documentElement;
+          const endArrival = () => {
+            root.removeAttribute('data-auth-arrival');
+            root.removeEventListener('animationend', onArrivalEnd);
+          };
+          const onArrivalEnd = (event) => {
+            if (event.target === root && event.animationName === 'auth-arrival-reveal') endArrival();
+          };
+          root.setAttribute('data-auth-arrival', '');
+          root.addEventListener('animationend', onArrivalEnd);
+          setTimeout(() => {
+            if (!document.querySelector('#root .auth')) endArrival();
+          }, 850);
+        }
+      }
     </script>
     <style>
+      html[data-auth-arrival]::after {
+        content: '';
+        position: fixed;
+        inset: 0;
+        z-index: 2147483647;
+        background: #f6f5f0;
+        pointer-events: none;
+      }
+      html[data-auth-arrival]:has(#root .auth)::after {
+        animation: auth-arrival-reveal 500ms ease-in-out forwards;
+      }
+      @keyframes auth-arrival-reveal {
+        to { opacity: 0; }
+      }
       html[data-panel-entry]:has(#root:empty),
       html[data-panel-entry] body:has(> #root:empty) { background: #070707; }
     </style>

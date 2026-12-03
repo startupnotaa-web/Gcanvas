@@ -42,4 +42,19 @@ Do canvas à captação.
    ```
 
 A API estará rodando em `http://localhost:3333` e a aplicação web em `http://localhost:5173`.
+
+## Publicar a home e o painel
+
+A home editável fica em `page/`. Para trabalhar nela, execute `node page/dev.mjs` na raiz e abra `http://localhost:5180`.
+
+No projeto web da Vercel, use `apps/web` como diretório raiz e permita incluir os arquivos do monorepo fora desse diretório. Mantenha `VITE_API_URL` apontando para a origem HTTPS da API publicada, sem o sufixo `/api`.
+
+Para gerar e testar o mesmo build localmente, execute na raiz:
+
+```sh
+npm run build -w @gcanvas/web
+npm run preview -w @gcanvas/web
+```
+
+Abra a URL impressa pelo Vite. O build gera a home em `apps/web/dist/index.html` e entrega login, cadastro, documentos legais e painel pelo `app-shell.html`. Para testar o login com a API local pelo proxy da prévia, gere o build com `VITE_API_URL` vazia e mantenha a API rodando na porta 3333.
 # Gcanvas

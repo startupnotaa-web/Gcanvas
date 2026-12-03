@@ -4,7 +4,7 @@ function FormasDeUsar({ React, conteudo }) {
   const [ativo, selecionar] = React.useState(0);
   const painel = React.useRef(null);
   const seletor = React.useRef(null);
-  const destinos = ['http://localhost:5173/register', '#privacy'];
+  const destinos = ['http://localhost:5173/login', '#privacy'];
 
   React.useLayoutEffect(() => {
     const grupos = [seletor.current, painel.current];

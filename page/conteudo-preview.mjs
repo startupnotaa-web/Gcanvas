@@ -135,11 +135,7 @@ function renderDocument(source, changes) {
   return parts.join('');
 }
 
-export function editableCopy() {
-  return {
-    name: 'gcanvas-editable-copy',
-    configurePreviewServer(server) {
-      server.middlewares.use(async (request, response, next) => {
+export async function serveEditableCopy(request, response, next) {
         const pathname = new URL(request.url, 'http://localhost').pathname;
         // Leia a imagem original a cada pedido para que trocar o PNG funcione
         // ao atualizar a página, mesmo quando o nome do arquivo continua igual.
@@ -245,7 +241,8 @@ export function editableCopy() {
           if (isHtml) {
             const moduleUrl = 'data:text/javascript;base64,' + Buffer.from(jornadaCode + '\nexport default JornadaComMapa;').toString('base64');
             const { default: JornadaComMapa } = await import(moduleUrl);
-            const markup = renderToString(React.createElement(JornadaComMapa, { React, ...jornada }));
+            const ReactForMarkup = { ...React, useLayoutEffect: React.useEffect };
+            const markup = renderToString(React.createElement(JornadaComMapa, { React: ReactForMarkup, ...jornada }));
             body = body.replace(/<section id="how-it-works"[^>]*>[\s\S]*?<\/section>/, () => markup);
           } else {
             const moduleBody = `17108, e => { "use strict"; const React = e.i(71645); const FundoOriginalDaHero = e.i(40734).f; ${jornadaCode}
@@ -286,7 +283,13 @@ export function editableCopy() {
           response.setHeader('Content-Type', 'text/plain; charset=utf-8');
           response.end(`Confira page/conteudo.json. ${error.message}`);
         }
-      });
+}
+
+export function editableCopy() {
+  return {
+    name: 'gcanvas-editable-copy',
+    configurePreviewServer(server) {
+      server.middlewares.use(serveEditableCopy);
     },
   };
 }

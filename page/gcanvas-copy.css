@@ -693,6 +693,14 @@ footer:has(> .gcanvas-footer-wordmark) > div:first-child > div:last-child {
   border-top: 1px solid rgb(172 190 182 / 18%);
 }
 footer:has(> .gcanvas-footer-wordmark) > div:first-child > div:last-child > ul { display: none; }
+.gcanvas-footer-copyright {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: .75rem;
+}
+.gcanvas-footer-credit { margin-inline-start: auto; text-align: right; white-space: nowrap; }
 .gcanvas-footer-logo { display: block; width: 8rem; height: auto; margin: -.5rem 0 0 -.93rem; }
 .gcanvas-footer-logo + p { margin-top: .5rem; }
 @media (min-width: 40rem) {
@@ -705,6 +713,7 @@ footer:has(> .gcanvas-footer-wordmark) > div:first-child > div:last-child > ul {
   }
 }
 .gcanvas-footer-wordmark {
+  pointer-events: none;
   --gcanvas-wordmark-width: min(calc((100vw - 3rem) * 1.38), 96.6rem);
   display: block;
   position: relative;
@@ -751,4 +760,49 @@ footer:has(> .gcanvas-footer-wordmark) > div:first-child > div:last-child > ul {
   #hero-title {
     font-size: clamp(3rem, 3.7vw, 5.5rem);
   }
+}
+#stage a:has(> .lucide-download) { padding-inline: 1.5rem; }
+#stage a > .lucide-download { display: none; }
+
+:root.auth-departing {
+  --stage-floor: #090e0c;
+  --stage-base: #111915;
+  --stage-mid: #687972;
+  --stage-glow: #e1ebe6;
+  --stage-haze: #fff;
+}
+
+@property --auth-light-size {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+.auth-transition-cover {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  display: grid;
+  place-items: center;
+  animation: auth-transition-cover 800ms cubic-bezier(.35, 0, .2, 1) both;
+}
+
+.auth-transition-cover::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at var(--auth-origin-x) var(--auth-origin-y),
+    #f6f5f0 var(--auth-light-size), transparent calc(var(--auth-light-size) + 38vmax));
+}
+
+@keyframes auth-transition-cover {
+  0%, 25% { opacity: 0; --auth-light-size: 0px; }
+  72% { opacity: .42; --auth-light-size: 44vmax; }
+  100% { opacity: 1; --auth-light-size: 150vmax; }
+}
+
+.auth-transition-cover a {
+  position: relative;
+  color: #141715;
+  text-decoration: underline;
 }
