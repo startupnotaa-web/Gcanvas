@@ -215,7 +215,6 @@
 }
 .mapa-centro::before { inset: -.95rem; border-radius: 33%; }
 .mapa-centro::after { inset: -1.9rem; border-radius: 36%; border-color: rgb(80 231 182 / 8%); }
- nick
 .mapa-centro > img { position: relative; display: block; width: 64%; height: 64%; object-fit: contain; }
 
 .mapa-atomo {
@@ -296,9 +295,6 @@
 @keyframes mapa-atomo-orbita {
   to { rotate: calc(var(--mapa-feixe-fase) + 1turn); }
 }
-
-.mapa-centro img { display: block; width: 64%; height: 64%; object-fit: contain; }
- main
 .mapa-no {
   --mapa-tamanho-no: clamp(2.5rem, 4.3vw, 3.7rem);
   position: absolute;
@@ -847,7 +843,6 @@ footer:has(> .gcanvas-footer-wordmark) > div:first-child > div:last-child > ul {
 #stage a:has(> .lucide-download) { padding-inline: 1.5rem; }
 #stage a > .lucide-download { display: none; }
 
- nick
 #stage[data-board-expansion] {
   --board-scroll-ratio: .64;
   height: calc(220svh + var(--board-scroll-ratio) * 100svh);
@@ -890,8 +885,6 @@ footer:has(> .gcanvas-footer-wordmark) > div:first-child > div:last-child > ul {
   #stage[data-board-expansion] { --board-scroll-ratio: .42; }
 }
 
-
- main
 :root.auth-departing {
   --stage-floor: #090e0c;
   --stage-base: #111915;

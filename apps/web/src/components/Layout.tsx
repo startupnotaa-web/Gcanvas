@@ -8,10 +8,7 @@ import { routes } from '../lib/routes';
 import { AppNav } from './AppNav';
 import { Drawer } from './Drawer';
 import { GlossarioProvider } from './GlossarioContexto';
- nick
 import { LatticeLoader } from './LatticeLoader';
-
- main
 import { Menu } from './Menu';
 import { ProjectSwitcher } from './ProjectSwitcher';
 import { SaveIndicator } from './SaveIndicator';
@@ -104,13 +101,9 @@ export function Layout() {
 
           <main id="conteudo" className={onProjects ? 'shell__content shell__content--projects' : 'shell__content'} tabIndex={-1}>
             <GlossarioProvider>
- nick
               <Suspense fallback={<p role="status" className="muted"><LatticeLoader size={20} label="" /> Carregando página…</p>}>
                 <Outlet />
               </Suspense>
-
-              <Outlet />
- main
             </GlossarioProvider>
           </main>
         </div>

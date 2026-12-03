@@ -1,9 +1,5 @@
 import { GlossarioResumo } from '../../components/GlossarioResumo';
- nick
 import { lazy, Suspense, useId, useMemo, useState } from 'react';
-
-import { useId, useMemo, useState } from 'react';
- main
 import { useParams } from 'react-router-dom';
 import {
   calcularFinancas, modeloDeLegado, normalizarModelo,

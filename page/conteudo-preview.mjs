@@ -226,7 +226,6 @@ export async function serveEditableCopy(request, response, next) {
                 !Array.isArray(opcao.topicos) || !opcao.topicos.length || !opcao.topicos.every(textoValido))) {
             throw new Error('Preencha as duas opções em formasDeUsar.');
           }
- nick
           const mentor = copy.mentorDemonstracao;
           if (![mentor?.projeto, mentor?.titulo, mentor?.introducao, mentor?.proposta].every(textoValido) ||
               !Array.isArray(mentor.modos) || mentor.modos.length !== 2 ||
@@ -235,16 +234,6 @@ export async function serveEditableCopy(request, response, next) {
           }
           const jornada = { titulo: copy.tituloJornada, etapas: copy.jornada, mapa, briefing, mentor, formas };
           const componentes = await Promise.all(['Jornada.jsx', 'MapaProjeto.jsx', 'MentorDemonstracao.jsx', 'Briefing.jsx', 'FormasDeUsar.jsx'].map((file) =>
-
-          const mentor = copy.mentorSafraLink;
-          if (![mentor?.titulo, mentor?.introducao, mentor?.proposta].every(textoValido) ||
-              !Array.isArray(mentor.modos) || mentor.modos.length !== 2 ||
-              mentor.modos.some((modo) => ![modo?.nome, modo?.descricao, modo?.resposta, modo?.pergunta].every(textoValido))) {
-            throw new Error('Preencha a proposta da SafraLink e os dois modos do Mentor.');
-          }
-          const jornada = { titulo: copy.tituloJornada, etapas: copy.jornada, mapa, briefing, mentor, formas };
-          const componentes = await Promise.all(['Jornada.jsx', 'MapaProjeto.jsx', 'MentorSafraLink.jsx', 'Briefing.jsx', 'FormasDeUsar.jsx'].map((file) =>
- main
             readFile(new URL(file, directory), 'utf8')));
           const { code: jornadaCode } = await transformWithEsbuild(componentes.join('\n'), 'JornadaComMapa.jsx', { loader: 'jsx', jsx: 'transform' });
           // A mesma estrutura gera o HTML inicial e assume a interação no React.

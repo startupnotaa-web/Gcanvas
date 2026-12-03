@@ -1,12 +1,7 @@
 import { lazy, Suspense, type ComponentType } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
- nick
 import { LatticeLoader } from './components/LatticeLoader';
 import { ProtectedRoute } from './components/ProtectedRoute';
-
-import { Landing } from './pages/landing/Landing';
-import { LatticeLoader } from './components/LatticeLoader';
- main
 import { RouteErrorBoundary } from './components/RouteErrorBoundary';
 
 const named = <T extends Record<string, ComponentType<any>>, K extends keyof T>(
@@ -17,11 +12,7 @@ const named = <T extends Record<string, ComponentType<any>>, K extends keyof T>(
 const Termos = named(() => import('./pages/legal/Legal'), 'Termos');
 const QuadroImpresso = named(() => import('./pages/impresso/QuadroImpresso'), 'QuadroImpresso');
 const Privacidade = named(() => import('./pages/legal/Legal'), 'Privacidade');
- nick
 const Landing = named(() => import('./pages/landing/Landing'), 'Landing');
-
-const ProtectedRoute = named(() => import('./components/ProtectedRoute'), 'ProtectedRoute');
- main
 const LandingV2 = import.meta.env.DEV
   ? named(() => import('./pages/landing/v2/LandingV2'), 'LandingV2')
   : null;
