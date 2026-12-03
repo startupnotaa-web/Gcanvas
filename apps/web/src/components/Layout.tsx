@@ -1,5 +1,5 @@
 import { Outlet, Link, useLocation, useNavigate, matchPath } from 'react-router-dom';
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { Menu as MenuIcon, LogOut, Settings } from 'lucide-react';
 import { useAuthStore } from '../store/authStore';
 import { useProjectStore } from '../store/useProjectStore';
@@ -8,6 +8,7 @@ import { routes } from '../lib/routes';
 import { AppNav } from './AppNav';
 import { Drawer } from './Drawer';
 import { GlossarioProvider } from './GlossarioContexto';
+import { LatticeLoader } from './LatticeLoader';
 import { Menu } from './Menu';
 import { ProjectSwitcher } from './ProjectSwitcher';
 import { SaveIndicator } from './SaveIndicator';
@@ -21,7 +22,9 @@ export function Layout() {
   const location = useLocation();
   const navigate = useNavigate();
   const { user, logout } = useAuthStore();
-  const store = useProjectStore();
+  const storeProjectId = useProjectStore((state) => state.projectId);
+  const loadProject = useProjectStore((state) => state.loadProject);
+  const loadError = useProjectStore((state) => state.loadError);
   const [navOpen, setNavOpen] = useState(false);
 
   const handleLogout = async () => {
@@ -37,10 +40,6 @@ export function Layout() {
 
   const matchProject = matchPath({ path: '/app/projeto/:id/*' }, location.pathname);
   const projectId = matchProject?.params.id;
-
-  const storeProjectId = store.projectId;
-  const loadProject = store.loadProject;
-  const loadError = store.loadError;
 
   useEffect(() => {
     if (projectId && storeProjectId !== projectId && !loadError) {
@@ -102,7 +101,9 @@ export function Layout() {
 
           <main id="conteudo" className={onProjects ? 'shell__content shell__content--projects' : 'shell__content'} tabIndex={-1}>
             <GlossarioProvider>
-              <Outlet />
+              <Suspense fallback={<p role="status" className="muted"><LatticeLoader size={20} label="" /> Carregando página…</p>}>
+                <Outlet />
+              </Suspense>
             </GlossarioProvider>
           </main>
         </div>

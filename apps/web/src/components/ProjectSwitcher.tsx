@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../lib/api';
 import { routes } from '../lib/routes';
@@ -14,22 +14,30 @@ interface ProjectLite {
 export function ProjectSwitcher({ projectId }: { projectId: string }) {
   const name = useProjectStore((s) => s.projectName);
   const [projects, setProjects] = useState<ProjectLite[] | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const request = useRef<AbortController | null>(null);
 
-  useEffect(() => {
-    let alive = true;
-    api
-      .get('/projects')
-      .then((res) => alive && setProjects(res.data))
-      .catch(() => alive && setProjects([]));
-    return () => {
-      alive = false;
-    };
-  }, []);
+  useEffect(() => () => request.current?.abort(), []);
+
+  async function loadProjects() {
+    if (projects !== null || request.current) return;
+    const controller = new AbortController();
+    request.current = controller;
+    setLoadFailed(false);
+    try {
+      const { data } = await api.get<ProjectLite[]>('/projects', { signal: controller.signal });
+      if (!controller.signal.aborted) setProjects(data);
+    } catch {
+      if (!controller.signal.aborted) setLoadFailed(true);
+    } finally {
+      request.current = null;
+    }
+  }
 
   return (
     <div className="topbar__project">
       <span className="topbar__kicker">Projeto:</span>
-      <Menu label={name ?? 'Carregando…'} ariaLabel={`Projeto atual: ${name ?? 'carregando'}. Trocar de projeto`}>
+      <Menu label={name ?? 'Carregando…'} ariaLabel={`Projeto atual: ${name ?? 'carregando'}. Trocar de projeto`} onOpen={loadProjects}>
         {(close) => (
           <>
             {(projects ?? []).map((p) => (
@@ -44,7 +52,9 @@ export function ProjectSwitcher({ projectId }: { projectId: string }) {
                 </Link>
               </li>
             ))}
-            {projects === null && <li className="menu__note">Carregando projetos…</li>}
+            {projects === null && (
+              <li className="menu__note" role="status">{loadFailed ? 'Feche e reabra o menu para tentar de novo.' : 'Carregando projetos…'}</li>
+            )}
             <li className="menu__sep" role="separator" />
             <li>
               <Link to={routes.projetos()} className="menu__item" onClick={close}>Ver todos os projetos</Link>

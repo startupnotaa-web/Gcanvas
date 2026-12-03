@@ -1,11 +1,9 @@
 import { lazy, Suspense, type ComponentType } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
-import { Landing } from './pages/landing/Landing';
 import { LatticeLoader } from './components/LatticeLoader';
+import { ProtectedRoute } from './components/ProtectedRoute';
 import { RouteErrorBoundary } from './components/RouteErrorBoundary';
 
-// Code splitting: a landing (rota "/") vai no bundle principal; todo o resto do app
-// só é baixado ao navegar para ele.
 const named = <T extends Record<string, ComponentType<any>>, K extends keyof T>(
   load: () => Promise<T>,
   key: K,
@@ -14,7 +12,7 @@ const named = <T extends Record<string, ComponentType<any>>, K extends keyof T>(
 const Termos = named(() => import('./pages/legal/Legal'), 'Termos');
 const QuadroImpresso = named(() => import('./pages/impresso/QuadroImpresso'), 'QuadroImpresso');
 const Privacidade = named(() => import('./pages/legal/Legal'), 'Privacidade');
-const ProtectedRoute = named(() => import('./components/ProtectedRoute'), 'ProtectedRoute');
+const Landing = named(() => import('./pages/landing/Landing'), 'Landing');
 const LandingV2 = import.meta.env.DEV
   ? named(() => import('./pages/landing/v2/LandingV2'), 'LandingV2')
   : null;

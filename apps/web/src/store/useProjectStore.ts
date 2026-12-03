@@ -17,7 +17,7 @@ interface ProjectState {
   /** Repete o último salvamento que falhou. O texto digitado continua no campo. */
   retrySave: () => Promise<void>;
   setProjectId: (id: string) => void;
-  loadProject: (id: string, attempt?: number) => Promise<void>;
+  loadProject: (id: string) => Promise<void>;
   updateField: (modulo: string, field: string, value: any, totalFields: number) => void;
   /** Grava vários campos de uma vez, com o % concluído calculado pela tela (módulos com estrutura própria). */
   updateFields: (modulo: string, campos: Record<string, any>, pctCompleto: number) => void;
@@ -48,8 +48,7 @@ async function putModule(
   }
 }
 
-// Abort controller para chamadas de loadProject
-let currentAbortController: AbortController | null = null;
+let activeLoad: { id: string; controller: AbortController; promise: Promise<void> } | null = null;
 
 export const useProjectStore = create<ProjectState>((set, get) => ({
   projectId: null,
@@ -68,43 +67,42 @@ export const useProjectStore = create<ProjectState>((set, get) => ({
 
   setProjectId: (id: string) => set({ projectId: id, projectName: null, modules: {}, saveStatus: 'idle', loadError: null, saveErrorKind: null }),
 
-  loadProject: async (id: string, attempt = 1) => {
-    try {
-      if (attempt === 1) {
-        if (currentAbortController) {
-          currentAbortController.abort();
-        }
-        currentAbortController = new AbortController();
-        set({ loadError: null });
-      }
-      
-      const response = await api.get(`/projects/${id}`, {
-        signal: currentAbortController?.signal
-      });
-      const project = response.data;
-      
-      const modulesMap: Record<string, ModuleData> = {};
-      if (project.modules && Array.isArray(project.modules)) {
-        project.modules.forEach((mod: any) => {
-          modulesMap[mod.modulo] = {
-            campos: mod.campos || {},
-            pct_completo: mod.pct_completo || 0,
-          };
-        });
-      }
+  loadProject: (id: string) => {
+    if (activeLoad?.id === id) return activeLoad.promise;
+    activeLoad?.controller.abort();
+    const controller = new AbortController();
 
-      set({ projectId: id, projectName: project.nome, modules: modulesMap, saveStatus: 'idle', loadError: null });
-    } catch (error: any) {
-      if (error?.name === 'CanceledError' || error?.message === 'canceled') {
-        return; // Ignora erros de cancelamento (requisição abortada)
+    const promise = (async () => {
+      for (let attempt = 1; attempt <= 2 && !controller.signal.aborted; attempt += 1) {
+        try {
+          const { data: project } = await api.get(`/projects/${id}`, { signal: controller.signal });
+          if (controller.signal.aborted) return;
+
+          const modules: Record<string, ModuleData> = {};
+          if (Array.isArray(project.modules)) {
+            for (const mod of project.modules) {
+              modules[mod.modulo] = { campos: mod.campos || {}, pct_completo: mod.pct_completo || 0 };
+            }
+          }
+
+          set({ projectId: id, projectName: project.nome, modules, saveStatus: 'idle', loadError: null });
+          return;
+        } catch (error) {
+          if (controller.signal.aborted) return;
+          console.error(`Failed to load project (attempt ${attempt})`, error);
+          if (attempt === 1) await new Promise((resolve) => setTimeout(resolve, 2000));
+        }
       }
-      console.error(`Failed to load project (attempt ${attempt})`, error);
-      if (attempt < 2) {
-        setTimeout(() => get().loadProject(id, attempt + 1), 2000);
-      } else {
+      if (!controller.signal.aborted) {
         set({ saveStatus: 'error', loadError: 'Não foi possível carregar o projeto. Ocorreu um erro.' });
       }
-    }
+    })().finally(() => {
+      if (activeLoad?.controller === controller) activeLoad = null;
+    });
+
+    activeLoad = { id, controller, promise };
+    set({ loadError: null });
+    return promise;
   },
 
   updateFields: (modulo: string, campos: Record<string, any>, pctCompleto: number) => {

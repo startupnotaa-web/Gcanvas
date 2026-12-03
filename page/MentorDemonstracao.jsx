@@ -7,7 +7,7 @@ function IconeAcaoMentor({ React, children }) {
   );
 }
 
-function MentorSafraLink({ React, conteudo }) {
+function MentorDemonstracao({ React, conteudo }) {
   const [ativo, selecionar] = React.useState(0);
   const [animarTitulo, definirAnimacaoTitulo] = React.useState(false);
   const cabecalho = React.useRef(null);
@@ -126,7 +126,7 @@ function MentorSafraLink({ React, conteudo }) {
     try {
       const url = window.location.href.split('#')[0] + '#demonstracao-mentor';
       if (navigator.share) {
-        await navigator.share({ title: 'Mentor IA · SafraLink', text: textoResposta, url });
+        await navigator.share({ title: `Mentor IA · ${conteudo.projeto}`, text: textoResposta, url });
       } else {
         await navigator.clipboard.writeText(`${textoResposta}\n\n${url}`);
         avisar('Resposta e link copiados.');
@@ -178,7 +178,7 @@ function MentorSafraLink({ React, conteudo }) {
       </div>
       <div className="mentor-demo-conversa" ref={conversa}>
         <blockquote className="mentor-demo-proposta">
-          <span className="mentor-demo-contexto">SafraLink</span>{' '}{conteudo.proposta}
+          <span className="mentor-demo-contexto">{conteudo.projeto}</span>{' '}{conteudo.proposta}
         </blockquote>
         <div className="mentor-demo-andamento" aria-hidden="true">
           <p>{etapa === 2 ? 'Exemplo ilustrativo' : 'Preparando exemplo…'}</p>
@@ -253,7 +253,7 @@ function MentorSafraLink({ React, conteudo }) {
           </>}
         </div>
         <form className="mentor-demo-continuar" onSubmit={enviarExemplo}>
-          <textarea aria-label="Escreva uma pergunta de teste" placeholder="Pergunte sobre a SafraLink…"
+          <textarea aria-label="Escreva uma pergunta de teste" placeholder={`Pergunte sobre a ${conteudo.projeto}…`}
             rows={1} value={rascunho} onChange={evento => editarRascunho(evento.target.value)} />
           <div className="mentor-demo-continuar-rodape">
             <button className="mentor-demo-continuar-seta" type="submit" aria-label="Enviar pergunta de teste" disabled={!rascunho.trim()}>

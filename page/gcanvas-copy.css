@@ -215,7 +215,86 @@
 }
 .mapa-centro::before { inset: -.95rem; border-radius: 33%; }
 .mapa-centro::after { inset: -1.9rem; border-radius: 36%; border-color: rgb(80 231 182 / 8%); }
-.mapa-centro img { display: block; width: 64%; height: 64%; object-fit: contain; }
+.mapa-centro > img { position: relative; display: block; width: 64%; height: 64%; object-fit: contain; }
+
+.mapa-atomo {
+  position: absolute;
+  inset: -.7rem;
+  pointer-events: none;
+  color: var(--mapa-acento);
+}
+
+.mapa-atomo::before {
+  content: '';
+  position: absolute;
+  inset: 4%;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, currentColor 28%, transparent), transparent 68%);
+  opacity: .36;
+}
+
+.mapa-atomo > span {
+  position: absolute;
+  inset: 0;
+  border: 1px solid color-mix(in srgb, currentColor 23%, transparent);
+  border-radius: 50%;
+  transform: rotate(34deg) scaleY(.48);
+}
+
+.mapa-atomo > span + span { transform: rotate(-34deg) scaleY(.48); }
+
+.mapa-atomo > span::before,
+.mapa-atomo > span::after,
+.mapa-atomo-feixe {
+  content: '';
+  position: absolute;
+  inset: 0;
+  rotate: var(--mapa-feixe-fase);
+  background: radial-gradient(ellipse .42rem 1.1rem at 99% 50%, currentColor 12%, transparent 72%);
+}
+
+.mapa-atomo > span::before {
+  --mapa-feixe-fase: 156deg;
+  --mapa-feixe-tempo: 11s;
+  opacity: .28;
+}
+
+.mapa-atomo > span::after {
+  --mapa-feixe-fase: 18deg;
+  --mapa-feixe-tempo: 7s;
+  opacity: .64;
+}
+
+.mapa-atomo > span + span::before { --mapa-feixe-fase: 295deg; --mapa-feixe-tempo: 13s; }
+.mapa-atomo > span + span::after { --mapa-feixe-fase: 81deg; --mapa-feixe-tempo: 9s; }
+.mapa-atomo-feixe { --mapa-feixe-fase: 262deg; --mapa-feixe-tempo: 15s; opacity: .28; }
+.mapa-atomo > span + span .mapa-atomo-feixe { --mapa-feixe-fase: 195deg; --mapa-feixe-tempo: 17s; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .mapa-centro[data-visivel] > img,
+  .mapa-centro[data-visivel] .mapa-atomo::before {
+    animation: mapa-atomo-pulso 4.1s ease-in-out infinite;
+  }
+  .mapa-centro[data-visivel] .mapa-atomo > span::before,
+  .mapa-centro[data-visivel] .mapa-atomo > span::after,
+  .mapa-centro[data-visivel] .mapa-atomo-feixe {
+    animation: mapa-atomo-orbita var(--mapa-feixe-tempo) linear infinite;
+  }
+  .mapa-centro[data-visivel] .mapa-atomo > span + span::before,
+  .mapa-centro[data-visivel] .mapa-atomo > span + span::after,
+  .mapa-centro[data-visivel] .mapa-atomo > span + span .mapa-atomo-feixe {
+    animation-direction: reverse;
+  }
+}
+
+@keyframes mapa-atomo-pulso {
+  0%, 100% { scale: 1; }
+  50% { scale: 1.15; }
+}
+
+@keyframes mapa-atomo-orbita {
+  to { rotate: calc(var(--mapa-feixe-fase) + 1turn); }
+}
 .mapa-no {
   --mapa-tamanho-no: clamp(2.5rem, 4.3vw, 3.7rem);
   position: absolute;
@@ -763,6 +842,48 @@ footer:has(> .gcanvas-footer-wordmark) > div:first-child > div:last-child > ul {
 }
 #stage a:has(> .lucide-download) { padding-inline: 1.5rem; }
 #stage a > .lucide-download { display: none; }
+
+#stage[data-board-expansion] {
+  --board-scroll-ratio: .64;
+  height: calc(220svh + var(--board-scroll-ratio) * 100svh);
+}
+
+.notebook-board-expansion {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.notebook-board-expansion[hidden] { display: none; }
+
+.notebook-board-expansion::before {
+  position: absolute;
+  inset: 0;
+  background: var(--stage-floor);
+  opacity: var(--board-backdrop, 0);
+  content: '';
+}
+
+.notebook-board-surface {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 26px;
+  overflow: hidden;
+  transform-origin: top left;
+}
+
+.notebook-board-surface canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+@media (max-width: 640px) {
+  #stage[data-board-expansion] { --board-scroll-ratio: .42; }
+}
 
 :root.auth-departing {
   --stage-floor: #090e0c;

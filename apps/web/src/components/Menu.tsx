@@ -10,12 +10,13 @@ interface MenuProps {
   end?: boolean;
   triggerClassName?: string;
   iconOnly?: boolean;
+  onOpen?: () => void;
   /** Recebe `close` para fechar ao escolher uma opção. */
   children: (close: () => void) => ReactNode;
 }
 
 /** Menu em padrão de divulgação: botão + lista de links/botões. Esc e clique fora fecham; o foco volta ao botão. */
-export function Menu({ label, ariaLabel, end, triggerClassName = '', iconOnly, children }: MenuProps) {
+export function Menu({ label, ariaLabel, end, triggerClassName = '', iconOnly, onOpen, children }: MenuProps) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -49,7 +50,10 @@ export function Menu({ label, ariaLabel, end, triggerClassName = '', iconOnly, c
         aria-expanded={open}
         aria-controls={open ? listId : undefined}
         aria-label={ariaLabel}
-        onClick={() => setOpen((o) => !o)}
+        onClick={() => {
+          if (!open) onOpen?.();
+          setOpen(!open);
+        }}
       >
         <span className="menu__label">{label}</span>
         {!iconOnly && <ChevronDown size={16} aria-hidden="true" />}

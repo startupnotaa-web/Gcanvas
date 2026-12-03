@@ -4,8 +4,9 @@ import { useAuthStore } from '../store/authStore';
 import { LatticeLoader } from './LatticeLoader';
 
 export function ProtectedRoute() {
-  const { user, accessToken } = useAuthStore();
-  const [isHydrating, setIsHydrating] = useState(true);
+  const user = useAuthStore((state) => state.user);
+  const accessToken = useAuthStore((state) => state.accessToken);
+  const [isHydrating, setIsHydrating] = useState(() => !useAuthStore.persist.hasHydrated());
 
   useEffect(() => {
     setIsHydrating(!useAuthStore.persist.hasHydrated());
