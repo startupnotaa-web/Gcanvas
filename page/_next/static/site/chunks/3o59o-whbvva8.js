@@ -1,4 +1,4 @@
-(globalThis.TURBOPACK||(globalThis.TURBOPACK=[])).push(["object"==typeof document?document.currentScript:void 0,58712,e=>{e.v(t=>Promise.all(["static/immutable/chunks/09hjfzm-ndeqk.js"].map(t=>e.l(t))).then(()=>t(4766)))},28527,e=>{"use strict";let t=`#version 300 es
+(globalThis.TURBOPACK||(globalThis.TURBOPACK=[])).push(["object"==typeof document?document.currentScript:void 0,58712,e=>{e.v(t=>Promise.all(["static/site/chunks/09hjfzm-ndeqk.js"].map(t=>e.l(t))).then(()=>t(4766)))},28527,e=>{"use strict";let t=`#version 300 es
 in vec2 aPosition;
 void main() {
   gl_Position = vec4(aPosition, 0.0, 1.0);

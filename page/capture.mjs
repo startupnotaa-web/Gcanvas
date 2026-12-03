@@ -8,9 +8,9 @@ const queue = [];
 function discover(body) {
   for (const [found] of body.matchAll(match)) {
     const path = found.startsWith('/immutable/')
-      ? '/_next/static' + found
+      ? '/_next/static' + found.replace('/immutable/', '/site/')
       : /^\/media\/[^/]+\.woff2?$/.test(found)
-        ? '/_next/static/immutable' + found
+        ? '/_next/static/site' + found
         : found;
     if (!seen.has(path) && !path.includes('..') && !path.startsWith('//')) {
       seen.add(path);

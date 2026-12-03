@@ -19,7 +19,7 @@ const baseline = {
 const files = new Map([
   ['/', 'index.html'],
   ['/index.html', 'index.html'],
-  ['/_next/static/immutable/chunks/0xym8bmim7po4.js', '_next/static/immutable/chunks/0xym8bmim7po4.js'],
+  ['/_next/static/site/chunks/0xym8bmim7po4.js', '_next/static/site/chunks/0xym8bmim7po4.js'],
 ]);
 
 const escapeHtml = (text) => text.replace(/[&<>"']/g, (char) => ({
@@ -154,7 +154,7 @@ export async function serveEditableCopy(request, response, next) {
         const file = files.get(pathname);
         // Outros módulos podem ter legendas próprias, inclusive as desenhadas
         // no canvas. Só intervenha neles se houver uma substituição configurada.
-        const otherChunk = !file && /^\/_next\/static\/immutable\/chunks\/[\w-]+\.js$/.test(pathname);
+        const otherChunk = !file && /^\/_next\/static\/site\/chunks\/[\w-]+\.js$/.test(pathname);
         if (!file && !otherChunk) return next();
         try {
           if (otherChunk) {
