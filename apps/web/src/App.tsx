@@ -1,6 +1,8 @@
 import { lazy, Suspense, type ComponentType } from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { Landing } from './pages/landing/Landing';
+import { LatticeLoader } from './components/LatticeLoader';
+import { RouteErrorBoundary } from './components/RouteErrorBoundary';
 
 // Code splitting: a landing (rota "/") vai no bundle principal; todo o resto do app
 // só é baixado ao navegar para ele.
@@ -13,11 +15,16 @@ const Termos = named(() => import('./pages/legal/Legal'), 'Termos');
 const QuadroImpresso = named(() => import('./pages/impresso/QuadroImpresso'), 'QuadroImpresso');
 const Privacidade = named(() => import('./pages/legal/Legal'), 'Privacidade');
 const ProtectedRoute = named(() => import('./components/ProtectedRoute'), 'ProtectedRoute');
+const LandingV2 = import.meta.env.DEV
+  ? named(() => import('./pages/landing/v2/LandingV2'), 'LandingV2')
+  : null;
+const LandingV3 = import.meta.env.DEV
+  ? named(() => import('./pages/landing/v3/LandingV3'), 'LandingV3')
+  : null;
 const Layout = named(() => import('./components/Layout'), 'Layout');
 const NotFound = named(() => import('./components/NotFound'), 'NotFound');
 const Login = named(() => import('./pages/Login'), 'Login');
 const Register = named(() => import('./pages/Register'), 'Register');
-const Dashboard = named(() => import('./pages/Dashboard'), 'Dashboard');
 const ProjectHome = named(() => import('./pages/ProjectHome'), 'ProjectHome');
 const NewProject = named(() => import('./pages/NewProject'), 'NewProject');
 const OAuthCallback = named(() => import('./pages/OAuthCallback'), 'OAuthCallback');
@@ -27,6 +34,7 @@ const PmfValidation = named(() => import('./pages/pmf/PmfValidation'), 'PmfValid
 const PitchGenerator = named(() => import('./pages/pitch/PitchGenerator'), 'PitchGenerator');
 const PitchPresentation = named(() => import('./pages/pitch/PitchPresentation'), 'PitchPresentation');
 const Projects = named(() => import('./pages/Projects'), 'Projects');
+const Glossario = named(() => import('./pages/Glossario'), 'Glossario');
 const Diagnostico = named(() => import('./pages/Diagnostico'), 'Diagnostico');
 const PesquisaMercado = named(() => import('./pages/mercado/PesquisaMercado'), 'PesquisaMercado');
 const QuadroHipoteses = named(() => import('./pages/hipoteses/QuadroHipoteses'), 'QuadroHipoteses');
@@ -46,12 +54,15 @@ const PlanSettings = named(() => import('./pages/settings/PlanSettings'), 'PlanS
 const PrivacySettings = named(() => import('./pages/settings/PrivacySettings'), 'PrivacySettings');
 const AdvancedSettings = named(() => import('./pages/settings/AdvancedSettings'), 'AdvancedSettings');
 
-function App() {
+function AppRoutes() {
+  const { key } = useLocation();
   return (
-    <BrowserRouter>
-      <Suspense fallback={null}>
+    <RouteErrorBoundary locationKey={key}>
+      <Suspense fallback={<div className="app route-loading"><LatticeLoader size={30} label="Carregando página…" /></div>}>
       <Routes>
         <Route path="/" element={<Landing />} />
+        {LandingV2 && <Route path="/landing-v2" element={<LandingV2 />} />}
+        {LandingV3 && <Route path="/landing-v3" element={<LandingV3 />} />}
         <Route path="/termos" element={<Termos />} />
         <Route path="/quadro-impresso" element={<QuadroImpresso />} />
         <Route path="/privacidade" element={<Privacidade />} />
@@ -64,10 +75,11 @@ function App() {
           
           <Route element={<Layout />}>
             {/* Fase 1: CRUD de Projetos */}
-            <Route path="/app" element={<Dashboard />} />
+            <Route path="/app" element={<Navigate to="/app/projetos" replace />} />
             <Route path="/app/projetos" element={<Projects />} />
             <Route path="/app/projetos/novo" element={<NewProject />} />
             <Route path="/app/incubacao" element={<PainelTurma />} />
+            <Route path="/app/glossario" element={<Glossario />} />
             
             {/* Telas Contextuais */}
             <Route path="/app/projeto/:id" element={<ProjectHome />} />
@@ -115,6 +127,14 @@ function App() {
         <Route path="*" element={<Navigate to="/404" replace />} />
       </Routes>
       </Suspense>
+    </RouteErrorBoundary>
+  );
+}
+
+function App() {
+  return (
+    <BrowserRouter>
+      <AppRoutes />
     </BrowserRouter>
   );
 }

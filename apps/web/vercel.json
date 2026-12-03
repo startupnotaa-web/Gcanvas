@@ -1,8 +1,10 @@
 {
-  "rewrites": [
-    {
-      "source": "/(.*)",
-      "destination": "/index.html"
-    }
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "routes": [
+    { "src": "/_next/image", "dest": "https://rbp-genai-template.vercel.app/_next/image" },
+    { "handle": "filesystem" },
+    { "src": "/", "dest": "/index.html" },
+    { "src": "/(?:login|register|auth|app|dashboard|privacidade|termos|quadro-impresso|404)(?:/.*)?", "dest": "/app-shell.html" }
   ]
 }

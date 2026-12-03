@@ -1,9 +1,13 @@
+import type { ReactNode } from 'react';
 import { useEffect, useId } from 'react';
 import { useModuleFocus } from './moduleFocus';
 
 interface FieldProps {
   label: string;
   hint?: string;
+  /** Texto de ajuda com links de termo. Quando existe, substitui o texto simples de hint na tela. */
+  hintNode?: ReactNode;
+  context?: ReactNode;
   rows?: number;
   value: string;
   onChange: (val: string) => void;
@@ -17,7 +21,7 @@ interface FieldProps {
  * ligado ao campo por htmlFor), a dica explica como responder. Avisa o painel Aprofundar
  * qual campo está em foco. Linha de leitura limitada a 72 caracteres.
  */
-export function Field({ label, hint, rows = 4, value, onChange, placeholder }: FieldProps) {
+export function Field({ label, hint, hintNode, context, rows = 4, value, onChange, placeholder }: FieldProps) {
   const id = useId();
   const focus = useModuleFocus();
   const filled = value.trim().length > 0;
@@ -34,10 +38,11 @@ export function Field({ label, hint, rows = 4, value, onChange, placeholder }: F
           {label}
         </label>
       </div>
-      {hint && (
-        <p className="field__hint" id={`${id}-hint`}>
-          {hint}
-        </p>
+      {(hint || context) && (
+        <div className="field__help" id={`${id}-hint`}>
+          {hint && <p className="field__hint">{hintNode ?? hint}</p>}
+          {context}
+        </div>
       )}
       <div className="field__control">
         <textarea
@@ -45,7 +50,7 @@ export function Field({ label, hint, rows = 4, value, onChange, placeholder }: F
           value={value}
           rows={rows}
           placeholder={placeholder}
-          aria-describedby={hint ? `${id}-hint` : undefined}
+          aria-describedby={hint || context ? `${id}-hint` : undefined}
           onChange={(e) => {
             onChange(e.target.value);
             focus?.focusField({ id, label, hint, value: e.target.value });

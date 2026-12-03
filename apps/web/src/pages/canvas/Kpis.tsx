@@ -25,7 +25,7 @@ function Caixa({ titulo, id, children }: { titulo: string; id: string; children:
   return (
     <section className="gestao" aria-labelledby={`kpi-${id}`}>
       <div className="gestao__head"><h2 id={`kpi-${id}`}>{titulo}</h2></div>
-      <div className="gestao__campos">{children}</div>
+      <div className="gestao__campos fields-aligned">{children}</div>
     </section>
   );
 }
@@ -120,7 +120,7 @@ export function Kpis() {
             Conta rápida com o primeiro número de cada resposta acima; confira à mão se uma resposta tem vários números.
             O cálculo completo, mês a mês, fica no <Link to={routes.pn(id!, 'pn_financeiro')}>Plano financeiro</Link>.
           </p>
-          <div className="kpis">
+          <div className="kpis modelagem-kpis">
             <div className="kpi"><span className="kpi__label">Margem</span><span className="kpi__value">{margem}</span></div>
             <div className="kpi"><span className="kpi__label">Ponto de equilíbrio</span><span className="kpi__value">{equilibrio}</span></div>
             <div className="kpi"><span className="kpi__label">Prazo para recuperar o investimento</span><span className="kpi__value">{payback}</span></div>

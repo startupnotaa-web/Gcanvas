@@ -2,9 +2,50 @@
 <html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
-    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+    <script>
+      if (/^\/(?:app|dashboard|login|register|auth)(?:\/|$)/i.test(location.pathname)) {
+        document.documentElement.setAttribute('data-panel-entry', '');
+      }
+      const arrival = new URL(location.href);
+      if (/^\/(login|register)\/?$/.test(arrival.pathname) && arrival.searchParams.get('entrada') === 'home') {
+        arrival.searchParams.delete('entrada');
+        history.replaceState(history.state, '', arrival);
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          const root = document.documentElement;
+          const endArrival = () => {
+            root.removeAttribute('data-auth-arrival');
+            root.removeEventListener('animationend', onArrivalEnd);
+          };
+          const onArrivalEnd = (event) => {
+            if (event.target === root && event.animationName === 'auth-arrival-reveal') endArrival();
+          };
+          root.setAttribute('data-auth-arrival', '');
+          root.addEventListener('animationend', onArrivalEnd);
+          setTimeout(() => {
+            if (!document.querySelector('#root .auth')) endArrival();
+          }, 850);
+        }
+      }
+    </script>
+    <style>
+      html[data-auth-arrival]::after {
+        content: '';
+        position: fixed;
+        inset: 0;
+        z-index: 2147483647;
+        background: #f6f5f0;
+        pointer-events: none;
+      }
+      html[data-auth-arrival]:has(#root .auth)::after {
+        animation: auth-arrival-reveal 500ms ease-in-out forwards;
+      }
+      @keyframes auth-arrival-reveal {
+        to { opacity: 0; }
+      }
+      html[data-panel-entry]:has(#root:empty),
+      html[data-panel-entry] body:has(> #root:empty) { background: #070707; }
+    </style>
+    <link rel="icon" type="image/png" sizes="64x64" href="/img/icon-rounded.png?v=2" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.json" />
     <meta name="theme-color" content="#F7F5F0" />

@@ -22,7 +22,7 @@ export function Audiences() {
               <li>Mentor IA que pergunta antes de responder</li>
               <li>Plano financeiro calculado e pitch em seis formatos</li>
             </ul>
-            <Link className="gl-btn gl-btn--primary" to={routes.registro()}>Começar grátis</Link>
+            <Link className="gl-btn gl-btn--primary" to={routes.registro()} target="_blank" rel="noopener">Começar grátis</Link>
           </article>
           <article className="gl-card gl-card--ink">
             <p className="gl-card__eyebrow">Modo Incubação</p>

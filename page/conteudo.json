@@ -1,0 +1,257 @@
+{
+  "nomeAtrasDoNotebook": "GCanva",
+  "titulo": "O que você construiria se não precisasse esperar pelo momento perfeito?",
+  "descricao": "Estruture seu negócio, teste suas hipóteses e prepare seu pitch com a orientação de um Mentor IA que desafia suas ideias.",
+  "botaoPrincipal": "Começar grátis",
+  "tituloDemonstracao": "Todo canvas é cheio de palpites. Teste os seus.",
+  "cardIdeacao": {
+    "rotuloConvencional": "Convencional",
+    "rotuloDireto": "Direto",
+    "rotuloFormal": "Formal",
+    "pergunta": "Descreva o projeto SafraLink.",
+    "assunto": "Assunto: Projeto SafraLink",
+    "convencional": "Olá, Samoel. Identifiquei uma oportunidade na integração da cadeia agrícola. Atualmente, produtores, cooperativas e compradores lidam com informações dispersas, dificultando o acompanhamento da produção e as negociações. O SafraLink propõe centralizar essa conexão em uma única plataforma.",
+    "direto": "A fragmentação das informações entre produtores, cooperativas e compradores dificulta o acompanhamento da produção e compromete a eficiência da comercialização agrícola.",
+    "formal": "A ausência de integração informacional entre os agentes da cadeia agrícola reduz a visibilidade da produção e gera ineficiências nos processos de negociação e comercialização."
+  },
+  "cardEvidencias": {
+    "titulo": "Evidências",
+    "documentos": [
+      {
+        "nome": "Mapeamento da cadeia comercial.pdf",
+        "detalhe": "18 páginas",
+        "evidencia": "Informações da produção estão dispersas."
+      },
+      {
+        "nome": "Notas da visita de campo.docx",
+        "detalhe": "12 páginas",
+        "evidencia": "Cooperativas enfrentam dificuldades para consolidar a oferta."
+      },
+      {
+        "nome": "Questionário de compradores.xlsx",
+        "detalhe": "2 planilhas",
+        "evidencia": "Compradores precisam de dados atualizados."
+      }
+    ]
+  },
+  "cardMentor": {
+    "fonte1": "Plano de implantação",
+    "fonte2": "Próxima decisão",
+    "pergunta": "Como podemos estruturar o treinamento dos produtores?",
+    "resposta": "Recomendo começar com encontros práticos sobre cadastro, atualização da produção e gestão das ofertas. Você já definiu quais cooperativas participarão do projeto-piloto?"
+  },
+  "etapasDemonstracao": [
+    "Organize sua ideia",
+    "Valide suas hipóteses",
+    "Converse com o Mentor IA",
+    "Prepare o pitch"
+  ],
+  "tituloJornada": "Cinco etapas, do rascunho à apresentação.",
+  "jornada": [
+    {
+      "nome": "Ideação",
+      "comentario": "Defina o problema e explore soluções."
+    },
+    {
+      "nome": "Validação",
+      "comentario": "Teste hipóteses e refine a solução."
+    },
+    {
+      "nome": "Tração",
+      "comentario": "Conquiste os primeiros clientes."
+    },
+    {
+      "nome": "Crescimento",
+      "comentario": "Repita o que funciona e fortaleça a operação."
+    },
+    {
+      "nome": "Escala",
+      "comentario": "Expanda sem perder qualidade."
+    }
+  ],
+  "tituloIncubacao": "Veja como acompanhar os projetos de uma turma.",
+  "mapaProjeto": {
+    "titulo": "Seu projeto, com tudo no mesmo lugar.",
+    "descricao": "Da hipótese à apresentação, cada ferramenta conecta você ao próximo passo.",
+    "centro": "Símbolo do GCanvas",
+    "botao": "Ver a demonstração",
+    "ferramentas": [
+      {
+        "nome": "Ideação",
+        "descricao": "Defina o problema e para quem vale a pena resolvê-lo."
+      },
+      {
+        "nome": "Quadro de Hipóteses",
+        "descricao": "Registre o que você precisa testar e reúna evidências para decidir o próximo passo."
+      },
+      {
+        "nome": "Canvas",
+        "descricao": "Organize os módulos do projeto em um quadro."
+      },
+      {
+        "nome": "Validação",
+        "descricao": "Registre evidências e revise as decisões do projeto."
+      },
+      {
+        "nome": "Mercado",
+        "descricao": "Investigue clientes, concorrentes e oportunidades."
+      },
+      {
+        "nome": "Mentor IA",
+        "descricao": "Use perguntas para aprofundar o raciocínio e desafiar as premissas do projeto."
+      },
+      {
+        "nome": "Diagnóstico",
+        "descricao": "Identifique riscos e pontos que precisam de atenção antes de avançar."
+      },
+      {
+        "nome": "Pitch",
+        "descricao": "Organize decisões e evidências para apresentar o projeto."
+      },
+      {
+        "nome": "Planejamento",
+        "descricao": "Detalhe como o negócio vai operar e se desenvolver."
+      },
+      {
+        "nome": "Financeiro",
+        "descricao": "Organize as premissas e projeções financeiras do plano."
+      },
+      {
+        "nome": "Modelagem",
+        "descricao": "Estruture como o negócio cria, entrega e captura valor."
+      },
+      {
+        "nome": "Indicadores",
+        "descricao": "Defina indicadores para acompanhar as metas do projeto."
+      }
+    ]
+  },
+  "tituloPerguntas": "Perguntas frequentes",
+  "briefing": {
+    "chamada": "Sozinho no seu ritmo",
+    "titulo": "ou com toda uma turma"
+  },
+  "mentorSafraLink": {
+    "titulo": "Um modelo de\nresposta",
+    "introducao": "Veja duas formas de o Mentor revisar as premissas da SafraLink.",
+    "proposta": "A SafraLink reúne produtores, cooperativas e compradores numa plataforma para acompanhar a produção e facilitar as negociações.",
+    "modos": [
+      {
+        "nome": "Socrático",
+        "descricao": "Aprofunda seu raciocínio",
+        "resposta": "Você reuniu três públicos na mesma proposta. Para descobrir por onde começar, pense em quem enfrenta o problema com mais frequência e em como essa pessoa resolve isso hoje.",
+        "pergunta": "Qual informação faz mais falta antes de uma negociação, e quem sente essa falta primeiro?"
+      },
+      {
+        "nome": "Desafiador",
+        "descricao": "Questiona suas premissas",
+        "resposta": "Reunir informações é uma promessa fácil de fazer. Se produtores e compradores já combinam tudo por telefone ou WhatsApp, por que mudariam de hábito para alimentar mais uma plataforma?",
+        "pergunta": "Que resultado você conseguiria demonstrar numa negociação real para justificar essa troca?"
+      }
+    ]
+  },
+  "formasDeUsar": {
+    "chamada": "Desenvolva seu projeto ou acompanhe os projetos de uma turma.",
+    "titulo": "Como você vai usar o GCanvas?",
+    "opcoes": [
+      {
+        "nome": "Para você",
+        "titulo": "Estudantes, profissionais e empreendedores",
+        "descricao": "Da ideia ao pitch",
+        "topicos": [
+          "Jornada guiada para testar hipóteses",
+          "Mentor IA para revisar suas decisões",
+          "Plano financeiro e pitch em seis formatos"
+        ],
+        "nota": "Jornada baseada em Lean Startup, Desenvolvimento de Clientes e Design Thinking.",
+        "botao": "Começar grátis"
+      },
+      {
+        "nome": "Modo Incubação",
+        "rotuloSeletor": "Para uma turma",
+        "titulo": "Universidades, incubadoras e programas",
+        "descricao": "Da turma à mentoria",
+        "topicos": [
+          "Visão de toda a turma em um painel",
+          "Acompanhamento por metas",
+          "Histórico de cada projeto para as mentorias"
+        ],
+        "nota": "Para programas que seguem o Modelo CERNE 2025.",
+        "botao": "Conhecer o Modo Incubação"
+      }
+    ]
+  },
+  "tituloFinal": "Sua próxima ideia merece mais do que um palpite.",
+  "outrosTextos": {
+    "Conhecer GCanvas": "Conhecer GCanvas",
+    "Da ideia ao pitch": "Da ideia ao pitch",
+    "Ver como funciona": "Ver como funciona",
+    "Role": "Role",
+    "para abrir": "para abrir",
+    "Pular para o conteúdo": "Pular para o conteúdo",
+    "Abrir menu": "Abrir menu",
+    "Fechar menu": "Fechar menu",
+    "Registre o problema, para quem ele existe e o que você quer investigar.": "Registre o problema, para quem ele existe e o que você quer investigar.",
+    "Converse com clientes, defina um critério de sucesso e guarde o que encontrou.": "Converse com clientes, defina um critério de sucesso e guarde o que encontrou.",
+    "Mentor IA": "Mentor IA",
+    "O Mentor faz perguntas sobre o seu projeto para ajudar você a revisar suas premissas.": "O Mentor faz perguntas sobre o seu projeto para ajudar você a revisar suas premissas.",
+    "Pitch": "Pitch",
+    "Reúna as decisões e evidências do projeto para montar a apresentação.": "Reúna as decisões e evidências do projeto para montar a apresentação.",
+    "Revisar as entrevistas": "Revisar as entrevistas",
+    "Registrar evidências": "Registrar evidências",
+    "Preparar o roteiro do pitch": "Preparar o roteiro do pitch",
+    "Registre sua ideia": "Registre sua ideia",
+    "Comece pelo problema e organize o modelo de negócio no Quadro do Projeto.": "Comece pelo problema e organize o modelo de negócio no Quadro do Projeto.",
+    "Teste na prática": "Teste na prática",
+    "Converse com clientes, teste suas hipóteses e registre o que descobriu.": "Converse com clientes, teste suas hipóteses e registre o que descobriu.",
+    "Prepare a apresentação": "Prepare a apresentação",
+    "Revise as evidências e organize o pitch no formato que você precisa.": "Revise as evidências e organize o pitch no formato que você precisa.",
+    "Cinco eixos de acompanhamento": "Cinco eixos de acompanhamento",
+    "Acompanhe empreendedor, tecnologia, mercado, gestão e capital.": "Acompanhe empreendedor, tecnologia, mercado, gestão e capital.",
+    "Notas com evidências": "Notas com evidências",
+    "Cada nota do mentor vem com justificativa e evidência.": "Cada nota do mentor vem com justificativa e evidência.",
+    "Metas por semestre": "Metas por semestre",
+    "Veja a evolução da turma e identifique eixos abaixo do mínimo.": "Veja a evolução da turma e identifique eixos abaixo do mínimo.",
+    "Dossiê de mentoria": "Dossiê de mentoria",
+    "Reúna o histórico do projeto para preparar a próxima mentoria.": "Reúna o histórico do projeto para preparar a próxima mentoria.",
+    "Na demonstração do Modo Incubação, veja como uma turma fictícia é acompanhada pelos cinco eixos do modelo CERNE, com fases e entregáveis.": "Na demonstração do Modo Incubação, veja como uma turma fictícia é acompanhada pelos cinco eixos do modelo CERNE, com fases e entregáveis.",
+    "Tire suas dúvidas sobre como começar e usar o GCanvas.": "Tire suas dúvidas sobre como começar e usar o GCanvas.",
+    "Outra dúvida? Escreva para ": "Outra dúvida? Escreva para ",
+    "Comece pela sua ideia. Organize o projeto e registre suas hipóteses para chegar ao pitch com evidências.": "Comece pela sua ideia. Organize o projeto e registre suas hipóteses para chegar ao pitch com evidências.",
+    "Criar meu projeto": "Criar meu projeto",
+    "Falar com a equipe": "Falar com a equipe",
+    "Desenvolvido no âmbito do Programa Startup Lab.": "Desenvolvido no âmbito do Programa Startup Lab.",
+    "Todos os direitos reservados.": "Todos os direitos reservados.",
+    "Produto": "Produto",
+    "Visão geral": "Visão geral",
+    "Como funciona": "Como funciona",
+    "Institucional": "Institucional",
+    "Sobre": "Sobre",
+    "Contato": "Contato",
+    "Recursos": "Recursos",
+    "Central de ajuda": "Central de ajuda",
+    "Documentos legais": "Documentos legais",
+    "Privacidade": "Privacidade",
+    "Termos de uso": "Termos de uso",
+    "Alterar a cor de destaque": "Alterar a cor de destaque",
+    "Ask GCanvas to write, summarize or search": "Ask GCanvas to write, summarize or search",
+    "Preciso ter uma startup pronta?": "Preciso ter uma startup pronta?",
+    "Você pode começar com uma ideia ou um problema que quer investigar. A jornada ajuda a detalhar o projeto em etapas.": "Não. Você pode começar com uma ideia ou um problema que queira investigar. A jornada ajuda a desenvolver o projeto em etapas, da ideia ao pitch.",
+    "O que é o Quadro de Hipóteses?": "O que é o Quadro de Hipóteses?",
+    "É onde você registra o que supõe, define um teste e reúne evidências para decidir se vale seguir.": "É onde você registra suas hipóteses, acompanha o que já testou e reúne evidências para decidir quais hipóteses manter ou revisar.",
+    "O que o Mentor IA faz?": "O que o Mentor IA faz?",
+    "Ele faz perguntas sobre seu projeto para ajudar você a revisar premissas e decidir o que investigar.": "O Mentor IA faz perguntas sobre seu projeto. O modo Socrático aprofunda seu raciocínio. O Desafiador questiona suas premissas como faria um investidor cético.",
+    "Como começo meu projeto?": "Como começo meu projeto?",
+    "Crie sua conta e abra um novo projeto. O quadro indica o próximo passo da jornada.": "Crie sua conta gratuita, abra um projeto e registre sua ideia. No Quadro do Projeto, você poderá escolher por onde começar.",
+    "Posso usar em uma incubadora?": "Posso usar em uma incubadora?",
+    "O Modo Incubação inclui uma turma de demonstração. Fale com a equipe para conversar sobre sua instituição.": "Hoje, o Modo Incubação funciona com uma turma demonstrativa e dados fictícios. Para propor uma turma-piloto na sua instituição, escreva para contato@gcanvas.app.",
+    "Como preparo meu pitch?": "Como preparo meu pitch?",
+    "Reúna as decisões do projeto e as evidências de validação. Depois, use o módulo de Pitch para organizar a apresentação.": "Reúna as decisões do projeto e as evidências dos testes. Use o módulo de Pitch para montar a apresentação em um dos seis formatos disponíveis.",
+    "Olá, ": "Olá, ",
+    "Maya": "Maya",
+    "3 drafts are ready for review": "3 drafts are ready for review",
+    "Clear tonight": "Clear tonight",
+    "6:42 PM": "6:42 PM",
+    "Nov 12": "Nov 12"
+  }
+}

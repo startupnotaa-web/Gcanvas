@@ -21,7 +21,7 @@ export function Premissas({ modelo, mudar }: Props) {
 
   return (
     <>
-      <section className="module__section" aria-labelledby={`${regimeId}-h`}>
+      <section className="module__section fin-inicio-impostos" aria-labelledby={`${regimeId}-h`}>
         <h2 id={`${regimeId}-h`}>Começo e impostos</h2>
         <CampoNum
           label="Quanto dinheiro os sócios colocam no início?"

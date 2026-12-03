@@ -27,7 +27,7 @@ export function ConfirmDialog({ open, title, text, confirmLabel, cancelLabel, da
   if (!open) return null;
   return (
     <div className="dialog-scrim" onMouseDown={(e) => e.target === e.currentTarget && onCancel()}>
-      <div ref={ref} className="dialog" role="alertdialog" aria-modal="true" aria-labelledby={titleId} aria-describedby={textId}>
+      <div ref={ref} className="dialog" data-danger={danger || undefined} role="alertdialog" aria-modal="true" aria-labelledby={titleId} aria-describedby={textId}>
         <h2 className="dialog__title" id={titleId}>{title}</h2>
         <p className="dialog__text" id={textId}>{text}</p>
         <div className="dialog__actions">

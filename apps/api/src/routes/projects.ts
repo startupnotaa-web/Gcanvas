@@ -46,7 +46,13 @@ export async function projectRoutes(app: FastifyInstance) {
     const projects = await prisma.project.findMany({
       where,
       orderBy: query.sort !== 'maturidade' ? orderBy : undefined,
-      include: { modules: true }
+      include: {
+        modules: true,
+        members: {
+          where: { user_id: userId, papel: 'OWNER', aceito_em: { not: null } },
+          select: { id: true },
+        },
+      },
     });
 
     if (query.sort === 'maturidade') {
@@ -57,7 +63,10 @@ export async function projectRoutes(app: FastifyInstance) {
       });
     }
 
-    return projects;
+    return projects.map(({ members, ...project }) => ({
+      ...project,
+      can_delete: project.user_id === userId || members.length > 0,
+    }));
   });
 
   app.post('/', async (request) => {

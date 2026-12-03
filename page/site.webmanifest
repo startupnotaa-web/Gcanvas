@@ -1,0 +1,27 @@
+{
+  "name": "GenAI",
+  "short_name": "GenAI",
+  "description": "The AI workspace that drafts, summarizes and answers from your own files.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#040807",
+  "theme_color": "#040807",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -5,9 +5,9 @@ import { useAuthStore } from '../store/authStore';
 import { useProjectStore } from '../store/useProjectStore';
 import { api } from '../lib/api';
 import { routes } from '../lib/routes';
-import { Logo } from './Logo';
 import { AppNav } from './AppNav';
 import { Drawer } from './Drawer';
+import { GlossarioProvider } from './GlossarioContexto';
 import { Menu } from './Menu';
 import { ProjectSwitcher } from './ProjectSwitcher';
 import { SaveIndicator } from './SaveIndicator';
@@ -52,15 +52,17 @@ export function Layout() {
   useEffect(() => setNavOpen(false), [location.pathname]);
 
   const firstName = (user?.nome || user?.email || 'Conta').split(' ')[0];
+  const pathname = location.pathname.replace(/\/$/, '');
+  const onProjects = pathname === routes.projetos();
 
   return (
-    <ToastProvider>
-      <div className="app shell">
+    <div className="app panel-theme shell">
+      <ToastProvider>
         <a href="#conteudo" className="skip-link">Pular para o conteúdo</a>
 
         <aside className="shell__nav">
           <Link to={routes.projetos()} className="brand" aria-label="gcanvas, ir para Projetos">
-            <Logo variant="full" size={24} color="gradient" />
+            <img className="dashboard-brand" src="/img/lotransp1.png" alt="" width={2172} height={724} />
           </Link>
           <AppNav projectId={projectId} />
         </aside>
@@ -98,15 +100,17 @@ export function Layout() {
             </div>
           </header>
 
-          <main id="conteudo" className="shell__content" tabIndex={-1}>
-            <Outlet />
+          <main id="conteudo" className={onProjects ? 'shell__content shell__content--projects' : 'shell__content'} tabIndex={-1}>
+            <GlossarioProvider>
+              <Outlet />
+            </GlossarioProvider>
           </main>
         </div>
 
         <Drawer open={navOpen} onClose={() => setNavOpen(false)} title="Navegação" side="left">
           <AppNav projectId={projectId} onNavigate={() => setNavOpen(false)} />
         </Drawer>
-      </div>
-    </ToastProvider>
+      </ToastProvider>
+    </div>
   );
 }

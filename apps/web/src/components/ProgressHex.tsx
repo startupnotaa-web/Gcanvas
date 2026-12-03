@@ -18,9 +18,9 @@ export function ProgressHex({ progress, size = 64 }: { progress: number; size?: 
           <polygon points={HEX} />
         </clipPath>
         <linearGradient id={`hg-${uid}`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#D6194F" />
-          <stop offset="0.5" stopColor="#C4267E" />
-          <stop offset="1" stopColor="#9B2AA0" />
+          <stop offset="0" stopColor="var(--progress-hex-start, #D6194F)" />
+          <stop offset="0.5" stopColor="var(--progress-hex-mid, #C4267E)" />
+          <stop offset="1" stopColor="var(--progress-hex-end, #9B2AA0)" />
         </linearGradient>
       </defs>
       <polygon points={HEX} fill="var(--paper)" />

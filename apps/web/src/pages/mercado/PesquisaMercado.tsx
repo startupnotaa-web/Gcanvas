@@ -5,7 +5,7 @@ import { api } from '../../lib/api';
 import { formatDate } from '../../lib/labels';
 import { Button } from '../../components/Button';
 import { FormField } from '../../components/FormField';
-import { HexLoader } from '../../components/HexLoader';
+import { LatticeLoader } from '../../components/LatticeLoader';
 import { Notice } from '../../components/Notice';
 import { PageLayout } from '../../components/PageLayout';
 import { useToast } from '../../components/Toast';
@@ -150,7 +150,7 @@ export function PesquisaMercado() {
             </Button>
             {loading && (
               <span role="status" className="muted">
-                <HexLoader size={20} label="Pesquisando o mercado…" /> Buscando fontes e montando a análise. Pode levar até 1 minuto.
+                <LatticeLoader size={20} label="Pesquisando o mercado…" /> Buscando fontes e montando a análise. Pode levar até 1 minuto.
               </span>
             )}
           </div>

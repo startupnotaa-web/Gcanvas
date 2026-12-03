@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { api } from '../lib/api';
 import { Button } from './Button';
 import { Drawer } from './Drawer';
-import { HexLoader } from './HexLoader';
+import { LatticeLoader } from './LatticeLoader';
 import { useToast } from './Toast';
 import { TesteEntendimento } from './TesteEntendimento';
 import { questoesDoModulo } from '@gcanvas/shared';
@@ -97,7 +97,7 @@ export function TrailPanel({ moduloId, isOpen, onClose }: TrailPanelProps) {
         </div>
       )}
       {!failed && !trail && (
-        <p><HexLoader size={20} label="Carregando a trilha…" /> Carregando a trilha…</p>
+        <p><LatticeLoader size={20} label="Carregando a trilha…" /> Carregando a trilha…</p>
       )}
       {trail && step && (
         <div className="trail">

@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { AlertTriangle, Check, Lightbulb, Sparkles } from 'lucide-react';
 import { useProjectStore } from '../store/useProjectStore';
 import { Button, buttonClass } from '../components/Button';
-import { HexLoader } from '../components/HexLoader';
+import { LatticeLoader } from '../components/LatticeLoader';
 import { EmptyState } from '../components/EmptyState';
 import { Notice } from '../components/Notice';
 import { PageLayout } from '../components/PageLayout';
@@ -67,7 +67,7 @@ export function Diagnostico() {
   if (projectId !== id) {
     return (
       <p role="status" className="muted">
-        <HexLoader size={20} label="Carregando o projeto…" /> Carregando o projeto…
+        <LatticeLoader size={20} label="Carregando o projeto…" /> Carregando o projeto…
       </p>
     );
   }
@@ -108,7 +108,7 @@ export function Diagnostico() {
 
       {phase === 'loading' && (
         <div className="stack stack--sm" role="status">
-          <p><HexLoader size={24} label="Gerando o diagnóstico…" /></p>
+          <p><LatticeLoader size={24} label="Gerando o diagnóstico…" /></p>
           <p>Analisando <span className="num">{filled}</span> {filled === 1 ? 'módulo' : 'módulos'}. Pode levar até 30 segundos.</p>
         </div>
       )}

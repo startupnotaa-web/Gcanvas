@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
-import { LayoutGrid, FolderKanban, Settings, Search, Users, Target, Download, FlaskConical, GraduationCap, MessageCircle } from 'lucide-react';
+import { BookOpen, LayoutGrid, FolderKanban, Settings, Search, Users, Target, Download, FlaskConical, GraduationCap, MessageCircle } from 'lucide-react';
 import { routes } from '../lib/routes';
 import { SECONDARY, useJourney, type StepProgress } from '../lib/journey';
 import { STATUS_LABEL } from '../lib/status';
@@ -28,7 +28,7 @@ export function AppNav({ projectId, onNavigate }: AppNavProps) {
   const steps = useJourney(projectId);
 
   const here = (path: string) => pathname === path || pathname.startsWith(`${path}/`);
-  const onProjects = pathname === routes.dashboard() || here(routes.projetos());
+  const onProjects = here(routes.projetos());
 
   const projectLinks = projectId ? (
     <>
@@ -128,6 +128,12 @@ export function AppNav({ projectId, onNavigate }: AppNavProps) {
           <Link to={routes.incubacao()} className="nav__item" aria-current={here(routes.incubacao()) ? 'page' : undefined} onClick={onNavigate}>
             <GraduationCap size={20} aria-hidden="true" />
             <span className="nav__label">Incubação</span>
+          </Link>
+        </li>
+        <li>
+          <Link to={routes.glossario()} className="nav__item" aria-current={here(routes.glossario()) ? 'page' : undefined} onClick={onNavigate}>
+            <BookOpen size={20} aria-hidden="true" />
+            <span className="nav__label">Glossário</span>
           </Link>
         </li>
         <li>

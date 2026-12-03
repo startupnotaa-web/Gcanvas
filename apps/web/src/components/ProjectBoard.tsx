@@ -161,7 +161,7 @@ export function ProjectBoard({ projectId, progress, playing }: ProjectBoardProps
           const status = statusFromPct(value);
           return (
             <li key={id}>
-              <Link to={item.to(projectId)} className="module-row" data-stage={stepOf(id)?.number}>
+              <Link to={item.to(projectId)} className="module-row" data-stage={stepOf(id)?.number} data-tint={id}>
                 <StatusMark status={status} />
                 <span className="module-row__text">
                   <span className="module-row__name">{stepNumber(id)}. {item.name}</span>

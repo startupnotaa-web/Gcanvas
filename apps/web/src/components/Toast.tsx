@@ -1,8 +1,8 @@
 import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react';
-import { CheckCircle2, Info, XCircle, X } from 'lucide-react';
+import { CheckCircle2, Info, Trash2, XCircle, X } from 'lucide-react';
 import { Button } from './Button';
 
-type Kind = 'ok' | 'error' | 'info';
+type Kind = 'ok' | 'removed' | 'error' | 'info';
 
 interface ToastItem {
   id: number;
@@ -19,7 +19,7 @@ interface ToastApi {
 const ToastContext = createContext<ToastApi>({ show: () => undefined });
 export const useToast = () => useContext(ToastContext);
 
-const ICON = { ok: CheckCircle2, error: XCircle, info: Info } as const;
+const ICON = { ok: CheckCircle2, removed: Trash2, error: XCircle, info: Info } as const;
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<ToastItem[]>([]);

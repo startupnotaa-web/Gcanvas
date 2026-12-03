@@ -1,28 +1,28 @@
 import { useEffect, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { routes } from '../../lib/routes';
+import footerWordmark from '../../../../../logo/logcan2.png';
 import '../../styles/tokens-light.css';
 import '../landing/landing.css';
 import '../landing/sections.css';
-import { Footer } from '../landing/sections/Footer';
+import './legal.css';
+
+const homeUrl = import.meta.env.DEV ? 'http://localhost:5180/' : routes.home();
 
 /** Casca das páginas legais públicas, no tema da landing. */
 function LegalPage({ title, children }: { title: string; children: ReactNode }) {
   useEffect(() => {
     document.title = `${title} · gcanvas`;
-    const prev = document.body.style.background;
-    document.body.style.background = '#F7F5F0';
     window.scrollTo(0, 0);
-    return () => { document.body.style.background = prev; };
   }, [title]);
   return (
-    <div className="gl">
-      <header className="gl-header">
+    <div className="gl legal-page">
+      <header id="inicio" className="gl-header" tabIndex={-1}>
         <div className="gl-container gl-header__row">
-          <Link to={routes.home()} className="gl-brand" aria-label="gcanvas, página inicial">
-            <span className="gl-brand__word">gcanvas</span>
-          </Link>
-          <Link to={routes.login()} className="gl-link">Entrar</Link>
+          <a href={homeUrl} className="gl-brand" aria-label="gcanvas, página inicial">
+            <img src="/img/lotransp1.png" alt="" width={2172} height={724} />
+          </a>
+          <Link to={routes.login()} className="gl-link legal-page__login">Entrar</Link>
         </div>
       </header>
       <main className="gl-section gl-legal">
@@ -34,7 +34,24 @@ function LegalPage({ title, children }: { title: string; children: ReactNode }) 
           {children}
         </div>
       </main>
-      <Footer />
+      <footer className="legal-footer">
+        <div className="gl-container">
+          <div className="legal-footer__grid">
+            <div className="legal-footer__brand">
+              <a href={homeUrl} aria-label="GCanvas, página inicial">
+                <img src="/img/lotransp1.png" alt="" width={2172} height={724} />
+              </a>
+              <p>Desenvolvido no âmbito do Programa Startup Lab, com apoio institucional da UNIAENE.</p>
+            </div>
+            <a className="legal-footer__top" href="#inicio" aria-label={`${title}, voltar ao início da página`}>{title}</a>
+          </div>
+          <p className="legal-footer__copyright">
+            <span>© {new Date().getFullYear()} GCanvas Todos os direitos reservados.</span>
+            <span className="legal-footer__credit">Design por SH1FT</span>
+          </p>
+        </div>
+        <img className="legal-footer__wordmark" src={footerWordmark} alt="" width={2170} height={725} />
+      </footer>
     </div>
   );
 }

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { BookOpen, Check, MessageCircleQuestion, MessageSquare, Sparkles } from 'lucide-react';
 import { Button, buttonClass } from './Button';
 import { Drawer } from './Drawer';
-import { HexLoader } from './HexLoader';
+import { LatticeLoader } from './LatticeLoader';
 import { ProgressBar } from './ProgressHex';
 import { ModuleNav } from './ModuleNav';
 import { TrailPanel } from './TrailPanel';
@@ -27,7 +27,7 @@ interface ModuleLayoutProps {
   /** Legado do tema escuro; não é mais usado. */
   color?: string;
   framework: string;
-  bannerText: string;
+  bannerText: React.ReactNode;
   /** Ação de IA do módulo como um todo. */
   onSocraticGlobal?: () => void;
   globalActionLabel?: string;
@@ -145,7 +145,7 @@ export function ModuleLayout({
   if (!loaded) {
     return (
       <p role="status" className="muted">
-        <HexLoader size={20} label="Carregando o módulo…" /> Carregando o módulo…
+        <LatticeLoader size={20} label="Carregando o módulo…" /> Carregando o módulo…
       </p>
     );
   }

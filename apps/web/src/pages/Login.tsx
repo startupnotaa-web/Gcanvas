@@ -6,6 +6,8 @@ import { api } from '../lib/api';
 import { loginSchema } from '@gcanvas/shared';
 import { GoogleButton } from '../components/GoogleButton';
 import { AuthShell } from '../components/AuthShell';
+import { AuthPasswordInput } from '../components/AuthPasswordInput';
+import { AuthInput } from '../components/AuthInput';
 import { Button } from '../components/Button';
 import { FormField } from '../components/FormField';
 import { Notice } from '../components/Notice';
@@ -41,7 +43,7 @@ export function Login() {
       const data = loginSchema.parse({ email, senha });
       const response = await api.post('/auth/login', data);
       setAuth(response.data.user, response.data.accessToken, response.data.refreshToken);
-      navigate(routes.dashboard());
+      navigate(routes.projetos());
     } catch (err: any) {
       if (err.issues) {
         const next: { email?: string; senha?: string } = {};
@@ -58,31 +60,31 @@ export function Login() {
   };
 
   return (
-    <AuthShell title="Entrar" lede="Acesse seus projetos e continue de onde parou.">
+    <AuthShell
+      title="Entrar"
+      lede="Acesse seus projetos e continue de onde parou."
+      accountLink={<>Ainda não tem conta? <Link to={routes.registro()}>Criar conta</Link></>}
+    >
       {error && <Notice title={error} />}
+
+      <GoogleButton />
+      <p className="divider-text" aria-hidden="true">ou entre com e-mail</p>
 
       <form className="form" onSubmit={handleLogin} noValidate>
         <FormField label="E-mail" error={fieldErrors.email}>
           {(a) => (
-            <input {...a} type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+            <AuthInput {...a} type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
           )}
         </FormField>
         <FormField label="Senha" error={fieldErrors.senha}>
           {(a) => (
-            <input {...a} type="password" autoComplete="current-password" value={senha} onChange={(e) => setSenha(e.target.value)} />
+            <AuthPasswordInput {...a} autoComplete="current-password" value={senha} onChange={(e) => setSenha(e.target.value)} />
           )}
         </FormField>
         <Button type="submit" variant="primary" block disabled={loading}>
           {loading ? 'Entrando…' : 'Entrar'}
         </Button>
       </form>
-
-      <p className="divider-text" aria-hidden="true">ou</p>
-      <GoogleButton />
-
-      <p className="auth__foot">
-        Ainda não tem conta? <Link to={routes.registro()}>Criar conta</Link>
-      </p>
     </AuthShell>
   );
 }

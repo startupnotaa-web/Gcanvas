@@ -7,11 +7,11 @@ import { ProjectBoard } from '../components/ProjectBoard';
 import { StatusMark } from '../components/StatusMark';
 import { ProgressBar } from '../components/ProgressHex';
 import { Button, buttonClass } from '../components/Button';
-import { HexLoader } from '../components/HexLoader';
+import { LatticeLoader } from '../components/LatticeLoader';
 import { STATUS_LABEL } from '../components/Badge';
 import { EstagioStartup } from '../components/EstagioStartup';
-import { ProjetoConfig } from '../components/ProjetoConfig';
 import { EixosCerne } from '../components/EixosCerne';
+import { ProjetoConfig } from '../components/ProjetoConfig';
 
 function StepHeading({ step, id }: { step: StepProgress; id: string }) {
   return (
@@ -77,7 +77,7 @@ export function ProjectHome() {
   if (!loaded) {
     return (
       <p role="status" className="muted">
-        <HexLoader size={20} label="Carregando o projeto…" /> Carregando o projeto…
+        <LatticeLoader size={20} label="Carregando o projeto…" /> Carregando o projeto…
       </p>
     );
   }
@@ -164,8 +164,7 @@ export function ProjectHome() {
       </div>
 
       <EixosCerne />
-
-      <ProjetoConfig projectId={projectId} />
+      <ProjetoConfig key={projectId} projectId={projectId} />
     </>
   );
 }

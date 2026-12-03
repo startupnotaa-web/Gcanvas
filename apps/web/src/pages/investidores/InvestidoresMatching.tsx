@@ -6,7 +6,7 @@ import { Badge } from '../../components/Badge';
 import { Button } from '../../components/Button';
 import { EmptyState } from '../../components/EmptyState';
 import { FormField } from '../../components/FormField';
-import { HexLoader } from '../../components/HexLoader';
+import { LatticeLoader } from '../../components/LatticeLoader';
 import { Notice } from '../../components/Notice';
 import { PageLayout } from '../../components/PageLayout';
 
@@ -123,7 +123,7 @@ export function InvestidoresMatching() {
 
         {loading && (
           <p role="status" className="muted">
-            <HexLoader size={20} label="Carregando investidores…" /> Carregando investidores…
+            <LatticeLoader size={20} label="Carregando investidores…" /> Carregando investidores…
           </p>
         )}
         {failed && (

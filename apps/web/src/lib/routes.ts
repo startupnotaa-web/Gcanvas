@@ -10,7 +10,6 @@ export const routes = {
   publicProfile:    (slug: string) => `/p/${slug}`,
 
   // APLICAÇÃO (protegido)
-  dashboard:        () => '/app',
   projetos:         () => '/app/projetos',
   novoProjeto:      () => '/app/projetos/novo',
   projeto:          (id: string) => `/app/projeto/${id}`,
@@ -28,6 +27,7 @@ export const routes = {
   investidores:     (id: string) => `/app/projeto/${id}/investidores`,
   exportar:         (id: string) => `/app/projeto/${id}/exportar`,
   incubacao:        () => '/app/incubacao',
+  glossario:        () => '/app/glossario',
   mentor:           (id: string, modulo?: string) => `/app/projeto/${id}/mentor${modulo ? `?modulo=${encodeURIComponent(modulo)}` : ""}`,
   configuracoes:    (secao: string = 'perfil') => `/app/configuracoes/${secao}`,
 

@@ -5,8 +5,8 @@
   "scripts": {
     "dev": "tsx watch --env-file=.env src/server.ts",
     "build": "prisma generate && tsc",
-    "start": "prisma migrate deploy && tsx dist/server.js",
-    "seed": "tsx prisma/seed.ts",
+    "start": "prisma migrate deploy && tsx --env-file=.env dist/server.js",
+    "seed": "tsx --env-file=.env prisma/seed.ts",
     "typecheck": "tsc --noEmit",
     "test": "node --import tsx --test src/lib/llm.test.ts src/lib/aprofundar.test.ts src/lib/mentor.test.ts src/lib/hipotesesIa.test.ts src/lib/metodoIa.test.ts src/lib/pitchIa.test.ts",
     "lint": "eslint \"src/**/*.ts\"",

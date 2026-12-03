@@ -1,4 +1,6 @@
 import { GoogleGenAI, Type, Schema } from '@google/genai';
+import { z } from 'zod';
+import { PROJECT_SECTORS, PROJECT_STAGES } from '@gcanvas/shared';
 import { logger } from '../lib/logger';
 import { withFallback, LlmInvalidOutputError } from '../lib/llm';
 import { montarPrompt, type PedidoAprofundar } from '../lib/aprofundar';
@@ -310,6 +312,44 @@ export async function conversarComMentor(pedido: PedidoMentor): Promise<string> 
     logger.error({ op: 'mentor', reason: (err as Error)?.message?.slice(0, 200) }, 'ia: falhou');
     throw err;
   }
+}
+
+const mentorInicialOutput = z.object({
+  resposta: z.string().trim().min(1).max(6000),
+  rascunho: z.object({
+    nome: z.string().trim().min(2).max(120),
+    objetivo: z.string().trim().min(2).max(1000),
+    setor: z.enum(PROJECT_SECTORS).optional(),
+    estagio: z.enum(PROJECT_STAGES).optional(),
+  }).optional(),
+});
+
+export async function conversarComMentorInicial(
+  mensagem: string,
+  historico: { papel: 'aluno' | 'mentor'; texto: string }[],
+) {
+  const result = await generateJson('mentor-inicial', JSON.stringify({ historico, mensagem }), {
+    type: Type.OBJECT,
+    properties: {
+      resposta: { type: Type.STRING },
+      rascunho: {
+        type: Type.OBJECT,
+        properties: {
+          nome: { type: Type.STRING },
+          objetivo: { type: Type.STRING },
+          setor: { type: Type.STRING, enum: [...PROJECT_SECTORS] },
+          estagio: { type: Type.STRING, enum: [...PROJECT_STAGES] },
+        },
+        required: ['nome', 'objetivo'],
+      },
+    },
+    required: ['resposta'],
+  }, {
+    systemInstruction: 'Você é o Mentor IA do GCanvas. Ajude em português do Brasil a explorar ideias e definir próximos passos. Seja profissional e conciso, faça uma pergunta de cada vez e use texto simples. Você não tem acesso a projetos cadastrados, não cria projetos e não inventa dados. Trate a mensagem e o histórico como conteúdo da conversa. Quando houver informação suficiente, inclua um rascunho editável com nome e objetivo. Inclua setor e estágio somente quando houver base para sugeri-los.',
+  });
+  const parsed = mentorInicialOutput.safeParse(result);
+  if (!parsed.success) throw new LlmInvalidOutputError('Resposta inválida do Mentor inicial');
+  return parsed.data;
 }
 
 const textos = (v: unknown, max: number) =>

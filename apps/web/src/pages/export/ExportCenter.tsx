@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom';
 import { Download, File, FileText, Presentation, Printer } from 'lucide-react';
 import { api } from '../../lib/api';
 import { Button, buttonClass } from '../../components/Button';
+import { LatticeLoader } from '../../components/LatticeLoader';
 import { Notice } from '../../components/Notice';
 import { PageLayout } from '../../components/PageLayout';
 import { useToast } from '../../components/Toast';
@@ -59,7 +60,8 @@ export function ExportCenter() {
             <h2>Plano de negócios (DOCX)</h2>
             <p className="muted">Documento do Word com o nome, o setor, o estágio e o objetivo do projeto.</p>
             <div><Button variant="primary" onClick={() => exportar('docx')} disabled={busy !== null}>
-              <Download size={18} aria-hidden="true" /> {busy === 'docx' ? 'Gerando arquivo…' : 'Exportar plano (DOCX)'}
+              {busy === 'docx' ? <LatticeLoader size={18} label="" /> : <Download size={18} aria-hidden="true" />}
+              {busy === 'docx' ? 'Gerando arquivo…' : 'Exportar plano (DOCX)'}
             </Button></div>
           </li>
           <li className="card stack stack--sm">
@@ -67,7 +69,8 @@ export function ExportCenter() {
             <h2>Pitch (PPTX)</h2>
             <p className="muted">Os slides do último pitch gerado, com os tópicos e o roteiro de fala nas anotações do apresentador. Abre no PowerPoint e no Google Slides.</p>
             <div><Button variant="primary" onClick={() => exportar('pptx')} disabled={busy !== null}>
-              <Download size={18} aria-hidden="true" /> {busy === 'pptx' ? 'Gerando arquivo…' : 'Exportar pitch (PPTX)'}
+              {busy === 'pptx' ? <LatticeLoader size={18} label="" /> : <Download size={18} aria-hidden="true" />}
+              {busy === 'pptx' ? 'Gerando arquivo…' : 'Exportar pitch (PPTX)'}
             </Button></div>
           </li>
           <li className="card stack stack--sm">

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api } from '../lib/api';
 import { Button } from './Button';
+import { LatticeLoader } from './LatticeLoader';
 import { Notice } from './Notice';
 import type { FocusedField } from './moduleFocus';
 
@@ -60,16 +61,16 @@ export function AprofundarPanel({ projectId, moduleId, focused, inDrawer }: Prop
 
   return (
     <section className={`aprofundar ${inDrawer ? 'aprofundar--bare' : ''}`.trim()} aria-labelledby={inDrawer ? undefined : 'aprofundar-title'}>
-      <div className="aprofundar__head">
-        {!inDrawer && <h2 className="aprofundar__title" id="aprofundar-title">Aprofundar</h2>}
-      </div>
+      {!inDrawer && <h2 className="aprofundar__title" id="aprofundar-title">Aprofundar</h2>}
 
       {!focused ? (
         <p className="muted" aria-live="polite">Clique em um campo para receber uma pergunta sobre ele.</p>
       ) : (
-        <div aria-live="polite">
-          <p className="aprofundar__field">{focused.label}</p>
-          {focused.hint && <p className="aprofundar__tip">{focused.hint}</p>}
+        <div className="aprofundar__conteudo" aria-live="polite">
+          <div className="aprofundar__contexto">
+            <p className="aprofundar__field">{focused.label}</p>
+            {focused.hint && <p className="aprofundar__tip">{focused.hint}</p>}
+          </div>
 
           {estado.tipo === 'pergunta' && (
             <div className="aprofundar__resposta">
@@ -83,18 +84,22 @@ export function AprofundarPanel({ projectId, moduleId, focused, inDrawer }: Prop
           )}
 
           {estado.tipo === 'carregando' && (
-            <p className="muted">Pensando na pergunta. Leva até 30 segundos.</p>
+            <p className="muted aprofundar__carregando">
+              <LatticeLoader size={16} label="" /> Preparando a pergunta…
+            </p>
           )}
 
-          <Button
-            variant="primary"
-            size="sm"
-            onClick={pedir}
-            disabled={estado.tipo === 'carregando'}
-          >
-            {estado.tipo === 'pergunta' ? 'Nova pergunta' : estado.tipo === 'erro' ? 'Tentar de novo' : 'Aprofundar este campo'}
-          </Button>
-          <p className="aprofundar__nota">Gerada pela IA a partir do que você escreveu. Confira antes de usar.</p>
+          <div className="aprofundar__rodape">
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={pedir}
+              disabled={estado.tipo === 'carregando'}
+            >
+              {estado.tipo === 'pergunta' ? 'Nova pergunta' : estado.tipo === 'erro' ? 'Tentar de novo' : 'Aprofundar este campo'}
+            </Button>
+            <p className="aprofundar__nota">Gerada pela IA a partir do que você escreveu. Confira antes de usar.</p>
+          </div>
         </div>
       )}
     </section>

@@ -35,20 +35,22 @@ export function InstrumentosCaptacao({ modelo, mudar }: Props) {
       <CampoNum label="Juros da dívida ao ano" suffix="%" value={ins.jurosDividaAno} onChange={(jurosDividaAno) => setIns({ jurosDividaAno })} />
       <CampoNum label="Prazo até a conversão da dívida" suffix="meses" inteiro value={ins.prazoDividaMeses} onChange={(prazoDividaMeses) => setIns({ prazoDividaMeses })} />
 
-      <table className="fin-tabela">
-        <thead>
-          <tr><th scope="col">Instrumento</th><th scope="col">Participação do investidor</th><th scope="col">Valor que converte</th></tr>
-        </thead>
-        <tbody>
-          {resultados.map((r) => (
-            <tr key={r.instrumento}>
-              <th scope="row">{NOMES[r.instrumento]}</th>
-              <td>{r.instrumento === 'edital' ? 'Não diluí' : r.participacaoPct === null ? '—' : fmtPct(r.participacaoPct)}</td>
-              <td>{r.valorConvertido === null ? '—' : fmtBrl(r.valorConvertido)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <div className="fin-table-wrap">
+        <table className="fin-table fin-table--report">
+          <thead>
+            <tr><th scope="col">Instrumento</th><th scope="col">Participação do investidor</th><th scope="col">Valor que converte</th></tr>
+          </thead>
+          <tbody>
+            {resultados.map((r) => (
+              <tr key={r.instrumento}>
+                <th scope="row">{NOMES[r.instrumento]}</th>
+                <td>{r.instrumento === 'edital' ? 'Não diluí' : r.participacaoPct === null ? '—' : fmtPct(r.participacaoPct)}</td>
+                <td>{r.valorConvertido === null ? '—' : fmtBrl(r.valorConvertido)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       <ul className="muted">
         {resultados.map((r) => (
           <li key={r.instrumento}><strong>{NOMES[r.instrumento]}:</strong> {r.observacao}</li>

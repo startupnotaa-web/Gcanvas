@@ -126,37 +126,37 @@ export function JornadaGcanvas({ atual, comCabecalho = true, compacto = false }:
           <title id={`${uid}-ciclo`}>Ciclo de aprendizagem: testar, aprender e decidir entre avançar, pivotar ou testar novamente</title>
           <defs>
             <marker id={`${uid}-seta`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-              <path d="M0 0 L10 5 L0 10 z" fill="#14110f" />
+              <path d="M0 0 L10 5 L0 10 z" fill="var(--jg-ciclo-tinta, #14110f)" />
             </marker>
             <marker id={`${uid}-seta-cor`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-              <path d="M0 0 L10 5 L0 10 z" fill="#c4267e" />
+              <path d="M0 0 L10 5 L0 10 z" fill="var(--jg-ciclo-acento, #c4267e)" />
             </marker>
           </defs>
           {/* ciclo no sentido horário: hipótese → teste → evidência → decisão; o arco tracejado volta à hipótese */}
-          <circle cx="120" cy="120" r="78" fill="none" stroke="#eee8dd" strokeWidth="2" />
-          <path d="M120 198 A78 78 0 0 1 42 120" fill="none" stroke="#14110f" strokeWidth="2" markerEnd={`url(#${uid}-seta)`} />
-          <path d="M42 120 A78 78 0 0 1 120 42" fill="none" stroke="#14110f" strokeWidth="2" markerEnd={`url(#${uid}-seta)`} />
-          <path d="M120 42 A78 78 0 0 1 198 120" fill="none" stroke="#14110f" strokeWidth="2" markerEnd={`url(#${uid}-seta)`} />
-          <path d="M198 120 A78 78 0 0 1 120 198" fill="none" stroke="#14110f" strokeWidth="2" strokeDasharray="5 5" markerEnd={`url(#${uid}-seta)`} />
-          <g fontSize="12" fontWeight="600" fill="#14110f" textAnchor="middle">
-            <rect x="76" y="186" width="88" height="24" fill="#fff" stroke="#14110f" />
+          <circle cx="120" cy="120" r="78" fill="none" stroke="var(--jg-ciclo-linha, #eee8dd)" strokeWidth="2" />
+          <path d="M120 198 A78 78 0 0 1 42 120" fill="none" stroke="var(--jg-ciclo-tinta, #14110f)" strokeWidth="2" markerEnd={`url(#${uid}-seta)`} />
+          <path d="M42 120 A78 78 0 0 1 120 42" fill="none" stroke="var(--jg-ciclo-tinta, #14110f)" strokeWidth="2" markerEnd={`url(#${uid}-seta)`} />
+          <path d="M120 42 A78 78 0 0 1 198 120" fill="none" stroke="var(--jg-ciclo-tinta, #14110f)" strokeWidth="2" markerEnd={`url(#${uid}-seta)`} />
+          <path d="M198 120 A78 78 0 0 1 120 198" fill="none" stroke="var(--jg-ciclo-tinta, #14110f)" strokeWidth="2" strokeDasharray="5 5" markerEnd={`url(#${uid}-seta)`} />
+          <g fontSize="12" fontWeight="600" fill="var(--jg-ciclo-tinta, #14110f)" textAnchor="middle">
+            <rect rx="3" x="76" y="186" width="88" height="24" fill="var(--jg-ciclo-no, #fff)" stroke="var(--jg-ciclo-tinta, #14110f)" />
             <text x="120" y="202">hipótese</text>
-            <rect x="8" y="108" width="68" height="24" fill="#fff" stroke="#14110f" />
+            <rect rx="3" x="8" y="108" width="68" height="24" fill="var(--jg-ciclo-no, #fff)" stroke="var(--jg-ciclo-tinta, #14110f)" />
             <text x="42" y="124">teste</text>
-            <rect x="76" y="30" width="88" height="24" fill="#fff" stroke="#14110f" />
+            <rect rx="3" x="76" y="30" width="88" height="24" fill="var(--jg-ciclo-no, #fff)" stroke="var(--jg-ciclo-tinta, #14110f)" />
             <text x="120" y="46">evidência</text>
-            <rect x="162" y="108" width="72" height="24" fill="#14110f" />
-            <text x="198" y="124" fill="#fff">decisão</text>
+            <rect rx="3" x="162" y="108" width="72" height="24" fill="var(--jg-ciclo-tinta, #14110f)" />
+            <text x="198" y="124" fill="var(--jg-ciclo-no, #fff)">decisão</text>
           </g>
-          <text x="178" y="198" fontSize="11" fontWeight="600" fill="#5c554c">testar</text>
-          <text x="178" y="211" fontSize="11" fontWeight="600" fill="#5c554c">novamente</text>
-          <text x="120" y="116" textAnchor="middle" fontSize="10" fill="#5c554c">ciclo de</text>
-          <text x="120" y="129" textAnchor="middle" fontSize="10" fill="#5c554c">aprendizagem</text>
+          <text x="178" y="198" fontSize="11" fontWeight="600" fill="var(--jg-ciclo-texto, #5c554c)">testar</text>
+          <text x="178" y="211" fontSize="11" fontWeight="600" fill="var(--jg-ciclo-texto, #5c554c)">novamente</text>
+          <text x="120" y="116" textAnchor="middle" fontSize="10" fill="var(--jg-ciclo-texto, #5c554c)">ciclo de</text>
+          <text x="120" y="129" textAnchor="middle" fontSize="10" fill="var(--jg-ciclo-texto, #5c554c)">aprendizagem</text>
           {/* saídas da decisão */}
-          <path d="M236 112 C 258 104, 276 86, 300 66" fill="none" stroke="#c4267e" strokeWidth="3" markerEnd={`url(#${uid}-seta-cor)`} />
-          <text x="282" y="52" textAnchor="middle" fontSize="12" fontWeight="600" fill="#9b2aa0">avançar</text>
-          <path d="M236 128 C 258 136, 276 154, 300 174" fill="none" stroke="#14110f" strokeWidth="2" strokeDasharray="4 4" markerEnd={`url(#${uid}-seta)`} />
-          <text x="282" y="196" textAnchor="middle" fontSize="12" fontWeight="600" fill="#14110f">pivotar</text>
+          <path d="M236 112 C 258 104, 276 86, 300 66" fill="none" stroke="var(--jg-ciclo-acento, #c4267e)" strokeWidth="3" markerEnd={`url(#${uid}-seta-cor)`} />
+          <text x="282" y="52" textAnchor="middle" fontSize="12" fontWeight="600" fill="var(--jg-ciclo-acento, #9b2aa0)">avançar</text>
+          <path d="M236 128 C 258 136, 276 154, 300 174" fill="none" stroke="var(--jg-ciclo-tinta, #14110f)" strokeWidth="2" strokeDasharray="4 4" markerEnd={`url(#${uid}-seta)`} />
+          <text x="282" y="196" textAnchor="middle" fontSize="12" fontWeight="600" fill="var(--jg-ciclo-tinta, #14110f)">pivotar</text>
         </svg>
         <div className="jg__movimentos">
           <p className="jg__faixa-titulo">O caminho não é linear</p>

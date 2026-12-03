@@ -24,7 +24,7 @@ function Gestao({ titulo, capitulo, capituloId, projectId, children }: { titulo:
         <h2 id={`gestao-${slug}`}>{titulo}</h2>
         <p className="gestao__cap">Aprofundada no capítulo <Link to={routes.pn(projectId, capituloId)}>{capitulo}</Link>, do Planejamento</p>
       </div>
-      <div className="gestao__campos">{children}</div>
+      <div className="gestao__campos fields-aligned">{children}</div>
     </section>
   );
 }
@@ -50,20 +50,18 @@ export function Gerenciais() {
       bannerText="A estrutura de gestão mostra como o negócio funciona nas seis gestões do quadro. Aqui você responde a síntese de cada uma; os capítulos do Planejamento aprofundam cada gestão depois. As partes formam um sistema: mudar uma obriga a revisar as outras."
     >
       <Gestao titulo="Gestão mercadológica" capitulo="Plano de marketing" capituloId="pn_marketing" projectId={id!}>
-        <div>
-        {typeof publico === 'string' && publico.trim() && (
-          <JaRespondido>
-            Na <Link to={routes.canvas(id!, 'ideacao')}>Ideação</Link> você disse que o problema é de: “{cortar(publico.trim())}”. Aqui, diga por qual parte desse público você começa.
-          </JaRespondido>
-        )}
         <Field
           label="Quem é o seu cliente?"
           hint="O segmento que você atende primeiro. Seja específico: “todo mundo” não é um segmento."
+          context={typeof publico === 'string' && publico.trim() ? (
+            <JaRespondido>
+              Na <Link to={routes.canvas(id!, 'ideacao')}>Ideação</Link> você disse que o problema é de: “{cortar(publico.trim())}”. Aqui, diga por qual parte desse público você começa.
+            </JaRespondido>
+          ) : undefined}
           rows={3}
           value={campos.segmentacao || ''}
           onChange={(v) => set('segmentacao', v)}
         />
-        </div>
         <Field
           label="Como o cliente chega até você?"
           hint="Como ele descobre, compra e recebe."
@@ -104,18 +102,16 @@ export function Gerenciais() {
       </Gestao>
 
       <Gestao titulo="Gestão de pessoas" capitulo="Gestão de pessoas" capituloId="pn_pessoas" projectId={id!}>
-        <div>
-        <JaRespondido>
-          Quem são as pessoas e os papéis fica no módulo <Link to={routes.equipe(id!)}>Equipe</Link>. Aqui, resuma as competências que o modelo exige.
-        </JaRespondido>
         <Field
           label="Quem está no time hoje?"
           hint="Diga também que habilidade importante ainda falta."
+          context={<JaRespondido>
+            Quem são as pessoas e os papéis fica no módulo <Link to={routes.equipe(id!)}>Equipe</Link>. Aqui, resuma as competências que o modelo exige.
+          </JaRespondido>}
           rows={3}
           value={campos.time || ''}
           onChange={(v) => set('time', v)}
         />
-        </div>
       </Gestao>
 
       <Gestao titulo="Gestão da tecnologia" capitulo="Gestão da tecnologia" capituloId="pn_tecnologia" projectId={id!}>
@@ -139,22 +135,20 @@ export function Gerenciais() {
       </Gestao>
 
       <Gestao titulo="Gestão financeira" capitulo="Plano financeiro" capituloId="pn_financeiro" projectId={id!}>
-        <div>
-        {produtos.length > 0 && (
-          <JaRespondido>
-            No <Link to={routes.pn(id!, 'pn_financeiro')}>plano financeiro</Link> você vende:{' '}
-            {produtos.slice(0, 4).map((p) => `${p.nome || 'produto'} (${brl.format(p.preco || 0)}${p.recorrente ? ' por mês' : ''})`).join(', ')}
-            {produtos.length > 4 ? ` e mais ${produtos.length - 4}` : ''}. Aqui, explique a lógica: quem paga, como e com que frequência.
-          </JaRespondido>
-        )}
         <Field
           label="Como o dinheiro entra?"
           hint="Diga de onde vem e com que frequência."
+          context={produtos.length > 0 ? (
+            <JaRespondido>
+              No <Link to={routes.pn(id!, 'pn_financeiro')}>plano financeiro</Link> você vende:{' '}
+              {produtos.slice(0, 4).map((p) => `${p.nome || 'produto'} (${brl.format(p.preco || 0)}${p.recorrente ? ' por mês' : ''})`).join(', ')}
+              {produtos.length > 4 ? ` e mais ${produtos.length - 4}` : ''}. Aqui, explique a lógica: quem paga, como e com que frequência.
+            </JaRespondido>
+          ) : undefined}
           rows={3}
           value={campos.fontesReceita || ''}
           onChange={(v) => set('fontesReceita', v)}
         />
-        </div>
       </Gestao>
     </ModuleLayout>
   );

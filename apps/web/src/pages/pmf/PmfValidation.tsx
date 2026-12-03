@@ -7,7 +7,7 @@ import { CohortAnalysis, type CohortData } from '../../components/pmf/CohortAnal
 import { NpsPanel, type NpsData } from '../../components/pmf/NpsPanel';
 import { useProjectStore } from '../../store/useProjectStore';
 import { Button } from '../../components/Button';
-import { HexLoader } from '../../components/HexLoader';
+import { LatticeLoader } from '../../components/LatticeLoader';
 import { Notice } from '../../components/Notice';
 import { useToast } from '../../components/Toast';
 import { api } from '../../lib/api';
@@ -101,7 +101,7 @@ export function PmfValidation() {
           {!temDados && <p className="muted">Preencha pelo menos um dos três blocos acima para a IA poder avaliar.</p>}
           {loading && (
             <p role="status" className="muted">
-              <HexLoader size={20} label="Gerando a avaliação…" /> Analisando os seus números. Pode levar até 30 segundos.
+              <LatticeLoader size={20} label="Gerando a avaliação…" /> Analisando os seus números. Pode levar até 30 segundos.
             </p>
           )}
           {failed && (

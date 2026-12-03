@@ -11,7 +11,7 @@ import { Button } from '../../components/Button';
 import { Badge } from '../../components/Badge';
 import { Drawer } from '../../components/Drawer';
 import { Notice } from '../../components/Notice';
-import { HexLoader } from '../../components/HexLoader';
+import { LatticeLoader } from '../../components/LatticeLoader';
 import { useToast } from '../../components/Toast';
 import { useProjectStore } from '../../store/useProjectStore';
 import { MetodoReferencias } from '../../components/MetodoReferencias';
@@ -86,7 +86,7 @@ export function QuadroHipoteses() {
       actions={
         <>
           <Button onClick={sugerir} disabled={sugerindo}>
-            {sugerindo ? <HexLoader size={16} label="" /> : <Sparkles size={16} aria-hidden="true" />} Sugerir com IA
+            {sugerindo ? <LatticeLoader size={16} label="" /> : <Sparkles size={16} aria-hidden="true" />} Sugerir com IA
           </Button>
           <Button variant="primary" onClick={() => setCriando(true)}>
             <Plus size={16} aria-hidden="true" /> Nova hipótese
@@ -302,7 +302,7 @@ function DetalheHipotese({ projectId, hipotese: h, onClose, onChange, onRemove }
 
         <section className="hip-ia" aria-label="Apoio da IA">
           <Button size="sm" onClick={pedirRoteiro} disabled={carregando !== null}>
-            {carregando === 'roteiro' ? <HexLoader size={14} label="" /> : <Sparkles size={14} aria-hidden="true" />} Gerar roteiro de entrevista
+            {carregando === 'roteiro' ? <LatticeLoader size={14} label="" /> : <Sparkles size={14} aria-hidden="true" />} Gerar roteiro de entrevista
           </Button>
           {roteiro && (
             <div className="ai-card">
@@ -346,7 +346,7 @@ function DetalheHipotese({ projectId, hipotese: h, onClose, onChange, onRemove }
           {h.evidencias.length > 0 && (
             <>
               <Button size="sm" onClick={pedirLeitura} disabled={carregando !== null}>
-                {carregando === 'leitura' ? <HexLoader size={14} label="" /> : <Sparkles size={14} aria-hidden="true" />} Organizar as evidências
+                {carregando === 'leitura' ? <LatticeLoader size={14} label="" /> : <Sparkles size={14} aria-hidden="true" />} Organizar as evidências
               </Button>
               {leitura && (
                 <div className="ai-card">

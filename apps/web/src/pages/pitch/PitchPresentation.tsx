@@ -5,7 +5,7 @@ import { formatoPitch } from '@gcanvas/shared';
 import { api } from '../../lib/api';
 import { routes } from '../../lib/routes';
 import { Button, buttonClass } from '../../components/Button';
-import { HexLoader } from '../../components/HexLoader';
+import { LatticeLoader } from '../../components/LatticeLoader';
 import { Notice } from '../../components/Notice';
 
 interface Slide {
@@ -18,7 +18,7 @@ interface Slide {
 const mmss = (seg: number) => `${String(Math.floor(seg / 60)).padStart(2, '0')}:${String(seg % 60).padStart(2, '0')}`;
 
 /**
- * Apresentação em tela cheia, papel e tinta. Setas e espaço avançam, N mostra as notas, P pausa o
+ * Apresentação em tela cheia. Setas e espaço avançam, N mostra as notas, P pausa o
  * cronômetro, R reinicia o ensaio, Esc sai. O cronômetro mostra o tempo total contra o tempo-alvo do
  * formato e o tempo no slide contra a média por slide.
  */
@@ -101,7 +101,7 @@ export function PitchPresentation() {
 
   if (failed) {
     return (
-      <div className="app deck">
+      <div className="app panel-theme deck">
         <div className="deck__stage">
           <Notice title="Não foi possível abrir a apresentação." action={<Link to={routes.pitch(id!)} className={buttonClass('primary')}>Voltar ao pitch</Link>}>
             A conexão pode ter caído, ou o pitch não existe mais.
@@ -112,14 +112,14 @@ export function PitchPresentation() {
   }
   if (!slides) {
     return (
-      <div className="app deck">
-        <div className="deck__stage" role="status"><HexLoader size={40} label="Abrindo a apresentação…" /></div>
+      <div className="app panel-theme deck">
+        <div className="deck__stage" role="status"><LatticeLoader size={40} label="Abrindo a apresentação…" /></div>
       </div>
     );
   }
   if (slides.length === 0) {
     return (
-      <div className="app deck">
+      <div className="app panel-theme deck">
         <div className="deck__stage">
           <Notice kind="warn" title="Este pitch não tem slides." action={<Link to={routes.pitch(id!)} className={buttonClass('primary')}>Voltar ao pitch</Link>}>
             Gere o pitch de novo na página Pitch.
@@ -137,9 +137,9 @@ export function PitchPresentation() {
   const ultimo = index === slides.length - 1;
 
   return (
-    <div className="app deck" role="region" aria-label="Apresentação do pitch">
+    <div className="app panel-theme deck" role="region" aria-label="Apresentação do pitch">
       <div className="deck__bar">
-        <span className="deck__brand">gcanvas.app</span>
+        <img className="dashboard-brand" src="/img/lotransp1.png" alt="GCanvas" width={2172} height={724} />
         <span className="deck__tempo" aria-label={`Cronômetro do ensaio: ${mmss(total)}${alvoTotal ? ` de ${mmss(alvoTotal)}` : ''}${pausado ? ', pausado' : ''}`}>
           <span className={`num${estourouTotal ? ' deck__tempo--estourou' : ''}`}>{mmss(total)}</span>
           {alvoTotal && <span className="muted"> / {mmss(alvoTotal)}</span>}

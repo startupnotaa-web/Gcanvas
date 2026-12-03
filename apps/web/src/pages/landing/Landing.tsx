@@ -59,10 +59,10 @@ export function Landing() {
             </a>
           </nav>
           <div className="gl-header__acoes">
-            <Link to={routes.login()} className="gl-link">
+            <Link to={routes.login()} target="_blank" rel="noopener" className="gl-link">
               Entrar
             </Link>
-            <Link to={routes.registro()} className="gl-btn gl-btn--primary gl-btn--sm">
+            <Link to={routes.registro()} target="_blank" rel="noopener" className="gl-btn gl-btn--primary gl-btn--sm">
               Começar grátis
             </Link>
           </div>

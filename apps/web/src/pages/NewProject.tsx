@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { routes } from '../lib/routes';
 import { api } from '../lib/api';
 import { ESTAGIOS, SETORES } from '../lib/labels';
-import { createProjectSchema } from '@gcanvas/shared';
+import { createProjectSchema, type CreateProjectRequest } from '@gcanvas/shared';
 import { Card } from '../components/Card';
 import { Button } from '../components/Button';
+import { LatticeLoader } from '../components/LatticeLoader';
 import { FormField } from '../components/FormField';
 import { Notice } from '../components/Notice';
 import { PageLayout } from '../components/PageLayout';
@@ -14,10 +15,12 @@ import { useToast } from '../components/Toast';
 type Errors = Partial<Record<'nome' | 'setor' | 'estagio' | 'objetivo', string>>;
 
 export function NewProject() {
-  const [nome, setNome] = useState('');
-  const [setor, setSetor] = useState('');
-  const [estagio, setEstagio] = useState('');
-  const [objetivo, setObjetivo] = useState('');
+  const state = useLocation().state as { mentorDraft?: Partial<CreateProjectRequest> } | null;
+  const draft = state?.mentorDraft;
+  const [nome, setNome] = useState(draft?.nome ?? '');
+  const [setor, setSetor] = useState(draft?.setor ?? '');
+  const [estagio, setEstagio] = useState(draft?.estagio ?? '');
+  const [objetivo, setObjetivo] = useState(draft?.objetivo ?? '');
   const [errors, setErrors] = useState<Errors>({});
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -50,7 +53,9 @@ export function NewProject() {
   };
 
   return (
-    <PageLayout title="Criar projeto" lede="Quatro respostas bastam. Você completa o resto no quadro do projeto.">
+    <PageLayout title="Criar projeto" lede={draft
+      ? 'Revise as sugestões do Mentor IA e confirme quando o projeto estiver pronto.'
+      : 'Quatro respostas bastam. Você completa o resto no quadro do projeto.'}>
       <Card className="form-card">
         <form className="form" onSubmit={handleSubmit} noValidate>
           {error && <Notice title={error} />}
@@ -79,6 +84,7 @@ export function NewProject() {
           <div className="form-actions">
             <Button type="button" variant="ghost" onClick={() => navigate(routes.projetos())}>Cancelar</Button>
             <Button type="submit" variant="primary" disabled={loading}>
+              {loading && <LatticeLoader size={16} label="" />}
               {loading ? 'Criando projeto…' : 'Criar projeto'}
             </Button>
           </div>

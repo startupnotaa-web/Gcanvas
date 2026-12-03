@@ -13,7 +13,7 @@ import {
 } from '@gcanvas/shared';
 import { PageLayout } from '../../components/PageLayout';
 import { Button, buttonClass } from '../../components/Button';
-import { HexLoader } from '../../components/HexLoader';
+import { LatticeLoader } from '../../components/LatticeLoader';
 import { Notice } from '../../components/Notice';
 import { useToast } from '../../components/Toast';
 import { useProjectStore } from '../../store/useProjectStore';
@@ -223,7 +223,7 @@ export function PitchGenerator() {
             </Button>
             {loading && (
               <span role="status" className="muted">
-                <HexLoader size={20} label="Gerando o pitch…" /> Montando slides, roteiro e perguntas. Pode levar até 30 segundos.
+                <LatticeLoader size={20} label="Gerando o pitch…" /> Montando slides, roteiro e perguntas. Pode levar até 30 segundos.
               </span>
             )}
           </div>

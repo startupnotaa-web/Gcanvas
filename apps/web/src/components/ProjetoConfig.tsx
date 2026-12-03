@@ -88,7 +88,10 @@ export function ProjetoConfig({ projectId }: { projectId: string }) {
       </form>
 
       <div className="projeto-config__perigo">
-        <p>Excluir o projeto tira ele da sua lista e remove o acesso de todos os membros.</p>
+        <div>
+          <h3>Exclusão do projeto</h3>
+          <p>O projeto será removido da sua lista e ficará indisponível para todos os membros.</p>
+        </div>
         <Button variant="danger" onClick={() => setConfirmar(true)} disabled={excluindo}>
           Excluir projeto
         </Button>
