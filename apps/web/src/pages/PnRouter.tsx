@@ -1,3 +1,4 @@
+import { lazy } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { Sumario } from './pn/Sumario';
 import { Empresa } from './pn/Empresa';
@@ -8,8 +9,9 @@ import { Operacional } from './pn/Operacional';
 import { Pessoas } from './pn/Pessoas';
 import { Tecnologia } from './pn/Tecnologia';
 import { Socioambiental } from './pn/Socioambiental';
-import { Financeiro } from './pn/Financeiro';
 import { Riscos } from './pn/Riscos';
+
+const Financeiro = lazy(() => import('./pn/Financeiro').then(({ Financeiro }) => ({ default: Financeiro })));
 
 export function PnRouter() {
   return (

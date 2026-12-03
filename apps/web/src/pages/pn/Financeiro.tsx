@@ -1,5 +1,9 @@
 import { GlossarioResumo } from '../../components/GlossarioResumo';
+ nick
+import { lazy, Suspense, useId, useMemo, useState } from 'react';
+
 import { useId, useMemo, useState } from 'react';
+ main
 import { useParams } from 'react-router-dom';
 import {
   calcularFinancas, modeloDeLegado, normalizarModelo,
@@ -10,9 +14,11 @@ import { useProjectStore } from '../../store/useProjectStore';
 import { Premissas } from './financeiro/Premissas';
 import { CaptacaoChecklists } from './financeiro/CaptacaoChecklists';
 import { InstrumentosCaptacao } from './financeiro/Instrumentos';
-import { Resultado } from './financeiro/Resultado';
+import { LatticeLoader } from '../../components/LatticeLoader';
 import { Balanco, Dre, FluxoCaixa, Indicadores } from './financeiro/Relatorios';
 import { UnitEconomicsView, ValuationView } from './financeiro/UnitValuation';
+
+const Resultado = lazy(() => import('./financeiro/Resultado').then(({ Resultado }) => ({ default: Resultado })));
 
 const MODULO = 'pn_financeiro';
 const EMPTY: Record<string, any> = {};
@@ -151,7 +157,11 @@ export function Financeiro() {
           </div>
         )}
         {abaAtual === 'premissas' && <Premissas modelo={modelo} mudar={mudar} />}
-        {abaAtual === 'resultado' && <Resultado modelo={modelo} resultado={resultado} mudar={mudar} />}
+        {abaAtual === 'resultado' && (
+          <Suspense fallback={<p role="status" className="muted"><LatticeLoader size={20} label="" /> Carregando resultados…</p>}>
+            <Resultado modelo={modelo} resultado={resultado} mudar={mudar} />
+          </Suspense>
+        )}
         {abaAtual === 'dre' && <Dre r={r} />}
         {abaAtual === 'caixa' && <FluxoCaixa r={r} />}
         {abaAtual === 'unit' && <UnitEconomicsView modelo={modelo} resultado={resultado} mudar={mudar} />}

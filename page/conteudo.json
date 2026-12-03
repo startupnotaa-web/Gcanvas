@@ -8,16 +8,39 @@
     "rotuloConvencional": "Convencional",
     "rotuloDireto": "Direto",
     "rotuloFormal": "Formal",
+ nick
+    "pergunta": "Descreva a proposta da SH1FT.",
+    "assunto": "Assunto: Projeto SH1FT",
+    "convencional": "A SH1FT desenvolve sites e sistemas para empresas de diferentes portes. O trabalho começa entendendo o desafio de cada cliente: ganhar presença na web, facilitar o contato com o público ou organizar um processo que hoje dá trabalho.",
+    "direto": "A SH1FT cria sites para fortalecer a presença digital e sistemas para simplificar a rotina das empresas.",
+    "formal": "A SH1FT presta serviços de desenvolvimento web e de sistemas sob medida para apoiar o posicionamento digital e aperfeiçoar processos empresariais."
+
     "pergunta": "Descreva o projeto SafraLink.",
     "assunto": "Assunto: Projeto SafraLink",
     "convencional": "Olá, Samoel. Identifiquei uma oportunidade na integração da cadeia agrícola. Atualmente, produtores, cooperativas e compradores lidam com informações dispersas, dificultando o acompanhamento da produção e as negociações. O SafraLink propõe centralizar essa conexão em uma única plataforma.",
     "direto": "A fragmentação das informações entre produtores, cooperativas e compradores dificulta o acompanhamento da produção e compromete a eficiência da comercialização agrícola.",
     "formal": "A ausência de integração informacional entre os agentes da cadeia agrícola reduz a visibilidade da produção e gera ineficiências nos processos de negociação e comercialização."
+ main
   },
   "cardEvidencias": {
     "titulo": "Evidências",
     "documentos": [
       {
+ nick
+        "nome": "Diagnóstico de presença digital.pdf",
+        "detalhe": "14 páginas",
+        "evidencia": "O site atual dificulta encontrar o contato."
+      },
+      {
+        "nome": "Entrevista com a equipe.docx",
+        "detalhe": "8 páginas",
+        "evidencia": "A equipe registra o mesmo pedido em duas planilhas."
+      },
+      {
+        "nome": "Jornada de contato.xlsx",
+        "detalhe": "5 páginas",
+        "evidencia": "O formulário de orçamento pede dados demais."
+
         "nome": "Mapeamento da cadeia comercial.pdf",
         "detalhe": "18 páginas",
         "evidencia": "Informações da produção estão dispersas."
@@ -31,14 +54,22 @@
         "nome": "Questionário de compradores.xlsx",
         "detalhe": "2 planilhas",
         "evidencia": "Compradores precisam de dados atualizados."
+ main
       }
     ]
   },
   "cardMentor": {
+ nick
+    "fonte1": "Entrevistas",
+    "fonte2": "Hipóteses",
+    "pergunta": "Por onde devemos começar: pelo site ou pelo sistema?",
+    "resposta": "Separe os dois problemas. O site pode facilitar novos contatos, e o sistema pode poupar tempo da equipe. Qual deles aparece com mais frequência nas conversas com clientes?"
+
     "fonte1": "Plano de implantação",
     "fonte2": "Próxima decisão",
     "pergunta": "Como podemos estruturar o treinamento dos produtores?",
     "resposta": "Recomendo começar com encontros práticos sobre cadastro, atualização da produção e gestão das ofertas. Você já definiu quais cooperativas participarão do projeto-piloto?"
+ main
   },
   "etapasDemonstracao": [
     "Organize sua ideia",
@@ -131,22 +162,40 @@
     "chamada": "Sozinho no seu ritmo",
     "titulo": "ou com toda uma turma"
   },
+ nick
+  "mentorDemonstracao": {
+    "projeto": "SH1FT",
+    "titulo": "Um modelo de\nresposta",
+    "introducao": "Veja como o Mentor avalia a proposta da SH1FT em dois modos.",
+    "proposta": "Criamos sites e sistemas para empresas de diferentes portes se posicionarem melhor na web e simplificarem seus processos. O nome vem da tecla Shift, que coloca letras em maiúsculas e abre atalhos. A ideia é ajudar cada empresa a ganhar presença e encontrar caminhos mais simples para crescer.",
+
   "mentorSafraLink": {
     "titulo": "Um modelo de\nresposta",
     "introducao": "Veja duas formas de o Mentor revisar as premissas da SafraLink.",
     "proposta": "A SafraLink reúne produtores, cooperativas e compradores numa plataforma para acompanhar a produção e facilitar as negociações.",
+ main
     "modos": [
       {
         "nome": "Socrático",
         "descricao": "Aprofunda seu raciocínio",
+ nick
+        "resposta": "Você descreveu duas necessidades: ser encontrado na web e organizar o trabalho. Pense em um cliente real e em como ele lida hoje com cada uma delas.",
+        "pergunta": "Para esse cliente, qual problema pesa mais hoje: receber novos contatos ou dar conta dos processos internos?"
+
         "resposta": "Você reuniu três públicos na mesma proposta. Para descobrir por onde começar, pense em quem enfrenta o problema com mais frequência e em como essa pessoa resolve isso hoje.",
         "pergunta": "Qual informação faz mais falta antes de uma negociação, e quem sente essa falta primeiro?"
+ main
       },
       {
         "nome": "Desafiador",
         "descricao": "Questiona suas premissas",
+ nick
+        "resposta": "Uma empresa pode começar com um site pronto ou continuar usando planilhas. Para justificar uma solução sob medida, você precisa mostrar qual limitação dessas opções custa tempo ou atrapalha novos negócios.",
+        "pergunta": "Que resultado você mediria num primeiro projeto para demonstrar o valor do trabalho?"
+
         "resposta": "Reunir informações é uma promessa fácil de fazer. Se produtores e compradores já combinam tudo por telefone ou WhatsApp, por que mudariam de hábito para alimentar mais uma plataforma?",
         "pergunta": "Que resultado você conseguiria demonstrar numa negociação real para justificar essa troca?"
+ main
       }
     ]
   },

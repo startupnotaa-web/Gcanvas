@@ -195,7 +195,15 @@ function MapaProjeto({ React, conteudo }) {
       </header>
       <div className="mapa-rede">
         <canvas ref={fios} className="mapa-fios" aria-hidden="true" />
+ nick
+        <div className="mapa-centro" data-visivel={visivel || undefined} {...interacaoDoNo('centro')}>
+          <span className="mapa-atomo" aria-hidden="true">
+            <span><span className="mapa-atomo-feixe" /></span>
+            <span><span className="mapa-atomo-feixe" /></span>
+          </span>
+
         <div className="mapa-centro" {...interacaoDoNo('centro')}>
+ main
           <img src="/img/simbbran.png" alt={conteudo.centro} width={1305} height={1206} loading="lazy" />
         </div>
         {conteudo.ferramentas.map(({ nome }, indice) => {
@@ -230,7 +238,11 @@ function JornadaComMapa({ React, titulo, etapas, mapa, mentor, formas }) {
   return <>
     <Jornada React={React} titulo={titulo} etapas={etapas} />
     <MapaProjeto React={React} conteudo={mapa} />
+ nick
+    <MentorDemonstracao React={React} conteudo={mentor} />
+
     <MentorSafraLink React={React} conteudo={mentor} />
+ main
     <FormasDeUsar React={React} conteudo={formas} />
   </>;
 }
