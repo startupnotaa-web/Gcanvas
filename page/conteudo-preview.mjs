@@ -139,15 +139,15 @@ export async function serveEditableCopy(request, response, next) {
         const pathname = new URL(request.url, 'http://localhost').pathname;
         // Leia a imagem original a cada pedido para que trocar o PNG funcione
         // ao atualizar a página, mesmo quando o nome do arquivo continua igual.
-        if (pathname === '/logo/logcan2.png') {
+        if (pathname === '/logo/logcan2.png' || pathname === '/logo/lobran.png') {
           try {
-            const logo = await readFile(new URL('../logo/logcan2.png', directory));
+            const logo = await readFile(new URL('..' + pathname, directory));
             response.setHeader('Content-Type', 'image/png');
             response.setHeader('Cache-Control', 'no-store');
             response.end(request.method === 'HEAD' ? undefined : logo);
           } catch (error) {
             response.statusCode = error.code === 'ENOENT' ? 404 : 500;
-            response.end('Não foi possível abrir logo/logcan2.png.');
+            response.end('Não foi possível abrir a imagem.');
           }
           return;
         }
