@@ -44,6 +44,7 @@ for (const path of ['_next', 'img', 'integrations', 'logos', 'lotransp1.png', 'g
 }
 await mkdir(new URL('logo/', output), { recursive: true });
 await cp(new URL('../logo/logcan2.png', source), new URL('logo/logcan2.png', output));
+await cp(new URL('../logo/lobran.png', source), new URL('logo/lobran.png', output));
 
 const chunks = '_next/static/immutable/chunks/';
 for (const file of await readdir(new URL(chunks, source))) {
